@@ -1,5 +1,5 @@
 import { firstMove } from "@west/shared/core/hello";
-import { West } from "@west/shared/art/West";
+import { Logo } from "@west/shared/art/Logo";
 import { useState } from "react";
 import { useNow, useWest } from "./lib/west";
 import { Icon } from "./parts/Icon";
@@ -16,7 +16,7 @@ export function Panel() {
   return (
     <div className="panel words">
       <header>
-        <West size={42} mood={cheering ? "cheer" : "happy"} outfit={state.settings.outfit} />
+        <Logo bare hop={cheering} size={32} />
         <Points />
         <button className="tool" title={t("panel.hide")} aria-label={t("panel.hide")} onClick={() => window.west.act({ type: "settings", patch: { panelOpen: false } })}><Icon name="close" size={18} /></button>
       </header>

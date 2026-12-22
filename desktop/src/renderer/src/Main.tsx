@@ -2,7 +2,6 @@ import { Toaster } from "@west/shared/ui/uilib/toast/toast";
 import { LANGUAGES } from "@west/shared/i18n/index";
 import { Popover } from "@west/shared/ui/uilib/popover/popover";
 import { Press } from "@west/shared/ui/Press";
-import { West } from "@west/shared/art/West";
 import { Logo } from "@west/shared/art/Logo";
 import { useEffect, useState, type ReactNode } from "react";
 import { useWest } from "./lib/west";
@@ -70,7 +69,7 @@ export function Main() {
       <main className="screen" key={screen}>{body[screen]}</main>
       {paywall && <Paywall limitHit={paywall === "limit"} onClose={() => setPaywall(null)} onOwnAi={() => { setPaywall(null); setScreen("settings"); }} />}
       <LevelUp />
-      {locking && meeting && <div className="locking" role="status"><West size={150} mood="focus" outfit="headphones" /><p>{t("meet.on")}</p></div>}
+      {locking && meeting && <div className="locking" role="status"><Logo bare size={96} /><p>{t("meet.on")}</p></div>}
       <Toaster />
     </div>
   );

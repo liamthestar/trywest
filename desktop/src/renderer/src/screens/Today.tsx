@@ -2,7 +2,7 @@ import { composeHello } from "@west/shared/core/hello";
 import { levelFor } from "@west/shared/core/levels";
 import { City } from "@west/shared/art/City";
 import { Progress } from "@west/shared/ui/uilib/progress/progress";
-import { West } from "@west/shared/art/West";
+import { Logo } from "@west/shared/art/Logo";
 import { Press } from "@west/shared/ui/Press";
 import { useCallback, useRef, useState } from "react";
 import { useNow, useWest } from "../lib/west";
@@ -31,7 +31,7 @@ export function Today({ go }: { go: (screen: "mail" | "journey") => void }) {
       <header className="sky">
         <City place={place} span={57} />
         <div className="speaker">
-          <West size={92} mood={cheering ? "cheer" : hello.mood} outfit={state.settings.outfit} />
+          <Logo bare hop={cheering} size={58} />
           <div className="speech words" aria-live="polite">
             <h1>{t(hello.greeting.key as never, hello.greeting.values)}</h1>
             <p>{t(hello.news.key as never, hello.news.values)}</p>

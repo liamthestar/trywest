@@ -65,14 +65,12 @@ export interface Settings {
   lang: Lang;
   theme: Theme;
   sound: SoundId;
-  outfit: OutfitId;
   provider: ProviderId;
   openAtLogin: boolean;
   panelOpen: boolean;
   onboarded: boolean;
 }
 
-export type OutfitId = "none" | "scarf" | "glasses" | "shades" | "headphones" | "sailor";
 
 export interface State {
   version: 1;

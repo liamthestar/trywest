@@ -47,9 +47,13 @@ describe("levels", () => {
     for (let level = 1; level < 30; level++) expect(pointsAt(level + 1)).toBeGreaterThan(pointsAt(level));
   });
   it("keeps locked rewards locked", () => {
-    expect(unlocked(0).outfits).toEqual(["none"]);
-    expect(run(emptyState(), MORNING, { type: "settings", patch: { outfit: "sailor" } }).settings.outfit).toBe("none");
-    expect(run({ ...emptyState(), points: 960 }, MORNING, { type: "settings", patch: { outfit: "sailor" } }).settings.outfit).toBe("sailor");
+    expect(unlocked(0).sounds).toEqual(["off", "pop"]);
+    expect(run(emptyState(), MORNING, { type: "settings", patch: { sound: "bell" } }).settings.sound).toBe("pop");
+    expect(run({ ...emptyState(), points: 300 }, MORNING, { type: "settings", patch: { sound: "bell" } }).settings.sound).toBe("bell");
+  });
+  it("opens files saved when West still had outfits", () => {
+    const old = { ...emptyState(), settings: { ...emptyState().settings, name: "Sam", outfit: "scarf" } };
+    expect(loadState(old).settings).toEqual({ ...emptyState().settings, name: "Sam" });
   });
 });
 

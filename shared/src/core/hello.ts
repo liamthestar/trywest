@@ -13,7 +13,6 @@ export interface Hello {
   news: Line;
   /** What West would do first. */
   first: Task | null;
-  mood: "happy" | "sleepy" | "cheer";
   quote: Quote;
 }
 
@@ -62,7 +61,6 @@ export function composeHello(state: State, now: number): Hello {
     greeting,
     news,
     first,
-    mood: open.length === 0 && done.length > 0 ? "cheer" : part === "evening" ? "sleepy" : "happy",
     quote: quoteFor(mood, Math.floor((now - new Date(now).getTimezoneOffset() * 60_000) / 86_400_000)),
   };
 }

@@ -25,7 +25,6 @@ export const emptyState = (): State => ({
     lang: "en",
     theme: "system",
     sound: "pop",
-    outfit: "none",
     provider: "west",
     openAtLogin: true,
     panelOpen: true,
@@ -124,8 +123,7 @@ export function applyAction(state: State, action: Action, now: number): State {
     case "settings": {
       const settings: Settings = { ...state.settings, ...action.patch };
       const open = unlocked(state.points);
-      // A locked reward can't be worn, whatever a window asks for.
-      if (!open.outfits.includes(settings.outfit)) settings.outfit = state.settings.outfit;
+      // A locked reward can't be used, whatever a window asks for.
       if (!open.sounds.includes(settings.sound)) settings.sound = state.settings.sound;
       return { ...state, settings };
     }

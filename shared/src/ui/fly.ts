@@ -1,4 +1,4 @@
-/** Little suns that fly from a finished task to the points total. */
+/** Points that fly from a finished task to the points total. */
 export function flyPoints(from: Element, count: number): void {
   const target = document.querySelector("[data-points]");
   if (!target || matchMedia("(prefers-reduced-motion: reduce)").matches) return;

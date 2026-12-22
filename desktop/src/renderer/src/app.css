@@ -41,7 +41,6 @@ summary { cursor: pointer; }
 .sky { position: relative; min-height: 272px; padding-bottom: 26px; }
 .sky > .city { position: absolute; inset: 0 0 0 0; }
 .speaker { position: relative; display: grid; justify-items: start; gap: 6px; width: min(430px, 47%); padding: 34px 0 0 36px; }
-.speaker > .west { margin-left: -8px; }
 .speech { display: grid; justify-items: start; gap: 5px; }
 .speech h1 { font-size: 32px; line-height: 1.08; }
 .speech p { font-size: 16px; color: var(--ul-fg-2); }
@@ -137,21 +136,16 @@ summary { cursor: pointer; }
 .stops li { flex: none; width: 216px; scroll-snap-align: center; }
 .stops li[data-here] { width: 340px; }
 .stop-view { position: relative; height: 200px; margin-bottom: 12px; border-radius: var(--round); background: var(--soft); overflow: hidden; }
+.speaker > .logo { margin-bottom: 12px; }
 .stop-view .city { position: absolute; inset: 24px 0 0; }
-.stop-view > .west { position: absolute; left: 12px; bottom: 2px; }
-.stop-view > .city:has(+ .west) { --span: 70 !important; }
 .stops li:not([data-reached]) .city { filter: grayscale(1) opacity(.42); }
 .stop-lock { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ul-raised); color: var(--ul-fg-2); box-shadow: var(--ul-shadow-1); }
 .stops p { font-size: 13.5px; }
-.closet h2 { margin-bottom: 12px; }
-.closet-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
-.closet button { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 16px 10px 14px; border: 0; border-radius: 20px; background: var(--soft); font: 400 14px/1.35 var(--ul-font); color: var(--ul-fg); cursor: pointer; transition: box-shadow 160ms var(--ul-ease-out); }
-.closet button .west { margin-bottom: 6px; }
-.closet button[aria-pressed="true"] { background: var(--ul-bg); box-shadow: inset 0 0 0 2px var(--ul-fg); }
-.closet button:disabled { cursor: default; color: var(--ul-fg-2); }
-.closet button:disabled .west { filter: grayscale(1) opacity(.45); }
-.closet button:not([aria-pressed="true"]) .west * { animation-play-state: paused; }
-.closet small { font-size: 12.5px; }
+.choices h2 { margin-bottom: 12px; }
+.choices button { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 16px 10px 14px; border: 0; border-radius: 20px; background: var(--soft); font: 400 14px/1.35 var(--ul-font); color: var(--ul-fg); cursor: pointer; transition: box-shadow 160ms var(--ul-ease-out); }
+.choices button[aria-pressed="true"] { background: var(--ul-bg); box-shadow: inset 0 0 0 2px var(--ul-fg); }
+.choices button:disabled { cursor: default; color: var(--ul-fg-2); }
+.choices small { font-size: 12.5px; }
 .sounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 
 /* Usage */
@@ -205,7 +199,7 @@ summary { cursor: pointer; }
 .start { height: 100%; display: grid; place-items: center; overflow-y: auto; padding: 16px; background: var(--ul-bg); }
 .start-card { width: min(400px, 100%); display: grid; gap: 18px; }
 .start-card:has(.connect) { width: min(500px, 100%); }
-.start-west { margin: 0 auto -8px; }
+.start-logo { display: grid; justify-items: center; }
 .start-card h1 { text-align: center; font-size: 34px; }
 .start-card > div.words { display: grid; gap: 14px; }
 .start-card > div.words > p { text-align: center; color: var(--ul-fg-2); font-size: 16px; }
@@ -221,7 +215,7 @@ dialog::backdrop { background: rgb(17 17 19 / .35); animation: fade 240ms ease-o
 @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.985); } }
 .levelup { width: min(600px, calc(100vw - 48px)); max-height: calc(100vh - 48px); border-radius: 34px; background: var(--ul-surface); box-shadow: var(--ul-shadow-3); overflow: hidden; }
 .levelup[open] { animation: rise 460ms var(--ul-spring-smooth); }
-.levelup-west { margin: 34px auto 0; }
+.levelup-logo { display: grid; justify-items: center; margin-top: 48px; }
 .levelup-words { position: relative; display: grid; justify-items: center; gap: 8px; padding: 14px 32px 0; text-align: center; }
 .levelup-words .tag { background: var(--sun-soft); color: var(--sun-ink); }
 .levelup-words h1 { font-size: 34px; }

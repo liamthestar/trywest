@@ -1,4 +1,4 @@
-import { West } from "@west/shared/art/West";
+import { Logo } from "@west/shared/art/Logo";
 import { Press } from "@west/shared/ui/Press";
 import { useEffect, useRef, useState } from "react";
 import { useNow, useRequest, useWest } from "./lib/west";
@@ -29,7 +29,7 @@ export function Bar() {
   return (
     <div className="bar words" ref={box} data-soon={soon || undefined}>
       <div className="bar-line">
-        <West size={44} mood={soon ? "happy" : "focus"} outfit="headphones" />
+        <Logo bare size={34} />
         <div className="bar-time"><b className="num">{clock(left)}</b><span>{meeting.title || t("bar.left")}</span></div>
         <div className="bar-track" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, left / (meeting.endsAt - meeting.startedAt))})` }} /></div>
         <button className="tool" aria-pressed={meeting.helper} title={t(meeting.helper ? "bar.hide" : "bar.show")} aria-label={t(meeting.helper ? "bar.hide" : "bar.show")} onClick={() => window.west.act({ type: "meeting/set", patch: { helper: !meeting.helper } })}><Icon name="talk" /></button>

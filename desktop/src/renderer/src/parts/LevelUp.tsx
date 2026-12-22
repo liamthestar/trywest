@@ -1,6 +1,6 @@
 import { levelFor, STOPS } from "@west/shared/core/levels";
 import { City } from "@west/shared/art/City";
-import { West } from "@west/shared/art/West";
+import { Logo } from "@west/shared/art/Logo";
 import { Press } from "@west/shared/ui/Press";
 import { useEffect, useRef } from "react";
 import { play } from "@west/shared/ui/sound";
@@ -23,20 +23,20 @@ export function LevelUp() {
   }, [open, state.settings.sound]);
   if (!open) return null;
   const close = () => { box.current?.close(); window.west.act({ type: "level/celebrated" }); };
-  const wear = () => {
-    if (reward) window.west.act({ type: "settings", patch: reward.kind === "outfit" ? { outfit: reward.id } : { sound: reward.id } });
+  const use = () => {
+    if (reward) window.west.act({ type: "settings", patch: { sound: reward.id } });
     close();
   };
   return (
     <dialog ref={box} className="levelup" onCancel={event => { event.preventDefault(); close(); }}>
       <div className="confetti" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: `${(i * 29) % 100}%`, background: PAPER[i % PAPER.length], animationDelay: `${(i * 137) % 700}ms`, animationDuration: `${1700 + ((i * 211) % 1100)}ms`, rotate: `${(i * 47) % 360}deg` }} />)}</div>
-      <West className="levelup-west" size={132} mood="cheer" outfit={reward?.kind === "outfit" ? reward.id : state.settings.outfit} />
+      <div className="levelup-logo"><Logo bare hop size={76} /></div>
       <div className="levelup-words">
         <p className="tag">{t("level.level", { n: level })}</p>
         <h1>{t("level.title", { place: `place.${place}` })}</h1>
-        {reward && <p>{t("level.reward", { reward: `${reward.kind}.${reward.id}` })}</p>}
+        {reward && <p>{t("level.reward", { reward: `sound.${reward.id}` })}</p>}
         <div className="row">
-          {reward ? <><Press onClick={wear}>{t(reward.kind === "outfit" ? "level.wear" : "level.use")}</Press><Press look="plain" onClick={close}>{t("level.go")}</Press></> : <Press onClick={close}>{t("level.go")}</Press>}
+          {reward ? <><Press onClick={use}>{t("level.use")}</Press><Press look="plain" onClick={close}>{t("level.go")}</Press></> : <Press onClick={close}>{t("level.go")}</Press>}
         </div>
       </div>
       <City className="levelup-city" place={place} />

@@ -39,7 +39,7 @@ export function translate(lang: Lang, key: Key, values: Values = {}): string {
     if (value === undefined) return whole;
     if (one !== undefined) return plural.select(Number(value)) === "one" ? one : many!;
     if (typeof value === "number") return number.format(value);
-    return /^(place|outfit|sound)\./.test(value) && value in dict ? dict[value as Key] : value;
+    return /^(place|sound)\./.test(value) && value in dict ? dict[value as Key] : value;
   });
 }
 

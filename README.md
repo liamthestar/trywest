@@ -47,4 +47,4 @@ The parts in `shared/src/ui/uilib` come from [UI Library](https://uilibrary.dev)
 
 ## Artwork
 
-West, his outfits and the vehicles are made in Blender by the scripts in `shared/art-source`. The seven cities were made with Canva's AI and cut out with a script; `shared/src/art/City.tsx` lists the outline of each landmark, so it can rise on its own.
+The vehicles are made in Blender by a script in `shared/art-source`. The seven cities were made with Canva's AI and cut out with a script; `shared/src/art/City.tsx` lists the outline of each landmark, so it can rise on its own.

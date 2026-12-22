@@ -80,13 +80,38 @@ async function usage(request: Request, env: Env): Promise<Response> {
   return device ? json({ plan: device.plan, used: device.tokens ?? 0, limit: planFor(device.plan).tokens }) : json({ error: "device" }, 401);
 }
 
+const RELEASES = "https://github.com/liamthestar/trywest/releases";
+const INSTALLERS: Record<string, string> = { "/download/mac": "West-mac.dmg", "/download/windows": "West-windows.exe" };
+/** Used while a brand-new release is still waiting for its installers. */
+const READY = "v0.1.1";
+
+/** Sends the visitor straight to the file, so the browser saves it without opening GitHub. */
+async function download(file: string): Promise<Response> {
+  const go = (location: string) => new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
+  for (const start of [`${RELEASES}/latest/download/${file}`, `${RELEASES}/download/${READY}/${file}`]) {
+    let url = start;
+    for (let hop = 0; hop < 3; hop++) {
+      const next = (await fetch(url, { redirect: "manual" })).headers.get("location");
+      if (!next) break;
+      const { protocol, hostname } = new URL(next);
+      if (protocol !== "https:") break;
+      if (hostname.endsWith(".githubusercontent.com")) return go(next);
+      if (hostname !== "github.com") break;
+      url = next;
+    }
+  }
+  return go(RELEASES);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const route = `${request.method} ${new URL(request.url).pathname}`;
+    const { pathname } = new URL(request.url), route = `${request.method} ${pathname}`;
     try {
       if (route === "POST /api/device") return await newDevice(request, env);
       if (route === "POST /api/ask") return await ask(request, env);
       if (route === "GET /api/usage") return await usage(request, env);
+      const file = INSTALLERS[pathname];
+      if (file && (request.method === "GET" || request.method === "HEAD")) return await download(file);
       return json({ error: "not found" }, 404);
     } catch (error) {
       // The message only: what people send never goes in the logs.

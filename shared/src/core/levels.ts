@@ -1,17 +1,18 @@
-import type { OutfitId, SoundId } from "./types";
+import type { SoundId } from "./types";
 
 export type PlaceId = "newyork" | "fuji" | "shanghai" | "istanbul" | "berlin" | "madrid" | "lisbon";
-export type Reward = { kind: "outfit"; id: OutfitId } | { kind: "sound"; id: SoundId } | null;
+/** Every stop is a new city. Two of them also bring a finish sound. */
+export type Reward = { id: SoundId } | null;
 
 /** In order, always heading west. */
 export const STOPS: readonly { place: PlaceId; at: number; reward: Reward }[] = [
   { place: "newyork", at: 0, reward: null },
-  { place: "fuji", at: 60, reward: { kind: "outfit", id: "scarf" } },
-  { place: "shanghai", at: 160, reward: { kind: "sound", id: "marimba" } },
-  { place: "istanbul", at: 300, reward: { kind: "outfit", id: "shades" } },
-  { place: "berlin", at: 480, reward: { kind: "outfit", id: "headphones" } },
-  { place: "madrid", at: 700, reward: { kind: "sound", id: "bell" } },
-  { place: "lisbon", at: 960, reward: { kind: "outfit", id: "sailor" } },
+  { place: "fuji", at: 60, reward: { id: "marimba" } },
+  { place: "shanghai", at: 160, reward: null },
+  { place: "istanbul", at: 300, reward: { id: "bell" } },
+  { place: "berlin", at: 480, reward: null },
+  { place: "madrid", at: 700, reward: null },
+  { place: "lisbon", at: 960, reward: null },
 ];
 
 /** After Lisbon the trip starts over, one stop every 300 points. */
@@ -45,7 +46,6 @@ export const unlocked = (points: number) => {
   const { level } = levelFor(points);
   const rewards = STOPS.slice(0, level).map(stop => stop.reward);
   return {
-    outfits: ["none", ...rewards.flatMap(r => (r?.kind === "outfit" ? [r.id] : []))] as OutfitId[],
-    sounds: ["off", "pop", ...rewards.flatMap(r => (r?.kind === "sound" ? [r.id] : []))] as SoundId[],
+    sounds: ["off", "pop", ...rewards.flatMap(r => (r ? [r.id] : []))] as SoundId[],
   };
 };

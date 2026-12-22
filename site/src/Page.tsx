@@ -1,5 +1,4 @@
 import { City } from "@west/shared/art/City";
-import { West } from "@west/shared/art/West";
 import { Plans } from "@west/shared/ui/Plans";
 import { Logo } from "@west/shared/art/Logo";
 import { levelFor, type PlaceId } from "@west/shared/core/levels";
@@ -18,7 +17,10 @@ import { LINES, type Line } from "./lines";
 
 /** Turn on once the first installers are published on GitHub. */
 const RELEASED = import.meta.env.VITE_RELEASED !== "no";
-const DOWNLOAD = "https://github.com/liamthestar/trywest/releases/latest/download";
+/** The Worker sends these straight to the newest installer that is ready. */
+const FILES = { mac: "/download/mac", windows: "/download/windows" } as const;
+type System = keyof typeof FILES;
+const systemOf = (agent: string, touch: number): System | null => (/Windows/.test(agent) ? "windows" : /Macintosh/.test(agent) && touch < 2 ? "mac" : null);
 
 interface Words { lang: Lang; t: (key: Key, values?: Values) => string; line: (key: Line) => string }
 const wordsFor = (lang: Lang): Words => ({ lang, t: (key, values) => translate(lang, key, values), line: key => LINES[lang][key] });
@@ -40,6 +42,7 @@ const store = {
 export function Page() {
   const [lang, setLang] = useState<Lang>("en");
   const [look, setLook] = useState<Look>("light");
+  const [system, setSystem] = useState<System | null>(null);
   const [cheer, setCheer] = useState(false);
   const place = LANGUAGES.find(l => l.id === lang)!.place;
 
@@ -55,18 +58,21 @@ export function Page() {
   };
   const paint = (next: Look) => { store.set("look", next); setLook(next); document.documentElement.dataset.theme = next; };
   useEffect(() => {
+    setSystem(systemOf(navigator.userAgent, navigator.maxTouchPoints));
     const first = matchLanguage(store.get("lang") ?? navigator.language);
     if (first !== "en") { setLang(first); document.documentElement.lang = first; }
     setLook(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   }, []);
 
   const w = wordsFor(lang), { t, line } = w;
+  // One click downloads the right file. A phone gets both buttons instead.
+  const here = RELEASED && system ? FILES[system] : "#get";
   const menu = <CityMenu lang={lang} onLang={speak} look={look} looks={LOOKS} onLook={paint} rows={ROWS} t={t} />;
   return (
     <>
       <header className="top">
         <a className="brand" href="#top"><Logo size={27} /></a>
-        <a className="top-get" href="#get">{line("download")}</a>
+        <a className="top-get" href={here}>{line("download")}</a>
         <Popover placement="bottom-end" arrow={false} className="menu-pop" label={t("set.language")} content={menu}>
           <button className="top-lang"><span>{LANGUAGES.find(l => l.id === lang)!.name}</span>{icon("M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17")}</button>
         </Popover>
@@ -74,10 +80,10 @@ export function Page() {
       <main id="top">
         <section className="hero">
           <div className="hello">
-            <West size={116} mood={cheer ? "cheer" : "happy"} />
+            <Logo bare hop={cheer} size={72} />
             <p className="hello-says words"><b>{t("hello.morning")}</b> {t("hello.drafts", { n: 3 })}</p>
           </div>
-          <div className="hero-words words"><h1>{line("title")}</h1><p>{line("sub")}</p><Get {...w} /></div>
+          <div className="hero-words words"><h1>{line("title")}</h1><p>{line("sub")}</p><Get {...w} system={system} /></div>
           <City className="hero-city" place={place} span={92} />
         </section>
         <section className="shelf">
@@ -93,21 +99,21 @@ export function Page() {
           <div><h2>{line("ai")}</h2><p>{line("aiText")}</p></div>
           <div><h2>{line("yours")}</h2><p>{line("yoursText")}</p></div>
         </section>
-        <Pricing {...w} />
-        <Ending {...w} place={place} />
+        <Pricing {...w} here={here} />
+        <Ending {...w} place={place} system={system} />
       </main>
       <footer className="foot"><span>West</span><a href="https://github.com/liamthestar/trywest">GitHub</a></footer>
     </>
   );
 }
 
-function Get({ line }: Words) {
+function Get({ line, system }: Words & { system: System | null }) {
   if (!RELEASED) return <p className="soon">{line("soon")}</p>;
   return (
     <>
       <div className="get">
-        <a className="get-link" href={`${DOWNLOAD}/West-mac.dmg`}>{line("mac")}</a>
-        <a className="get-link plain-link" href={`${DOWNLOAD}/West-windows.exe`}>{line("windows")}</a>
+        <a className={system === "windows" ? "get-link plain-link" : "get-link"} href={FILES.mac}>{line("mac")}</a>
+        <a className={system === "windows" ? "get-link" : "get-link plain-link"} href={FILES.windows}>{line("windows")}</a>
       </div>
       {/* Goes away once the installers are signed. */}
       <details className="first">
@@ -125,7 +131,6 @@ const START = 25;
 /** The app's own rules, live on the page. Finishing all three reaches Mount Fuji. */
 function Finish({ t, line }: Words) {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
-  const [cheer, setCheer] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   const points = START + DEMO.reduce((sum, task) => sum + (done.has(task.id) ? POINTS[task.size] : 0), 0);
   const { place, next, into, span } = levelFor(points);
@@ -133,8 +138,6 @@ function Finish({ t, line }: Words) {
     setDone(before => { const after = new Set(before); if (on) after.add(id); else after.delete(id); return after; });
     if (!on) return;
     play("pop");
-    setCheer(true);
-    setTimeout(() => setCheer(false), 1500);
     const row = list.current?.querySelector(`[data-id="${id}"]`);
     if (row) flyPoints(row, size === "big" ? 9 : size === "normal" ? 6 : 4);
   };
@@ -142,7 +145,7 @@ function Finish({ t, line }: Words) {
     <article className="piece" id="today">
       <div className="stage">
         <div className="card finish">
-          <div className="finish-view"><City place={place} span={78} /><West size={74} mood={cheer ? "cheer" : "happy"} outfit={place === "newyork" ? "none" : "scarf"} /></div>
+          <div className="finish-view"><City place={place} span={78} /></div>
           <div className="finish-body words">
             <div className="score" data-points>
               <i className="coin" /><Progress value={into} max={span} label={t("points", { n: points })} valueText={`${t(`place.${next}`)} · ${span - into}`} />
@@ -193,7 +196,7 @@ function Focus({ t, line }: Words) {
       <div className="stage">
         <div className="card focus-bar words">
           <div className="focus-line">
-            <West size={54} mood="focus" outfit="headphones" />
+            <Logo bare size={38} />
             <b className="num" aria-hidden="true">{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</b>
             <div className="focus-track" aria-hidden="true"><i style={{ transform: `scaleX(${left / 1500})` }} /></div>
           </div>
@@ -206,25 +209,25 @@ function Focus({ t, line }: Words) {
   );
 }
 
-function Pricing({ t, line, lang }: Words) {
+function Pricing({ t, line, lang, here }: Words & { here: string }) {
   return (
     <section className="pricing" id="plans">
       <div className="words">
         <h2>{line("plans")}</h2>
         <p>{line("plansText")}</p>
-        <Plans lang={lang} t={t} best="busy" action={(plan, best) => <a className={best ? "get-link" : "get-link plain-link"} href="#get">{line(plan.price ? "startFree" : "download")}</a>} />
+        <Plans lang={lang} t={t} best="busy" action={(plan, best) => <a className={best ? "get-link" : "get-link plain-link"} href={here}>{line(plan.price ? "startFree" : "download")}</a>} />
       </div>
     </section>
   );
 }
 
-function Ending({ place, ...words }: Words & { place: PlaceId }) {
+function Ending({ place, system, ...words }: Words & { place: PlaceId; system: System | null }) {
   return (
     <section className="night after-dark" id="get">
       <div className="night-body words">
         <h2>{words.line("getTitle")}</h2>
         <p>{words.line("getText")}</p>
-        <Get {...words} />
+        <Get {...words} system={system} />
       </div>
       <City className="night-city" place={place} span={96} night />
     </section>

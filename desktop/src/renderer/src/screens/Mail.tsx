@@ -1,5 +1,4 @@
 import type { Draft } from "@west/shared/core/types";
-import { West } from "@west/shared/art/West";
 import { Press } from "@west/shared/ui/Press";
 import { Textarea } from "@west/shared/ui/uilib/textarea/textarea";
 import { toast } from "@west/shared/ui/uilib/toast/toast";
@@ -69,7 +68,6 @@ export function Mail({ onLimit }: { onLimit: () => void }) {
       ) : (
         <div className="mail-empty">
           <div className="mail-empty-words">
-            <West size={96} mood={busy ? "thinking" : "happy"} outfit={state.settings.outfit} />
             <div>
               <h2>{busy ? t("mail.checking") : t("mail.empty")}</h2>
               <p className="quiet">{t("mail.emptyHint")}</p>

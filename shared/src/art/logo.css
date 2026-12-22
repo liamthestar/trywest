@@ -27,9 +27,12 @@
 /* The sun ducks when you point at it. */
 :is(a, button):hover .logo, .brand:hover .logo { background-position: .05em .13em; }
 
+.logo[data-hop] { animation: logo-hop .48s cubic-bezier(.3, 0, .3, 1) infinite alternate; }
+@keyframes logo-hop { 0% { transform: scale(1.05, .92); } 40% { transform: none; } 100% { transform: translateY(-14%) rotate(-4deg); } }
+
 /* The name, with the logo as its w. */
 .logo-name { display: inline-flex; align-items: baseline; gap: .035em; font-weight: 720; letter-spacing: -.045em; line-height: 1; color: inherit; }
 .logo-name .logo { font-size: .98em; translate: 0 .02em; }
 
-@media (prefers-reduced-motion: reduce) { .logo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .logo { transition: none; animation: none !important; } }
 @media (forced-colors: active) { .logo { forced-color-adjust: none; color: CanvasText; } }

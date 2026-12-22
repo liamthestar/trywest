@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../worker/index";
 
 /** D1 is SQLite, so the real queries run against the real schema. */
@@ -75,4 +75,30 @@ describe("the free AI", () => {
     expect(JSON.stringify(log.mock.calls)).not.toContain("Thursday");
     log.mockRestore();
   });
+});
+
+describe("downloads", () => {
+  const saved = "https://release-assets.githubusercontent.com/file?sig=1";
+  /** GitHub as it answers: a link to the newest version, then to the file, or 404 while the file is missing. */
+  const github = (ready: string[]) => vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    const to = (location: string) => new Response(null, { status: 302, headers: { location } });
+    if (url.includes("/latest/download/")) return to(url.replace("/latest/download/", "/download/v9/"));
+    return ready.some(version => url.includes(`/download/${version}/`)) ? to(saved) : new Response("Not Found", { status: 404 });
+  }));
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const where = async (path: string) => { const response = await call(path, { method: "GET" }); return [response.status, response.headers.get("location")]; };
+  it("goes straight to the newest file", async () => {
+    github(["v9"]);
+    expect(await where("/download/mac")).toEqual([302, saved]);
+    expect(await where("/download/windows")).toEqual([302, saved]);
+  });
+  it("gives the last good version while a new one is being built", async () => {
+    github(["v0.1.1"]);
+    expect(await where("/download/mac")).toEqual([302, saved]);
+  });
+  it("opens the releases page when there is no file at all", async () => {
+    github([]);
+    expect(await where("/download/mac")).toEqual([302, "https://github.com/liamthestar/trywest/releases"]);
+  });
+  it("only knows its two files", async () => { expect((await call("/download/other", { method: "GET" })).status).toBe(404); });
 });

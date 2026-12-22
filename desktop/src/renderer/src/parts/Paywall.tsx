@@ -1,6 +1,6 @@
 import { PLANS } from "@west/shared/core/plans";
 import type { PlanId } from "@west/shared/core/types";
-import { West } from "@west/shared/art/West";
+import { Logo } from "@west/shared/art/Logo";
 import { Plans } from "@west/shared/ui/Plans";
 import { Press } from "@west/shared/ui/Press";
 import { useEffect, useRef, useState } from "react";
@@ -17,7 +17,7 @@ export function Paywall({ limitHit, onClose, onOwnAi }: { limitHit: boolean; onC
     <dialog ref={box} className="paywall" onCancel={event => { event.preventDefault(); onClose(); }} aria-labelledby="paywall-title">
       <div className="paywall-body">
         <header>
-          <West size={76} outfit={state.settings.outfit} />
+          <Logo bare size={52} />
           <div><h1 id="paywall-title">{t(limitHit ? "plan.limitHit" : "plan.title")}</h1><p>{t(limitHit ? "plan.limitSub" : "plan.sub")}</p></div>
           {limitHit && <Press look="plain" onClick={onOwnAi}>{t("plan.ownAi")}</Press>}
         </header>

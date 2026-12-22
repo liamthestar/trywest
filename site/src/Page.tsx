@@ -1,5 +1,6 @@
 import { City } from "@west/shared/art/City";
 import { West } from "@west/shared/art/West";
+import { Logo } from "@west/shared/art/Logo";
 import { levelFor, type PlaceId } from "@west/shared/core/levels";
 import { PLANS } from "@west/shared/core/plans";
 import { POINTS } from "@west/shared/core/state";
@@ -64,7 +65,7 @@ export function Page() {
   return (
     <>
       <header className="top">
-        <a className="brand" href="#top"><West size={34} /><b>West</b></a>
+        <a className="brand" href="#top"><Logo size={27} /></a>
         <Popover placement="bottom-end" arrow={false} className="menu-pop" label={t("set.language")} content={menu}>
           <button className="top-lang">{LANGUAGES.find(l => l.id === lang)!.name}{icon("M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17")}</button>
         </Popover>

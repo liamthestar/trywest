@@ -3,6 +3,7 @@ import { LANGUAGES } from "@west/shared/i18n/index";
 import { Popover } from "@west/shared/ui/uilib/popover/popover";
 import { Press } from "@west/shared/ui/Press";
 import { West } from "@west/shared/art/West";
+import { Logo } from "@west/shared/art/Logo";
 import { useEffect, useState, type ReactNode } from "react";
 import { useWest } from "./lib/west";
 import { Icon, type IconName } from "./parts/Icon";
@@ -51,7 +52,7 @@ export function Main() {
   return (
     <div className="shell">
       <nav className="nav words">
-        <div className="brand"><West size={34} /><b>West</b></div>
+        <div className="brand"><Logo size={24} /></div>
         {SCREENS.map(id => (
           <button key={id} className="nav-item" aria-current={screen === id ? "page" : undefined} onClick={() => setScreen(id)}>
             <Icon name={id} size={19} /><span>{t(`nav.${id}`)}</span>

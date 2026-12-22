@@ -1,0 +1,35 @@
+/* West's logo: a w cut from two pieces of paper, with the sun going down behind the west one.
+   Nothing is quite level or quite round, on purpose. Size it with font-size, colour it with color. */
+.logo {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: 1em;
+  height: .77em;
+  background: radial-gradient(closest-side, #ff7a1a 97%, transparent) .05em .02em / .43em .42em no-repeat;
+  transition: background-position .5s cubic-bezier(.3, 1.4, .5, 1);
+}
+.logo::before,
+.logo::after { content: ""; position: absolute; box-sizing: border-box; }
+.logo::before {
+  left: -.01em; top: .29em; width: .57em; height: .46em;
+  background: currentColor;
+  border-radius: .03em .02em .28em .25em / .03em .02em .36em .31em;
+  rotate: -5deg;
+}
+.logo::after {
+  left: .43em; top: .01em; width: .57em; height: .74em;
+  border: solid; border-top: none; border-width: 0 .165em .2em .18em;
+  clip-path: inset(max(1px, .006em) -1px -1px);
+  border-radius: .02em .03em .28em .3em / .02em .03em .33em .4em;
+  rotate: 3deg;
+}
+/* The sun ducks when you point at it. */
+:is(a, button):hover .logo, .brand:hover .logo { background-position: .05em .13em; }
+
+/* The name, with the logo as its w. */
+.logo-name { display: inline-flex; align-items: baseline; gap: .035em; font-weight: 720; letter-spacing: -.045em; line-height: 1; color: inherit; }
+.logo-name .logo { font-size: .98em; translate: 0 .02em; }
+
+@media (prefers-reduced-motion: reduce) { .logo { transition: none; } }
+@media (forced-colors: active) { .logo { forced-color-adjust: none; color: CanvasText; } }

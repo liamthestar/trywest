@@ -9,6 +9,7 @@ h2 { font-size: 21px; letter-spacing: -.03em; }
 .top > * { pointer-events: auto; }
 .brand { display: flex; align-items: center; gap: 8px; padding: 9px 14px 9px 10px; border-radius: 999px; font-size: 19px; letter-spacing: -.035em; color: var(--ul-fg); text-decoration: none; }
 .brand, .top-lang { background: color-mix(in oklab, var(--ul-bg) 78%, transparent); backdrop-filter: blur(14px); }
+.top-get { display: grid; place-items: center; height: 42px; margin-left: auto; margin-right: 8px; padding: 0 18px; border-radius: 999px; background: var(--ul-accent); color: var(--ul-accent-fg); font-weight: 500; text-decoration: none; }
 .top-lang { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 14px 0 18px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--ul-surface-2) 85%, transparent); font: 500 15px var(--ul-font); color: var(--ul-fg); cursor: pointer; transition: background 140ms var(--ul-ease-out), transform var(--ul-dur-spring) var(--ul-spring-snappy); }
 .top-lang:active { transform: scale(.97); }
 .menu-pop.menu-pop { width: min(360px, calc(100vw - 24px)); padding: 0; border-radius: 28px; }
@@ -82,18 +83,14 @@ h2 { font-size: 21px; letter-spacing: -.03em; }
 .plain h2 { font-size: clamp(28px, 3.2vw, 42px); line-height: 1.08; letter-spacing: -.045em; }
 .plain p { max-width: 30em; margin-top: 14px; font-size: 18px; color: var(--ul-fg-2); }
 
+.pricing { margin: 0 clamp(8px, 1.2vw, 16px) 10px; padding: clamp(56px, 7vw, 96px) clamp(10px, 3vw, 40px) clamp(36px, 4vw, 56px); border-radius: 36px; background: var(--soft); text-align: center; }
+.pricing h2 { font-size: clamp(38px, 5.4vw, 72px); line-height: 1; letter-spacing: -.055em; }
+.pricing h2 + p { margin: 14px 0 26px; font-size: 17px; color: var(--ul-fg-2); }
+.pricing .get-link { justify-content: center; height: 44px; font-size: 15px; }
 .night { position: relative; margin: 0 clamp(8px, 1.2vw, 16px); border-radius: 36px; overflow: hidden; text-align: center; }
 .night-body { max-width: 1240px; margin: 0 auto; padding: clamp(64px, 8vw, 110px) clamp(14px, 3vw, 40px) 0; }
 .night h2 { font-size: clamp(38px, 5.4vw, 72px); line-height: 1; letter-spacing: -.055em; }
 .night h2 + p { margin-top: 14px; color: var(--ul-fg-2); }
-.tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 48px; text-align: left; }
-.tiers > li { padding: 24px; border-radius: 26px; background: var(--ul-surface); }
-.tiers > li:nth-child(3) { background: #fafafa; color: #111113; --ul-fg-2: #55555c; }
-.tiers h3 { font-size: 20px; letter-spacing: -.03em; }
-.tier-for { color: var(--ul-fg-2); font-size: 15px; }
-.tier-price { margin: 26px 0 20px; font-size: 14px; color: var(--ul-fg-2); } .tier-price b { margin-right: 4px; font-size: 48px; letter-spacing: -.055em; color: var(--ul-fg); } .tiers > li:nth-child(3) .tier-price b { color: inherit; }
-.tiers > li:nth-child(3) .tier-price { color: #111113; }
-.tiers ul { display: grid; gap: 8px; font-size: 15px; line-height: 1.4; }
 .night-city { height: clamp(170px, 27vw, 400px); margin-top: 20px; }
 .foot { display: flex; justify-content: space-between; padding: 26px clamp(20px, 3vw, 44px) 30px; color: var(--ul-fg-2); font-size: 15px; }
 .foot a { color: inherit; }
@@ -104,11 +101,11 @@ h2 { font-size: 21px; letter-spacing: -.03em; }
   .stage, .piece:nth-child(n + 3) .stage { min-height: 0; padding: 28px 14px; border-radius: 28px; }
   .hero-words > p:not(.soon) { font-size: 17px; }
   .hero { min-height: 0; } .hero-city { flex: none; height: 230px; }
-  .tiers { grid-template-columns: 1fr 1fr; } .tiers > li { padding: 18px; } .tier-price b { font-size: 38px; }
   .night { border-radius: 28px; }
 }
-@media (max-width: 380px) { .tiers { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
 }
+/* On a phone the globe is enough; its name is still read out. */
+@media (max-width: 480px) { .top-lang { justify-content: center; width: 42px; padding: 0; } .top-lang span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

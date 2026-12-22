@@ -21,6 +21,7 @@ jobs:
   installers:
     needs: test
     strategy:
+      fail-fast: false
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -48,8 +49,9 @@ jobs:
             desktop/release/opened.png
           if-no-files-found: error
   # Publishing a release on GitHub with a new tag such as v0.1.0 adds both installers to it. Pushing only the tag makes a draft.
+  # An installer that is ready goes up even when the other one failed. Running the failed job again adds the missing one.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && needs.installers.result != 'skipped' && startsWith(github.ref, 'refs/tags/v') }}
     needs: installers
     runs-on: ubuntu-latest
     permissions:
@@ -58,8 +60,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: files, merge-multiple: true }
       - run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then gh release upload "$TAG" files/*.dmg files/*.exe --clobber
-          else gh release create "$TAG" files/*.dmg files/*.exe --draft --title "West ${TAG#v}"; fi
+          shopt -s nullglob
+          files=(files/*.dmg files/*.exe)
+          [ ${#files[@]} -gt 0 ] || { echo "No installers were built"; exit 1; }
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release upload "$TAG" "${files[@]}" --clobber
+          else gh release create "$TAG" "${files[@]}" --draft --title "West ${TAG#v}"; fi
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

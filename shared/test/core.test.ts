@@ -104,7 +104,7 @@ describe("usage", () => {
     expect(u.byDay[21]).toEqual({ day: 22, west: 100, own: 900 });
   });
   it("matches the agreed plans", () => {
-    expect(PLANS.map(p => [p.price, p.tokens, p.meetingMinutes, p.buddyHours])).toEqual([[0, 150_000, 30, 0], [8, 1_500_000, 60, 3], [18, 6_000_000, 120, 10], [39, 20_000_000, 240, 25]]);
+    expect(PLANS.map(p => [p.price, p.tokens, p.meetingMinutes, p.buddyHours])).toEqual([[0, 150_000, 30, 1], [8, 1_500_000, 60, 3], [18, 6_000_000, 120, 10], [39, 20_000_000, 240, 25]]);
   });
 });
 

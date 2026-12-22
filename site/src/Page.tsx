@@ -1,8 +1,8 @@
 import { City } from "@west/shared/art/City";
 import { West } from "@west/shared/art/West";
+import { Plans } from "@west/shared/ui/Plans";
 import { Logo } from "@west/shared/art/Logo";
 import { levelFor, type PlaceId } from "@west/shared/core/levels";
-import { PLANS } from "@west/shared/core/plans";
 import { POINTS } from "@west/shared/core/state";
 import type { Lang, Size } from "@west/shared/core/types";
 import { compact, LANGUAGES, matchLanguage, translate, type Key, type Values } from "@west/shared/i18n/index";
@@ -66,8 +66,9 @@ export function Page() {
     <>
       <header className="top">
         <a className="brand" href="#top"><Logo size={27} /></a>
+        <a className="top-get" href="#get">{line("download")}</a>
         <Popover placement="bottom-end" arrow={false} className="menu-pop" label={t("set.language")} content={menu}>
-          <button className="top-lang">{LANGUAGES.find(l => l.id === lang)!.name}{icon("M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17")}</button>
+          <button className="top-lang"><span>{LANGUAGES.find(l => l.id === lang)!.name}</span>{icon("M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17")}</button>
         </Popover>
       </header>
       <main id="top">
@@ -92,7 +93,8 @@ export function Page() {
           <div><h2>{line("ai")}</h2><p>{line("aiText")}</p></div>
           <div><h2>{line("yours")}</h2><p>{line("yoursText")}</p></div>
         </section>
-        <Plans {...w} place={place} />
+        <Pricing {...w} />
+        <Ending {...w} place={place} />
       </main>
       <footer className="foot"><span>West</span><a href="https://github.com/liamthestar/trywest">GitHub</a></footer>
     </>
@@ -204,27 +206,25 @@ function Focus({ t, line }: Words) {
   );
 }
 
-function Plans({ t, line, lang, place }: Words & { place: PlaceId }) {
-  const length = (minutes: number) => (minutes < 60 ? t("plan.min", { n: minutes }) : t("plan.hours", { n: minutes / 60 }));
+function Pricing({ t, line, lang }: Words) {
   return (
-    <section className="night after-dark" id="plans">
-      <div className="night-body words">
+    <section className="pricing" id="plans">
+      <div className="words">
         <h2>{line("plans")}</h2>
         <p>{line("plansText")}</p>
-        <ol className="tiers">
-          {PLANS.map(plan => (
-            <li key={plan.id}>
-              <h3>{plan.name}</h3>
-              <p className="tier-for">{t(`plan.${plan.id}`)}</p>
-              <p className="tier-price num"><b>${plan.price}</b> {t("plan.month")}</p>
-              <ul>
-                <li>{t("plan.tokens", { n: compact(lang, plan.tokens) })}</li>
-                <li>{t("plan.meeting", { n: length(plan.meetingMinutes) })}</li>
-                {plan.buddyHours > 0 && <li>{t("plan.buddy", { n: t("plan.hours", { n: plan.buddyHours }) })}</li>}
-              </ul>
-            </li>
-          ))}
-        </ol>
+        <Plans lang={lang} t={t} best="busy" action={(plan, best) => <a className={best ? "get-link" : "get-link plain-link"} href="#get">{line(plan.price ? "startFree" : "download")}</a>} />
+      </div>
+    </section>
+  );
+}
+
+function Ending({ place, ...words }: Words & { place: PlaceId }) {
+  return (
+    <section className="night after-dark" id="get">
+      <div className="night-body words">
+        <h2>{words.line("getTitle")}</h2>
+        <p>{words.line("getText")}</p>
+        <Get {...words} />
       </div>
       <City className="night-city" place={place} span={96} night />
     </section>

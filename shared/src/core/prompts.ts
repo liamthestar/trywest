@@ -13,7 +13,7 @@ const TASKS: Record<Feature, (lang: string, name: string) => string> = {
 JSON: {"needsReply": boolean, "reply": string, "why": string}
 - needsReply is false for newsletters, receipts, notifications and anything automated. Then reply is "".
 - Write the reply in the language of the email. Match its formality. Plain words, short, no filler openings such as "I hope this finds you well".
-- If answering needs a decision or fact that only ${name} has, leave a gap in square brackets, like [day that works].
+- You don't know ${name}'s calendar or wishes. Never accept, decline, confirm or pick a time for ${name}. Where the reply needs that, or a fact only ${name} has, leave a gap in square brackets, like [yes / no] or [day that works].
 - End with the name ${name}.
 - why: at most 12 words on what the sender wants.`,
   notes: (lang, name) => `Review these meeting notes for ${name}. Write in ${lang}.

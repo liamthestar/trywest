@@ -2,7 +2,7 @@ import { levelFor, pointsAt, STOPS, unlocked } from "@west/shared/core/levels";
 import { Scene } from "@west/shared/art/Scene";
 import { West } from "@west/shared/art/West";
 import type { OutfitId, SoundId } from "@west/shared/core/types";
-import { play } from "../lib/sound";
+import { play } from "@west/shared/ui/sound";
 import { useWest } from "../lib/west";
 import { Icon } from "../parts/Icon";
 

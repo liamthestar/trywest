@@ -3,7 +3,7 @@ import { Scene } from "@west/shared/art/Scene";
 import { West } from "@west/shared/art/West";
 import { Press } from "@west/shared/ui/Press";
 import { useEffect, useRef } from "react";
-import { play } from "../lib/sound";
+import { play } from "@west/shared/ui/sound";
 import { useWest } from "../lib/west";
 
 const PAPER = ["#d9245d", "#ffc928", "#0b9a94", "#2b6fd0", "#ff9d1f"];

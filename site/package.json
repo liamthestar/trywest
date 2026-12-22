@@ -1,0 +1,11 @@
+{
+  "name": "@west/site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && wrangler d1 migrations apply west --local && wrangler dev",
+    "build": "vite build && vite build --ssr src/prerender.tsx --outDir .prerender && node .prerender/prerender.js",
+    "deploy": "npm run build && wrangler d1 migrations apply west --remote && wrangler deploy"
+  }
+}

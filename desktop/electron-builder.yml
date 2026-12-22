@@ -1,0 +1,23 @@
+appId: app.trywest.west
+productName: West
+directories: { output: release, buildResources: resources }
+files: [out/**, package.json]
+# West's own code and libraries are bundled into out/.
+asar: true
+mac:
+  category: public.app-category.productivity
+  target: [{ target: dmg, arch: universal }]
+  # A local signature, so the app opens on Apple chips. Replace with an Apple Developer ID to remove macOS's warning.
+  identity: "-"
+  hardenedRuntime: false
+  artifactName: West-mac.dmg
+win:
+  target: [{ target: nsis, arch: x64 }]
+  artifactName: West-windows.exe
+nsis: { oneClick: true, perMachine: false }
+linux:
+  executableName: west
+  target: AppImage
+  category: Office
+  artifactName: West-linux.AppImage
+publish: null

@@ -1,0 +1,20 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "west",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  "d1_databases": [{ "binding": "DB", "database_name": "west", "database_id": "local" }],
+  "ratelimits": [
+    { "name": "NEW_DEVICES", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } },
+    { "name": "ASKS", "namespace_id": "7302", "simple": { "limit": 20, "period": 60 } }
+  ],
+  "vars": {
+    // The most tokens everyone on the free AI can use in one day, so a flood of fake devices can't run up a bill.
+    "DAILY_TOKENS": 10000000,
+    // New devices one network can add in a day.
+    "DAILY_DEVICES": 20
+  },
+  "observability": { "enabled": true }
+}

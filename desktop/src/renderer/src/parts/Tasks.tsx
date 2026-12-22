@@ -5,8 +5,8 @@ import { Checkbox } from "@west/shared/ui/uilib/checkbox/checkbox";
 import { SegmentedControl } from "@west/shared/ui/uilib/segmented-control/segmented-control";
 import { Press } from "@west/shared/ui/Press";
 import { useRef, useState } from "react";
-import { flyPoints } from "../lib/fly";
-import { play } from "../lib/sound";
+import { flyPoints } from "@west/shared/ui/fly";
+import { play } from "@west/shared/ui/sound";
 import { useNow, useWest } from "../lib/west";
 import { Icon } from "./Icon";
 

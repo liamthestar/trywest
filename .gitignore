@@ -7,5 +7,6 @@ release
 .env*
 !.env.example
 .ollie
+.prerender
 *.log
 .DS_Store

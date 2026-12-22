@@ -14,8 +14,9 @@ const onMac = () => window.west.platform === "darwin";
 
 /** Shows up in the side bar once a new version waits. */
 export function UpdateReady() {
-  const { t } = useWest(), update = useUpdate();
-  if (update?.status !== "ready") return null;
+  const { state, t } = useWest(), update = useUpdate();
+  // Never in the middle of a meeting.
+  if (update?.status !== "ready" || state.meeting) return null;
   return (
     <section className="update-ready" aria-live="polite">
       <p><b>{t("update.ready", { v: update.next! })}</b></p>
@@ -37,7 +38,7 @@ export function UpdateSettings() {
       <h2>{t("update.version", { v: update.version })}</h2>
       <Switch checked={state.settings.autoUpdate} onCheckedChange={autoUpdate => window.west.act({ type: "settings", patch: { autoUpdate } })}>{t("update.auto")}</Switch>
       <div className="row">
-        {status === "ready" ? <Press small onClick={() => window.west.installUpdate()}>{t("update.restart")}</Press>
+        {status === "ready" ? <Press small disabled={state.meeting !== null} onClick={() => window.west.installUpdate()}>{t("update.restart")}</Press>
           : status === "manual" ? <Press small onClick={() => window.west.getUpdate()}>{t("update.get")}</Press>
           : <Press small look="plain" loading={busy || status === "loading"} onClick={async () => { setBusy(true); await window.west.checkUpdate(); setChecked(true); setBusy(false); }}>{t("update.check")}</Press>}
         <p className="quiet" role="status">{words}</p>

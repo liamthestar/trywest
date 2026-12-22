@@ -21,7 +21,7 @@ const running = () => mac ? spawnSync("pgrep", ["-f", `${app}/Contents/MacOS/Wes
 const until = async (what, check, seconds) => { for (let i = 0; i < seconds; i++) { if (check()) return; await new Promise(done => setTimeout(done, 1000)); } throw new Error(`${what} didn't happen. Installed: ${installed()}, running: ${running()}`); };
 
 console.log(`Before: ${installed()}`);
-const west = await _electron.launch({ executablePath: program, env: { ...process.env, WEST_UPDATE_URL: url }, locale: "en-US" });
+const west = await _electron.launch({ executablePath: program, env: { ...process.env, WEST_UPDATE_URL: url }, locale: "en-US", timeout: 60_000 });
 west.process().stderr.on("data", data => { if (String(data).includes("[west]")) console.log(String(data).trim()); });
 const page = await west.firstWindow();
 page.setDefaultTimeout(30_000);
@@ -48,4 +48,10 @@ try {
   if (picture && !mac) powershell(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${resolve(picture)}')`);
   if (mac) spawnSync("pkill", ["-f", `${app}/Contents/MacOS/West`]); else powershell("Stop-Process -Name West -Force -ErrorAction SilentlyContinue");
 }
+await until("Closing", () => !running(), 20);
+const again = await _electron.launch({ executablePath: program, locale: "en-US", timeout: 60_000 });
+const next = await again.firstWindow();
+await next.getByText("Still here after the update").first().waitFor({ timeout: 30_000 });
+console.log(`The task is still there in ${await again.evaluate(({ app }) => app.getVersion())}.`);
+await again.evaluate(({ app }) => app.exit(0)).catch(() => {});
 process.exit(0);

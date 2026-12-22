@@ -50,6 +50,11 @@ jobs:
           old="-c.extraMetadata.version=0.0.1 -c.directories.output=old --publish never"
           if [ "$RUNNER_OS" = macOS ]; then
             npx electron-builder --mac dir --arm64 $old
+            # A Mac asks for its password when a new build wants the old one's key. Nobody can answer here, so this key is open to every app, as after "Always Allow".
+            account=$(security find-generic-password -s "West Safe Storage" | sed -n 's/.*"acct"<blob>="\(.*\)"$/\1/p')
+            echo "Keychain account: $account"
+            security delete-generic-password -s "West Safe Storage" > /dev/null
+            security add-generic-password -s "West Safe Storage" -a "$account" -w "$(openssl rand -base64 16)" -A
             mkdir -p ~/Applications && ditto old/mac-arm64/West.app ~/Applications/West.app
             node test/update.mjs ~/Applications/West.app/Contents/MacOS/West release/West-mac.zip "$version" release/updated.png
           else

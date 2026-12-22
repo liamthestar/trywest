@@ -14,6 +14,7 @@
 ## Known limits
 
 - The free AI isn't a senior engineer. On one small test file, a careful prompt found both planted bugs in 4 of 4 runs; the first wording did in 1 of 3. Fixes were sometimes incomplete. That is one file, not proof.
+- Gemini's light model, with a person's own key, did better on the same file: 5 of 5 runs found both bugs with complete fixes, mostly in 1 to 3 seconds (one took 9). Worth testing as the default for paid plans.
 - He sees only what is on the screen, not the whole project.
 - Never tried with real people, a real microphone, a Mac or Windows. The good voice (Aura-2) and DeepSeek haven't been run.
 

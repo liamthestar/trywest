@@ -65,13 +65,16 @@ async function chat(base: string, key: string, name: string, main: RegExp | stri
   return { text, tokens: data.usage?.total_tokens ?? roughTokens(system, user, text) };
 }
 
+/** The light model reads a screen in a second or two, which matters when someone is waiting for a voice. */
+const GEMINI = { words: ["gemini-flash-latest", "gemini-flash-lite-latest"], picture: ["gemini-flash-lite-latest", "gemini-flash-latest"] };
+
 async function gemini(key: string, system: string, user: string, image?: string): Promise<Answer> {
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
-    method: "POST",
-    headers: { "x-goog-api-key": key, "content-type": "application/json" },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [...(image ? [{ inlineData: { mimeType: "image/jpeg", data: image } }] : []), { text: user }] }] }),
-    signal: AbortSignal.timeout(120_000),
-  });
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [...(image ? [{ inlineData: { mimeType: "image/jpeg", data: image } }] : []), { text: user }] }] });
+  const ask = (model: string) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body, signal: AbortSignal.timeout(image ? 40_000 : 120_000) });
+  const [first, second] = image ? GEMINI.picture : GEMINI.words;
+  let response = await ask(first!);
+  // Google turns people away when one model is busy. The other one usually isn't.
+  if (response.status === 503) response = await ask(second!);
   // Google answers 400 for a key that isn't valid.
   check(response.status === 400 ? 401 : response.status, "Gemini");
   const data = (await response.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { totalTokenCount?: number } };

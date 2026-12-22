@@ -1,10 +1,17 @@
 appId: app.trywest.west
 productName: West
 directories: { output: release, buildResources: resources }
-files: [out/**, package.json]
+files:
+  - out/**
+  - package.json
+  # Copies the reader never opens.
+  - "!**/node_modules/tesseract.js-core/*.wasm.js"
+  - "!**/node_modules/@tesseract.js-data/eng/4.0.0/**"
+  - "!**/node_modules/tesseract.js/dist/**"
 extraResources: [{ from: out/licenses.txt, to: licenses.txt }]
-# West's own code and libraries are bundled into out/.
+# West's own code and libraries are bundled into out/. The reader runs beside the app and needs real files.
 asar: true
+asarUnpack: [node_modules/**]
 mac:
   category: public.app-category.productivity
   # People download the dmg. West updates itself from the zip.
@@ -13,6 +20,10 @@ mac:
   identity: "-"
   hardenedRuntime: false
   artifactName: West-mac.${ext}
+  # What macOS shows the first time someone talks to the sidekick.
+  extendInfo:
+    NSMicrophoneUsageDescription: West listens while you talk to him, and only then.
+    NSScreenCaptureUsageDescription: West takes one picture of your screen each time you ask about it.
 win:
   target: [{ target: nsis, arch: x64 }]
   artifactName: West-windows.exe

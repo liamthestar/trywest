@@ -26,8 +26,9 @@ export const DOCS = {
           <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Who gets it</th></tr></thead>
           <tbody>
             <tr><th scope="row">You use West's free AI</th><td>The text that request needs, such as one email or your notes, your first name and your language</td><td>Our server, run on Cloudflare. It isn't stored after the answer.</td></tr>
-            <tr><th scope="row">You use your own AI</th><td>The same text</td><td>The company you chose: Anthropic, OpenAI, Google or xAI. Their privacy policy applies. It doesn't pass through us.</td></tr>
+            <tr><th scope="row">You use your own AI</th><td>The same text</td><td>The company you chose: Anthropic, OpenAI, Google, xAI or DeepSeek. Their privacy policy applies. It doesn't pass through us.</td></tr>
             <tr><th scope="row">West joins a call</th><td>The call's sound, in short pieces</td><td>Our server, run on Cloudflare, which turns it into text and sends it back. Neither the sound nor the text is stored there.</td></tr>
+            <tr><th scope="row">You talk to the sidekick</th><td>What you say, and one picture of the screen your mouse is on, taken when you finish asking</td><td>Our server, run on Cloudflare, turns your voice into text and reads answers aloud. The picture goes to West's free AI there, or to the company whose API key you added. We store none of it.</td></tr>
             <tr><th scope="row">You connect an account</th><td>Requests to read your email, calendar, Notion or Linear, and replies you click Send on</td><td>Straight from your computer to that company, not through us</td></tr>
             <tr><th scope="row">West looks for a new version</th><td>Your IP address. Nothing about you or your work.</td><td>GitHub, a few times a day. You can turn this off in Settings.</td></tr>
             <tr><th scope="row">You download West</th><td>Your IP address and browser type</td><td>Cloudflare and GitHub, which host the website and the files</td></tr>

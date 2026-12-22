@@ -3,7 +3,7 @@ import { readCall } from "./call";
 import { HEALTH_AI } from "./health";
 import { planFor } from "./plans";
 import { dayKey } from "./time";
-import type { Action, Settings, Size, State, Task } from "./types";
+import type { Action, Mood, Settings, Size, State, Task } from "./types";
 
 export const POINTS: Record<Size, number> = { quick: 5, normal: 10, big: 20 };
 const SIZES: readonly string[] = ["quick", "normal", "big"];
@@ -37,8 +37,13 @@ export const emptyState = (): State => ({
     health: false,
     agreed: false,
     keepDays: 0,
+    sidekick: true,
+    mood: "passive",
+    voice: true,
   },
 });
+
+const MOODS: readonly Mood[] = ["kind", "passive", "brutal"];
 
 let counter = 0;
 export const newId = (now: number) => `${now.toString(36)}-${(counter++).toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -168,6 +173,7 @@ export function applyAction(state: State, action: Action, now: number): State {
       const open = unlocked(state.points);
       // A locked reward can't be used, whatever a window asks for.
       if (!open.sounds.includes(settings.sound)) settings.sound = state.settings.sound;
+      if (!MOODS.includes(settings.mood)) settings.mood = state.settings.mood;
       if (settings.health && !HEALTH_AI.includes(settings.provider)) {
         // An AI without an agreement can't be picked while the mode is on.
         settings.provider = HEALTH_AI.includes(state.settings.provider) ? state.settings.provider : settings.provider;

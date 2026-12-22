@@ -3,7 +3,7 @@ import { roughTokens } from "@west/shared/core/prompts";
 import type { KeyProvider } from "../../bridge";
 import { WestError } from "../problem";
 
-export const KEY_NAMES: Record<KeyProvider, string> = { "anthropic-key": "Claude", "openai-key": "OpenAI", "gemini-key": "Gemini", "xai-key": "Grok" };
+export const KEY_NAMES: Record<KeyProvider, string> = { "anthropic-key": "Claude", "openai-key": "OpenAI", "gemini-key": "Gemini", "xai-key": "Grok", "deepseek-key": "DeepSeek" };
 
 type Answer = { text: string; tokens: number };
 
@@ -13,7 +13,7 @@ function check(status: number, name: string): void {
   if (status >= 400) throw new Error(`${name} answered ${status}`);
 }
 
-async function anthropic(key: string, system: string, user: string): Promise<Answer> {
+async function anthropic(key: string, system: string, user: string, image?: string): Promise<Answer> {
   try {
     const message = await new Anthropic({ apiKey: key, timeout: 120_000 }).beta.messages.create({
       model: "claude-opus-5-6",
@@ -22,7 +22,7 @@ async function anthropic(key: string, system: string, user: string): Promise<Ans
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system,
-      messages: [{ role: "user", content: user }],
+      messages: [{ role: "user", content: image ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } }, { type: "text", text: user }] : user }],
     });
     if (message.stop_reason === "refusal") throw new Error("declined");
     const text = message.content.map(block => (block.type === "text" ? block.text : "")).join("");
@@ -50,12 +50,13 @@ async function newestModel(base: string, key: string, name: string, main: RegExp
   return best.id;
 }
 
-async function chat(base: string, key: string, name: string, main: RegExp, system: string, user: string): Promise<Answer> {
-  const model = await newestModel(base, key, name, main);
+async function chat(base: string, key: string, name: string, main: RegExp | string, system: string, user: string, image?: string): Promise<Answer> {
+  const model = typeof main === "string" ? main : await newestModel(base, key, name, main);
+  const content = image ? [{ type: "image_url", image_url: { url: `data:image/jpeg;base64,${image}` } }, { type: "text", text: user }] : user;
   const response = await fetch(`${base}/chat/completions`, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+    body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content }] }),
     signal: AbortSignal.timeout(120_000),
   });
   check(response.status, name);
@@ -64,11 +65,11 @@ async function chat(base: string, key: string, name: string, main: RegExp, syste
   return { text, tokens: data.usage?.total_tokens ?? roughTokens(system, user, text) };
 }
 
-async function gemini(key: string, system: string, user: string): Promise<Answer> {
+async function gemini(key: string, system: string, user: string, image?: string): Promise<Answer> {
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
     method: "POST",
     headers: { "x-goog-api-key": key, "content-type": "application/json" },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }] }),
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [...(image ? [{ inlineData: { mimeType: "image/jpeg", data: image } }] : []), { text: user }] }] }),
     signal: AbortSignal.timeout(120_000),
   });
   // Google answers 400 for a key that isn't valid.
@@ -78,11 +79,13 @@ async function gemini(key: string, system: string, user: string): Promise<Answer
   return { text, tokens: data.usageMetadata?.totalTokenCount ?? roughTokens(system, user, text) };
 }
 
-export function askKey(id: KeyProvider, key: string, system: string, user: string): Promise<Answer> {
+export function askKey(id: KeyProvider, key: string, system: string, user: string, image?: string): Promise<Answer> {
   switch (id) {
-    case "anthropic-key": return anthropic(key, system, user);
-    case "openai-key": return chat("https://api.openai.com/v1", key, "OpenAI", /^gpt-\d+(\.\d+)?$/, system, user);
-    case "xai-key": return chat("https://api.x.ai/v1", key, "Grok", /^grok-\d+(\.\d+)?$/, system, user);
-    case "gemini-key": return gemini(key, system, user);
+    case "anthropic-key": return anthropic(key, system, user, image);
+    case "openai-key": return chat("https://api.openai.com/v1", key, "OpenAI", /^gpt-\d+(\.\d+)?$/, system, user, image);
+    case "xai-key": return chat("https://api.x.ai/v1", key, "Grok", /^grok-\d+(\.\d+)?$/, system, user, image);
+    // This name always points at DeepSeek's newest cheap model, which also reads pictures.
+    case "deepseek-key": return chat("https://api.deepseek.com", key, "DeepSeek", "deepseek-flash", system, user, image);
+    case "gemini-key": return gemini(key, system, user, image);
   }
 }

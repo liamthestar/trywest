@@ -20,7 +20,7 @@ let env: Env, run: ReturnType<typeof vi.fn>;
 const free = { limit: async () => ({ success: true }) };
 beforeEach(() => {
   run = vi.fn(async () => ({ choices: [{ message: { content: '{"replies":["Yes","Why?"]}' } }], usage: { total_tokens: 400 } }));
-  env = { AI: { run } as never, DB: database(), NEW_DEVICES: free, ASKS: free, DAILY_TOKENS: 1_000_000, DAILY_DEVICES: 3, DAILY_SECONDS: 100_000 };
+  env = { AI: { run } as never, DB: database(), NEW_DEVICES: free, ASKS: free, DAILY_TOKENS: 1_000_000, DAILY_DEVICES: 3, DAILY_SECONDS: 100_000, DAILY_CHARS: 10_000 };
 });
 
 const call = (path: string, { method = "POST", token, body, ip = "1.1.1.1" }: { method?: string; token?: string; body?: unknown; ip?: string } = {}) => {
@@ -161,5 +161,47 @@ describe("chat", () => {
   });
   it("needs a question", async () => {
     expect((await call("/api/ask", { token: await device(), body: { feature: "chat", text: "something" } })).status).toBe(400);
+  });
+});
+
+describe("looking at a screen", () => {
+  const look = { chat: "Sam: review this", image: "aGVsbG8=", mood: "brutal", name: "Sam", lang: "en" };
+  it("sends the picture and the question, and counts it", async () => {
+    const token = await device();
+    expect((await call("/api/screen", { token, body: look })).status).toBe(200);
+    const { messages } = run.mock.calls[0]![1] as { messages: { content: unknown }[] };
+    expect(messages[0]!.content).toContain("Brutal.");
+    expect(messages[1]!.content).toEqual([{ type: "image_url", image_url: { url: "data:image/jpeg;base64,aGVsbG8=" } }, { type: "text", text: expect.stringContaining("review this") }]);
+    expect(await (await call("/api/usage", { method: "GET", token })).json()).toMatchObject({ used: 400 });
+  });
+  it("needs a real picture and a question", async () => {
+    const token = await device();
+    for (const body of [{ ...look, image: "" }, { ...look, image: "https://example.com/a.png" }, { ...look, chat: " " }, null]) expect((await call("/api/screen", { token, body })).status).toBe(400);
+    expect((await call("/api/screen", { token, body: { ...look, image: "a".repeat(1_700_000) } })).status).toBe(413);
+    // Pictures don't get in through the ordinary door.
+    expect((await call("/api/ask", { token, body: { ...look, feature: "screen", text: "x" } })).status).toBe(400);
+    expect(run).not.toHaveBeenCalled();
+  });
+});
+
+describe("the voice", () => {
+  const line = { text: "a".repeat(500), lang: "en" };
+  beforeEach(() => { run.mockImplementation(async () => new Response("sound")); });
+  it("speaks until the day's limit, for each person", async () => {
+    const [mine, theirs] = [await device(), await device()];
+    for (let i = 0; i < planFor("free").voice / 500; i++) expect((await call("/api/speak", { token: mine, body: line })).status).toBe(200);
+    expect((await call("/api/speak", { token: mine, body: line })).status).toBe(402);
+    const response = await call("/api/speak", { token: theirs, body: line });
+    expect([response.headers.get("content-type"), await response.text()]).toEqual(["audio/mpeg", "sound"]);
+  });
+  it("stops for everyone at the ceiling", async () => {
+    env.DAILY_CHARS = 700;
+    expect((await call("/api/speak", { token: await device(), body: line })).status).toBe(200);
+    expect((await call("/api/speak", { token: await device(), body: line })).status).toBe(429);
+  });
+  it("leaves other languages to the computer", async () => {
+    expect((await call("/api/speak", { token: await device(), body: { ...line, lang: "ja" } })).status).toBe(400);
+    expect((await call("/api/speak", { body: line })).status).toBe(401);
+    expect(run).not.toHaveBeenCalled();
   });
 });

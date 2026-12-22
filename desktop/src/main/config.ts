@@ -15,3 +15,5 @@ export const GOOGLE = {
 };
 
 export const PANEL_SHORTCUT = "Alt+Shift+W";
+/** Control and Option on a Mac. */
+export const SIDEKICK_SHORTCUT = "Control+Alt+W";

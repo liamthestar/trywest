@@ -53,6 +53,12 @@ People connect their own accounts in the app: email (IMAP and SMTP with an app p
 
 Paste a Google Meet or Zoom link and West joins as a guest, with its logo as its camera and its name saying that it's an AI. The host has to let it in. The call's sound goes to the server in short pieces, is turned into text and isn't stored. `DAILY_SECONDS` in `site/wrangler.jsonc` caps this per day.
 
+## Sidekick
+
+Press Ctrl+Alt+W (Control+Option+W on a Mac), or click West at the left edge, and talk. He takes one picture of the screen the mouse is on, answers out loud, and draws on what he means. The phone button keeps him listening after each answer. Questions about mail, the calendar, notes or tasks go to the chat. He can't click or type.
+
+The picture goes to the free AI (`/api/screen`) or to the person's own API key. The voice (`/api/speak`) is the expensive part: `voice` in `shared/src/core/plans.ts` caps it per person and day, and `DAILY_CHARS` in `site/wrangler.jsonc` for everyone. After that, and in languages other than English and Spanish, the computer's own voice speaks. Put the site online before releasing an app that needs these routes.
+
 ## Policies
 
 The privacy, terms, refund, cookie and HIPAA pages are in `site/src/legal.tsx`. Who runs West is in `shared/src/core/owner.ts`; if a field there is empty, the pages aren't built and nothing links to them. Have a lawyer read them.

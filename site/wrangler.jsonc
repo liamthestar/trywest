@@ -18,7 +18,9 @@
     // New devices one network can add in a day.
     "DAILY_DEVICES": 20,
     // The most seconds of calls West writes down in one day for everyone. 20 hours costs about $0.60; raise it as people join.
-    "DAILY_SECONDS": 72000
+    "DAILY_SECONDS": 72000,
+    // The most characters West says out loud in one day for everyone. 100,000 costs about $3; raise it as people join.
+    "DAILY_CHARS": 100000
   },
   "observability": { "enabled": true }
 }

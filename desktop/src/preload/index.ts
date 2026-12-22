@@ -42,6 +42,16 @@ const bridge: Bridge = {
   onScreen: listener => listen("screen", listener),
   resizeBar: height => ipcRenderer.send("resize-bar", height),
   openFocusSettings: () => ipcRenderer.send("focus-settings"),
+  sidekick: () => ipcRenderer.invoke("sidekick"),
+  onSidekick: listener => listen("sidekick", listener),
+  sidekickDo: action => ipcRenderer.send("sidekick-do", action),
+  sidekickSaid: words => ipcRenderer.send("sidekick-said", words),
+  sidekickStep: step => ipcRenderer.send("sidekick-step", step),
+  sidekickNoMic: () => ipcRenderer.send("sidekick-no-mic"),
+  onSidekickFinish: listener => listen<void>("sidekick-finish", listener),
+  sidekickVoice: line => ipcRenderer.invoke("sidekick-voice", line),
+  resizeSidekick: (width, height) => ipcRenderer.send("resize-sidekick", width, height),
+  onSpot: listener => listen("spot", listener),
 };
 
 contextBridge.exposeInMainWorld("west", bridge);

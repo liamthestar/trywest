@@ -3,7 +3,7 @@ import { app, BrowserWindow, nativeTheme, screen, shell } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-type Name = "main" | "panel" | "bar";
+type Name = "main" | "panel" | "bar" | "sidekick" | "marks";
 const PAGE = join(import.meta.dirname, "../renderer/index.html");
 const DEV = !app.isPackaged ? process.env.ELECTRON_RENDERER_URL : undefined;
 const HOME = DEV ?? pathToFileURL(PAGE).href;
@@ -13,6 +13,8 @@ export const isOurs = (url: string) => url.split("#")[0]!.replace(/\/$/, "") ===
 
 export class Windows {
   #open = new Map<Name, BrowserWindow>();
+  /** Off the screen while a picture is taken. Only Linux needs it. */
+  #away = false;
   quitting = false;
 
   #create(name: Name, options: Electron.BrowserWindowConstructorOptions): BrowserWindow {
@@ -20,7 +22,7 @@ export class Windows {
       show: false,
       title: "West",
       ...options,
-      webPreferences: { preload: join(import.meta.dirname, "../preload/index.cjs"), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: true, backgroundThrottling: name !== "bar" },
+      webPreferences: { preload: join(import.meta.dirname, "../preload/index.cjs"), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: true, backgroundThrottling: name !== "bar" && name !== "sidekick" },
     });
     window.removeMenu();
     window.webContents.setWindowOpenHandler(({ url }) => {
@@ -28,7 +30,7 @@ export class Windows {
       return { action: "deny" };
     });
     window.webContents.on("will-navigate", event => event.preventDefault());
-    window.once("ready-to-show", () => { if (name === "main") window.show(); else window.showInactive(); });
+    window.once("ready-to-show", () => { if (name === "main") window.show(); else if (name !== "marks") window.showInactive(); });
     window.on("closed", () => this.#open.delete(name));
     this.#open.set(name, window);
     if (DEV) void window.loadURL(`${DEV}#${name}`);
@@ -73,6 +75,9 @@ export class Windows {
     const wantsPanel = settings.onboarded && settings.panelOpen && !meeting?.quiet.panel;
     if (wantsPanel && !this.#open.has("panel")) this.#panel();
     if (!wantsPanel) this.#open.get("panel")?.destroy();
+    const wantsSidekick = settings.onboarded && settings.sidekick && !meeting?.quiet.panel;
+    if (wantsSidekick && !this.#open.has("sidekick")) { this.#sidekick(); this.#marks(); }
+    if (!wantsSidekick) { this.#open.get("sidekick")?.destroy(); this.#open.get("marks")?.destroy(); }
     if (meeting && !this.#open.has("bar")) this.#bar();
     if (!meeting) this.#open.get("bar")?.destroy();
   }
@@ -91,6 +96,47 @@ export class Windows {
     const window = this.#create("bar", { ...this.#barPlace(96), frame: false, transparent: true, hasShadow: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, fullscreenable: false });
     window.setAlwaysOnTop(true, "screen-saver");
     window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  }
+
+  /** West at the left edge, low down, where he covers the least. The window is only as large as what it shows, so it never blocks clicks beside it. */
+  #sidekick(): void {
+    const window = this.#create("sidekick", { ...this.#sidekickPlace(64, 64), frame: false, transparent: true, hasShadow: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, maximizable: false, fullscreenable: false });
+    window.setAlwaysOnTop(true, "screen-saver");
+    window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  }
+
+  #sidekickPlace(width: number, height: number) {
+    const area = screen.getPrimaryDisplay().workArea;
+    const wide = Math.min(Math.max(Math.round(width), 56), 400), tall = Math.min(Math.max(Math.round(height), 56), area.height - 24);
+    return { width: wide, height: tall, x: this.#away ? area.x - wide - 100 : area.x + 8, y: Math.round(area.y + area.height - tall - 12) };
+  }
+
+  resizeSidekick(width: number, height: number): void { this.#open.get("sidekick")?.setBounds(this.#sidekickPlace(width, height)); }
+
+  /** A sheet of glass over the whole screen for West to draw on. Clicks go straight through it. */
+  #marks(): void {
+    const window = this.#create("marks", { ...screen.getPrimaryDisplay().bounds, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, movable: false, focusable: false, fullscreenable: false, enableLargerThanScreen: true });
+    window.setIgnoreMouseEvents(true);
+    window.setAlwaysOnTop(true, "screen-saver");
+    window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  }
+
+  /** Keeps West out of the picture he takes, without taking the keyboard from the bubble. Linux can't fade a window, so there he steps off the screen. */
+  duck(away: boolean): void {
+    const window = this.#open.get("sidekick");
+    if (process.platform !== "linux") { window?.setOpacity(away ? 0 : 1); return; }
+    this.#away = away;
+    const [width = 0, height = 0] = window?.getSize() ?? [];
+    window?.setBounds(this.#sidekickPlace(width, height));
+  }
+
+  /** Lays the glass over one display, or takes it away. */
+  glass(over: Electron.Rectangle | null): void {
+    const window = this.#open.get("marks");
+    if (!window) return;
+    if (!over) { window.hide(); return; }
+    window.setBounds(over);
+    if (!window.isVisible()) window.showInactive();
   }
 
   #barPlace(height: number) {

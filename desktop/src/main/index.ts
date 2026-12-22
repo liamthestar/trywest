@@ -7,13 +7,14 @@ import { app, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, N
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_INPUT } from "@west/shared/core/prompts";
-import { WINDOW_ACTIONS, type AccountDetails, type AccountId, type AppProvider, type Connections as Status, type KeyProvider, type WindowAction } from "../bridge";
+import { MAX_SPOKEN } from "@west/shared/core/screen";
+import { WINDOW_ACTIONS, type AccountDetails, type AccountId, type AppProvider, type Connections as Status, type KeyProvider, type SidekickAction, type WindowAction } from "../bridge";
 import trayIcon from "../../resources/tray.png?asset";
 import { Ai } from "./ai";
 import { APPS, appStatus, signIn } from "./ai/apps";
 import { KEY_NAMES } from "./ai/keys";
 import { Chat } from "./chat";
-import { API_URL, PANEL_SHORTCUT, UPDATES } from "./config";
+import { API_URL, PANEL_SHORTCUT, SIDEKICK_SHORTCUT, UPDATES } from "./config";
 import { Connections } from "./connect";
 import { serversFor } from "./connect/email";
 import { listenTo } from "./hearing";
@@ -22,6 +23,8 @@ import { Inbox } from "./inbox";
 import { meetingEvent } from "./meeting";
 import { attempt, WestError } from "./problem";
 import { Seat } from "./seat";
+import { DesktopScreen } from "./screen";
+import { Sidekick } from "./sidekick";
 import { keychainSeal, Secrets } from "./secrets";
 import { canOpen, Store } from "./store";
 import { Updater } from "./update";
@@ -58,6 +61,13 @@ async function start(): Promise<void> {
   const inbox = new Inbox(store, ai, connected);
   const chat = new Chat(store, ai, connected, where => windows.broadcast("looking", where));
   const seat = new Seat(() => { if (store.state.meeting?.call?.status !== "full") store.act({ type: "call/status", status: "left" }); });
+  const desktop = new DesktopScreen(windows);
+  const sidekick = new Sidekick(store, ai, chat, desktop, {
+    show: state => windows.broadcast("sidekick", state),
+    finish: () => windows.get("sidekick")?.webContents.send("sidekick-finish"),
+    // Escape belongs to other programs again the moment West is done.
+    active: on => { if (on) globalShortcut.register("Escape", () => sidekick.do("close")); else globalShortcut.unregister("Escape"); },
+  });
   if (firstRun) store.act({ type: "settings", patch: { lang: matchLanguage(app.getLocale()) } });
 
   const say = (key: Key, values?: Values) => translate(store.state.settings.lang, key, values);
@@ -87,6 +97,7 @@ async function start(): Promise<void> {
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: say("tray.open"), click: () => showMain() },
       { label: say("tray.panel"), accelerator: PANEL_SHORTCUT, click: togglePanel },
+      { label: say("side.talk"), accelerator: SIDEKICK_SHORTCUT, enabled: store.state.settings.sidekick, click: () => sidekick.do("talk") },
       { type: "separator" },
       { label: say("tray.quit"), click: () => app.quit() },
     ]));
@@ -98,7 +109,8 @@ async function start(): Promise<void> {
     windows.sync(state);
     windows.broadcast("state", state);
     if (state.settings !== before.settings) applySettings();
-    if (state.settings.lang !== before.settings.lang) drawTray();
+    if (state.settings.lang !== before.settings.lang || state.settings.sidekick !== before.settings.sidekick) drawTray();
+    if (!windows.get("sidekick")) sidekick.do("close");
     if (state.meeting?.call && !before.meeting) void takeSeat();
     // The window has a moment to show West locking in before it steps aside.
     if (state.meeting && !before.meeting) setTimeout(() => { if (store.state.meeting) windows.get("main")?.hide(); }, 1900);
@@ -265,6 +277,7 @@ async function start(): Promise<void> {
     await ai.forget();
     await connected.disconnectAll();
     seat.close();
+    sidekick.forget();
     secrets.clear();
     if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: false });
     store.reset();
@@ -284,12 +297,21 @@ async function start(): Promise<void> {
     if (page) void shell.openExternal(page);
   });
 
+  handle("sidekick", () => sidekick.state);
+  listen("sidekick-do", (action: SidekickAction) => sidekick.do(action));
+  listen("sidekick-said", (words: ArrayBuffer | string | null) => void sidekick.said(typeof words === "string" ? words : words ? new Uint8Array(words) : null));
+  listen("sidekick-step", (step: number) => { if (Number.isInteger(step)) sidekick.step(step); });
+  listen("sidekick-no-mic", () => sidekick.fail({ code: "mic" }));
+  handle("sidekick-voice", (line: string) => ai.speak(String(line).slice(0, MAX_SPOKEN)));
+  listen("resize-sidekick", (width: number, height: number) => { if (Number.isFinite(width) && Number.isFinite(height)) windows.resizeSidekick(width, height); });
+
   app.on("second-instance", () => showMain());
   app.on("activate", () => showMain());
   app.on("before-quit", () => { windows.quitting = true; seat.close(); });
   app.on("window-all-closed", () => { /* West lives in the tray. */ });
   app.on("will-quit", () => globalShortcut.unregisterAll());
   globalShortcut.register(PANEL_SHORTCUT, togglePanel);
+  globalShortcut.register(SIDEKICK_SHORTCUT, () => { if (windows.get("sidekick")) sidekick.do("talk"); });
 
   applySettings();
   drawTray();

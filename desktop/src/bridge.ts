@@ -1,11 +1,12 @@
+import type { ScreenAnswer } from "@west/shared/core/screen";
 import type { Action, Draft, NoteReview, ProviderId, State } from "@west/shared/core/types";
 
 /** Why something failed, in a form a window can put into words. */
-export interface Problem { code: "ai" | "signin" | "offline" | "read" | "mail" | "send" | "busy" | "limit" | "health" | "password" | "calendar" | "site" | "delete"; name?: string }
+export interface Problem { code: "ai" | "signin" | "offline" | "read" | "mail" | "send" | "busy" | "limit" | "health" | "password" | "calendar" | "site" | "delete" | "mic" | "screen" | "unheard"; name?: string }
 export type Result<T> = { ok: true; value: T } | { ok: false; problem: Problem };
 
 export type AppProvider = "claude" | "codex" | "grok";
-export type KeyProvider = "anthropic-key" | "openai-key" | "gemini-key" | "xai-key";
+export type KeyProvider = "anthropic-key" | "openai-key" | "gemini-key" | "xai-key" | "deepseek-key";
 export type AppStatus = "ready" | "signed-out" | "missing";
 
 export interface Connections {
@@ -27,6 +28,27 @@ export interface AccountDetails { address?: string; password?: string; imap?: st
 export interface UpdateState { version: string; status: "none" | "loading" | "ready" | "failed" | "manual"; next?: string }
 /** Seconds Buddy has spent in calls this month, and what is left today on top when the person uses their own AI. */
 export interface BuddyTime { used: number; limit: number; extra: number }
+
+/** What the sidekick is doing. The bubble and the marks both draw from this. */
+export interface SidekickState {
+  status: "off" | "listening" | "thinking" | "talking";
+  /** In a call West listens again after every answer, until the person hangs up. */
+  call: boolean;
+  /** Shows the bubble's card instead of only the logo. */
+  open: boolean;
+  said: string;
+  answer: ScreenAnswer | null;
+  /** The point being talked about. -1 while West says the first line. */
+  step: number;
+  /** The answer went to the chat, where there may be a reply or a task to look at. */
+  inChat: boolean;
+  problem: Problem | null;
+  /** Goes up with each question, so a window can tell an old answer from a new one. */
+  turn: number;
+}
+export type SidekickAction = "talk" | "call" | "stop" | "close" | "done" | "allow";
+/** Where the mouse is, inside the marks window. */
+export interface Spot { x: number; y: number }
 
 /** Everything a window can do. Windows have no other access to the computer. */
 export interface Bridge {
@@ -68,6 +90,19 @@ export interface Bridge {
   onScreen(listener: (screen: string) => void): () => void;
   resizeBar(height: number): void;
   openFocusSettings(): void;
+  sidekick(): Promise<SidekickState>;
+  onSidekick(listener: (state: SidekickState) => void): () => void;
+  sidekickDo(action: SidekickAction): void;
+  /** What the person said, as sound or typed. Null when nothing was heard. */
+  sidekickSaid(words: ArrayBuffer | string | null): void;
+  sidekickStep(step: number): void;
+  sidekickNoMic(): void;
+  /** Asks the bubble to stop listening and send what it has. */
+  onSidekickFinish(listener: () => void): () => void;
+  /** A line in West's voice. Null means the computer's own voice should say it. */
+  sidekickVoice(line: string): Promise<ArrayBuffer | null>;
+  resizeSidekick(width: number, height: number): void;
+  onSpot(listener: (spot: Spot) => void): () => void;
 }
 
 export type LegalPage = "privacy" | "terms" | "health";

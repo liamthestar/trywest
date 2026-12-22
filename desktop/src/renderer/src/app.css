@@ -364,3 +364,41 @@ dialog::backdrop { background: rgb(17 17 19 / .35); animation: fade 240ms ease-o
 .update-ready .quiet { font-size: 12.5px; line-height: 1.4; }
 .update { display: grid; gap: 14px; justify-items: start; }
 .buddy .tank-left { font-size: 26px; }
+
+/* Sidekick: West at the left edge of the screen, and what he draws over it. */
+:root:is([data-window="sidekick"], [data-window="marks"]) body { background: transparent; }
+.kick-pill, .kick { position: absolute; left: 8px; top: 8px; background: var(--ul-raised); box-shadow: 0 0 0 .5px var(--ul-line-strong), 0 3px 8px rgb(0 0 0 / .14); }
+.kick-pill { display: grid; justify-items: center; gap: 2px; width: 48px; padding: 5px; border-radius: 24px; }
+.kick-west { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ul-fg); cursor: pointer; }
+.kick { width: 336px; display: grid; gap: 10px; padding: 12px; border-radius: 24px; font-size: 14.5px; }
+.kick header { display: flex; align-items: center; gap: 10px; padding-left: 4px; }
+.kick header p { font-weight: 550; } .kick header .tool { margin-left: auto; }
+.kick-level { display: flex; align-items: center; gap: 3px; height: 18px; } .kick-level b { width: 4px; height: 18px; border-radius: 2px; background: #ff7a1a; transform: scaleY(calc(.22 + var(--level, 0) * .78)); transition: transform 90ms linear; }
+.kick-level b:nth-child(odd) { transform: scaleY(calc(.22 + var(--level, 0) * .5)); }
+.kick-body { display: grid; gap: 10px; max-height: 320px; padding: 0 4px; overflow-y: auto; } .kick-body:empty { display: none; }
+.kick-said { justify-self: end; max-width: 88%; padding: 8px 14px; border-radius: 17px 17px 5px; background: var(--ul-surface-2); }
+.kick-answer { display: grid; gap: 10px; justify-items: start; user-select: text; }
+.kick-answer ol { display: grid; gap: 4px; width: 100%; }
+.kick-answer ol li { padding: 9px 11px; margin: 0 -4px; border-radius: 14px; transition: background 200ms, opacity 200ms; }
+.kick-answer ol p { color: var(--ul-fg-2); }
+.kick-answer li[data-now] { background: var(--sun-soft); } .kick-answer li[data-later] { opacity: .35; }
+.kick-fix { display: flex; align-items: flex-start; gap: 4px; margin-top: 6px; padding: 7px 4px 7px 10px; border-radius: 10px; background: var(--ul-surface-2); }
+.kick-fix code { flex: 1; min-width: 0; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; } .kick-fix .tool { width: 24px; height: 24px; }
+.kick-tasks { display: grid; gap: 6px; width: 100%; } .kick-tasks li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kick form { display: flex; gap: 6px; }
+.kick form input { flex: 1; min-width: 0; height: 38px; padding: 0 15px; border: 0; border-radius: 999px; background: var(--ul-field); box-shadow: var(--ul-edge); font: 400 14.5px var(--ul-font); color: var(--ul-fg); } .kick form input::placeholder { color: var(--ul-fg-3); }
+.kick-button { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; background: var(--ul-surface-2); color: var(--ul-fg); cursor: pointer; }
+.kick-button[data-on] { background: var(--ul-accent); color: var(--ul-accent-fg); } .kick-button[data-call] { background: var(--ul-danger); color: #fff; } .kick-button[data-call] svg { rotate: 135deg; }
+
+.marks { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.marks svg { position: absolute; inset: 0; }
+.mark-ink, .mark-edge { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1.02; animation: ink 420ms var(--ul-ease-out) backwards; }
+.mark-ink { stroke: #ff5a1f; stroke-width: 3.500; } .mark-edge { stroke: rgb(255 255 255 / .85); stroke-width: 6.500; }
+@keyframes ink { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+.marks g { transition: opacity 240ms; }
+.mark-label { position: absolute; max-width: 280px; padding: 4px 11px; border-radius: 10px; background: #ff5a1f; color: #1c0a02; font-size: 14px; font-weight: 600; line-height: 1.35; animation: tag 240ms var(--ul-ease-out) 260ms backwards; }
+.mark-label[data-at="over"] { translate: 0 -100%; } .mark-label[data-at="after"] { translate: 0 -50%; }
+@keyframes tag { from { opacity: 0; transform: translateY(-5px); } }
+.mouse-buddy { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px 18px 18px; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .2), 0 3px 8px rgb(0 0 0 / .2); opacity: 0; transition: opacity 180ms; color: #111112; } .mouse-buddy[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .mark-ink, .mark-edge, .mark-label { animation: none; } }
+.sidekick-set { display: grid; gap: 12px; justify-items: start; }

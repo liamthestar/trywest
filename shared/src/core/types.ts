@@ -3,8 +3,10 @@ import type { Call } from "./call";
 export type Size = "quick" | "normal" | "big";
 export type Lang = "en" | "de" | "es" | "pt" | "tr" | "ja" | "zh";
 export type PlanId = "free" | "gotit" | "busy" | "workaholic";
-export type ProviderId = "west" | "claude" | "codex" | "grok" | "anthropic-key" | "openai-key" | "gemini-key" | "xai-key";
-export type Feature = "mail" | "notes" | "reply" | "chat";
+export type ProviderId = "west" | "claude" | "codex" | "grok" | "anthropic-key" | "openai-key" | "gemini-key" | "xai-key" | "deepseek-key";
+export type Feature = "mail" | "notes" | "reply" | "chat" | "screen";
+/** How West talks about what is on your screen. */
+export type Mood = "kind" | "passive" | "brutal";
 export type Theme = "system" | "light" | "dark";
 export type SoundId = "off" | "pop" | "marimba" | "bell";
 
@@ -77,7 +79,7 @@ export interface ChatMessage {
 }
 
 /** One line per time something left this computer or was read from an account. Never what it said. */
-export interface LogEntry { at: number; what: "ai" | "read" | "sent" | "heard"; where: string; size: number }
+export interface LogEntry { at: number; what: "ai" | "read" | "sent" | "heard" | "seen"; where: string; size: number }
 
 export interface Settings {
   name: string;
@@ -93,6 +95,10 @@ export interface Settings {
   /** Health information mode, and whether the person confirmed a signed agreement with their AI company. */
   health: boolean;
   agreed: boolean;
+  /** West at the left edge of the screen, his mood, and whether he answers out loud. */
+  sidekick: boolean;
+  mood: Mood;
+  voice: boolean;
   /** Days that finished mail, notes and chat are kept. 0 keeps them. */
   keepDays: number;
 }

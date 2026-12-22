@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useBuddy } from "../lib/buddy";
 import { useNow, useWest } from "../lib/west";
 
-const FEATURES = ["chat", "mail", "notes", "reply"] as const;
+const FEATURES = ["chat", "screen", "mail", "notes", "reply"] as const;
 
 export function Usage({ seePlans }: { seePlans: () => void }) {
   const { state, lang, t } = useWest();

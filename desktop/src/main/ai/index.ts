@@ -7,31 +7,33 @@ import { API_URL } from "../config";
 import { WestError } from "../problem";
 import type { Secrets } from "../secrets";
 import type { Store } from "../store";
-import { askApp } from "./apps";
+import { APPS, askApp } from "./apps";
 import { askKey, KEY_NAMES } from "./keys";
 
 const DEVICE = "west-device";
 /** Who receives the text, for the log. */
-const COMPANY: Record<ProviderId, string> = { west: "West (Cloudflare)", claude: "Anthropic", "anthropic-key": "Anthropic", codex: "OpenAI", "openai-key": "OpenAI", grok: "xAI", "xai-key": "xAI", "gemini-key": "Google" };
+const COMPANY: Record<ProviderId, string> = { west: "West (Cloudflare)", claude: "Anthropic", "anthropic-key": "Anthropic", codex: "OpenAI", "openai-key": "OpenAI", grok: "xAI", "xai-key": "xAI", "gemini-key": "Google", "deepseek-key": "DeepSeek" };
 
 export class Ai {
   constructor(private store: Store, private secrets: Secrets) {}
 
   /** Asks whichever AI is chosen, counts it, and returns an answer that has been checked. */
-  async ask<F extends Feature>(feature: F, text: string, more: Pick<AskInput, "chat" | "tools"> = {}): Promise<Answers[F]> {
-    const { provider, name, lang } = this.store.state.settings;
+  async ask<F extends Feature>(feature: F, text: string, { image, ...more }: Pick<AskInput, "chat" | "tools" | "mood"> & { image?: string } = {}): Promise<Answers[F]> {
+    const { provider: chosen, name, lang } = this.store.state.settings;
+    // The companies' own apps can't be handed a picture this way, so West's AI does the looking. Settings says so.
+    const provider = image && chosen in APPS ? "west" : chosen;
     if (!aiAllowed(this.store.state.settings)) throw new WestError({ code: "health" });
     const input = { text: text.slice(0, MAX_INPUT), name, lang, ...more };
-    this.store.act({ type: "log", entry: { at: Date.now(), what: "ai", where: COMPANY[provider], size: input.text.length + (more.chat?.length ?? 0) } });
+    this.store.act({ type: "log", entry: { at: Date.now(), what: image ? "seen" : "ai", where: COMPANY[provider], size: (image?.length ?? 0) + input.text.length + (more.chat?.length ?? 0) } });
     let answer: { text: string; tokens: number };
-    if (provider === "west") answer = await this.#askWest(feature, input);
+    if (provider === "west") answer = await this.#askWest(feature, { ...input, image });
     else {
       const { system, user } = buildPrompt(feature, input);
       if (provider in KEY_NAMES) {
         const id = provider as KeyProvider;
         const key = this.secrets.get(id);
         if (!key) throw new WestError({ code: "signin", name: KEY_NAMES[id] });
-        answer = await askKey(id, key, system, user);
+        answer = await askKey(id, key, system, user, image);
       } else answer = await askApp(provider as AppProvider, system, user);
     }
     this.store.act({ type: "usage/add", entry: { at: Date.now(), feature, provider, tokens: answer.tokens } });
@@ -41,9 +43,9 @@ export class Ai {
   }
 
   /** The prompt is built on the server, so the free AI only does what West does. */
-  async #askWest(feature: Feature, input: AskInput, retried = false): Promise<{ text: string; tokens: number }> {
+  async #askWest(feature: Feature, input: AskInput & { image?: string }, retried = false): Promise<{ text: string; tokens: number }> {
     const token = this.secrets.get(DEVICE) ?? (await this.#newDevice());
-    const response = await fetch(`${API_URL}/api/ask`, {
+    const response = await fetch(`${API_URL}/api/${input.image ? "screen" : "ask"}`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify({ feature, ...input }),
@@ -74,6 +76,19 @@ export class Ai {
     if (!response.ok) throw new Error(`West's hearing answered ${response.status}`);
     this.store.act({ type: "log", entry: { at: Date.now(), what: "heard", where: COMPANY.west, size: sound.length } });
     return ((await response.json()) as { text: string }).text;
+  }
+
+  /** A line in West's voice, or null when the computer's own voice should say it. */
+  async speak(text: string): Promise<ArrayBuffer | null> {
+    const { health, voice, lang } = this.store.state.settings, token = this.secrets.get(DEVICE);
+    if (health || !voice || !token) return null;
+    const response = await fetch(`${API_URL}/api/speak`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ text, lang }),
+      signal: AbortSignal.timeout(15_000),
+    }).catch(() => null);
+    return response?.ok ? response.arrayBuffer() : null;
   }
 
   /** How long Buddy can still sit in calls. The server counts, so it is asked. */

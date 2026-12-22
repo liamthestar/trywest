@@ -10,7 +10,7 @@
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
-    "build": "electron-vite build && node ../licenses.mjs out/licenses.txt react react-dom scheduler @ui-sdk/core @ui-sdk/react @fontsource-variable/geist @anthropic-ai/sdk @modelcontextprotocol/sdk imapflow mailparser nodemailer ical.js",
+    "build": "electron-vite build && node ../licenses.mjs out/licenses.txt react react-dom scheduler @ui-sdk/core @ui-sdk/react @fontsource-variable/geist @anthropic-ai/sdk @modelcontextprotocol/sdk imapflow mailparser nodemailer ical.js tesseract.js tesseract.js-core @tesseract.js-data/eng",
     "package": "npm run build && electron-builder --publish never"
   },
   "devDependencies": {
@@ -26,5 +26,9 @@
     "imapflow": "^2.15.1",
     "mailparser": "^3.15.7",
     "nodemailer": "^10.6.10"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "tesseract.js": "^7.0.0"
   }
 }

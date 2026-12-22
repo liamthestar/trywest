@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useWest } from "../lib/west";
 import { Connect } from "../parts/Connect";
 import { Data } from "../parts/Data";
+import { SidekickSettings } from "../parts/SidekickSettings";
 import { UpdateSettings } from "../parts/Update";
 import { LanguageMenu } from "../parts/LanguageMenu";
 
@@ -27,6 +28,7 @@ export function Settings({ go }: { go: (screen: "today" | "mail" | "meetings") =
       </div>
       </div>
       <section className="words"><h2>{t("ai.title")}</h2><Connect keys /></section>
+      <SidekickSettings />
       <Data />
       <UpdateSettings />
     </div>

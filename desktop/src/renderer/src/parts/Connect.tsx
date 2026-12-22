@@ -7,9 +7,9 @@ import type { AppProvider, Connections, KeyProvider } from "../../../bridge";
 import { useRequest, useWest } from "../lib/west";
 
 const APPS: { id: AppProvider; app: string }[] = [{ id: "claude", app: "Claude Code" }, { id: "codex", app: "Codex" }, { id: "grok", app: "Grok" }];
-const KEYS: { id: KeyProvider; name: string }[] = [{ id: "anthropic-key", name: "Claude" }, { id: "openai-key", name: "OpenAI" }, { id: "gemini-key", name: "Gemini" }, { id: "xai-key", name: "Grok" }];
+const KEYS: { id: KeyProvider; name: string }[] = [{ id: "anthropic-key", name: "Claude" }, { id: "openai-key", name: "OpenAI" }, { id: "gemini-key", name: "Gemini" }, { id: "xai-key", name: "Grok" }, { id: "deepseek-key", name: "DeepSeek" }];
 
-export const AI_NAMES: Record<ProviderId, string> = { west: "West", claude: "Claude", codex: "ChatGPT", grok: "Grok", "anthropic-key": "Claude", "openai-key": "OpenAI", "gemini-key": "Gemini", "xai-key": "Grok" };
+export const AI_NAMES: Record<ProviderId, string> = { west: "West", claude: "Claude", codex: "ChatGPT", grok: "Grok", "anthropic-key": "Claude", "openai-key": "OpenAI", "gemini-key": "Gemini", "xai-key": "Grok", "deepseek-key": "DeepSeek" };
 
 /** Choose who does the thinking. Sign-in happens in each company's own app. */
 export function Connect({ keys = false }: { keys?: boolean }) {

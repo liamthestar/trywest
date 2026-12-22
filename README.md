@@ -27,8 +27,9 @@ The installers aren't signed yet, so macOS and Windows show a warning the first 
 
 ## Put the site online
 
-1. `npx wrangler d1 create west`, then put the ID it prints into `site/wrangler.jsonc`.
-2. `npm run deploy -w site`
+The site is live at trywest.app. To update it: `npm run deploy -w site` (sign in with `npx wrangler login` first).
+
+To bring back the old "Ready soon" page, point the `trywest.app/*` route at the `trywest-homepage-notice` Worker in Cloudflare.
 3. After the first release is published, build with `VITE_RELEASED=yes` to show the download buttons.
 
 `DAILY_TOKENS` in `site/wrangler.jsonc` caps what the free AI can use in a day.

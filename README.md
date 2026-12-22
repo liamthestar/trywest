@@ -25,6 +25,12 @@ Every push to `main` builds a Mac and a Windows installer. Find them under Actio
 
 The installers aren't signed yet, so macOS and Windows show a warning the first time.
 
+## Updates
+
+West looks for a newer release on GitHub at the start and every four hours, downloads it, and checks its size and fingerprint. On Windows it goes in the next time West opens. On a Mac the person clicks **Restart to update**, because without an Apple Developer ID the Mac asks for the keychain password after each new version. It can be switched off in Settings.
+
+Every release needs `West-mac.zip` and `West-windows.exe`; the build adds them. The build also lets an old version update itself on a real Mac and Windows computer (`desktop/test/update.mjs`).
+
 ## Put the site online
 
 The site is live at trywest.app. To update it: `npm run deploy -w site` (sign in with `npx wrangler login` first).

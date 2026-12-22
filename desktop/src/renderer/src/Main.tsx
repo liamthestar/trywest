@@ -9,6 +9,7 @@ import { Icon, type IconName } from "./parts/Icon";
 import { LanguageMenu } from "./parts/LanguageMenu";
 import { LevelUp } from "./parts/LevelUp";
 import { Paywall } from "./parts/Paywall";
+import { UpdateReady } from "./parts/Update";
 import { Points } from "./parts/Points";
 import { Accounts } from "./screens/Accounts";
 import { Chat } from "./screens/Chat";
@@ -66,6 +67,7 @@ export function Main() {
           </button>
         ))}
         <div className="nav-foot">
+          <UpdateReady />
           <Points />
           {state.plan === "free" && <Press small wide onClick={() => seePlans()}>{t("plan.see")}</Press>}
           <Popover placement="top-start" arrow={false} className="language-pop" label={t("set.language")} content={<LanguageMenu go={setScreen} />}>

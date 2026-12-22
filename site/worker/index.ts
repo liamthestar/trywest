@@ -129,7 +129,10 @@ async function forget(request: Request, env: Env): Promise<Response> {
 
 async function usage(request: Request, env: Env): Promise<Response> {
   const device = await deviceOf(request, env);
-  return device ? json({ plan: device.plan, used: device.tokens ?? 0, limit: planFor(device.plan).tokens }) : json({ error: "device" }, 401);
+  if (!device) return json({ error: "device" }, 401);
+  const own = await env.DB.prepare("SELECT total FROM daily WHERE day = ?1 AND what = ?2").bind(today(), `own:${device.id}`).first<{ total: number }>();
+  const plan = planFor(device.plan);
+  return json({ plan: device.plan, used: device.tokens ?? 0, limit: plan.tokens, heard: device.seconds ?? 0, heardLimit: plan.buddyHours * 3600, heardOwn: own?.total ?? 0 });
 }
 
 const RELEASES = "https://github.com/liamthestar/trywest/releases";

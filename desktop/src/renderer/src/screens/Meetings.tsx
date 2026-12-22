@@ -8,6 +8,7 @@ import { Textarea } from "@west/shared/ui/uilib/textarea/textarea";
 import { TextField } from "@west/shared/ui/uilib/text-field/text-field";
 import type { NoteReview } from "@west/shared/core/types";
 import { useEffect, useState } from "react";
+import { useBuddy } from "../lib/buddy";
 import { useRequest, useWest } from "../lib/west";
 import { Icon } from "../parts/Icon";
 
@@ -24,6 +25,7 @@ export function Meetings({ unsorted, onLimit, seePlans }: { unsorted: string; on
   const call = readCall(link), wrong = link.trim() !== "" && !call, { health } = state.settings;
   const { busy, problem, send } = useRequest();
   useEffect(() => { if (problem?.code === "limit") onLimit(); }, [problem, onLimit]);
+  const { time, say } = useBuddy();
   const canSilence = window.west.platform !== "linux";
 
   return (
@@ -35,6 +37,7 @@ export function Meetings({ unsorted, onLimit, seePlans }: { unsorted: string; on
           {!health && (
             <div className="call">
               <TextField label={<>{t("call.link")} <span className="tag">{t("call.early")}</span></>} type="url" autoComplete="off" placeholder="meet.google.com/abc-defg-hij" value={link} onChange={event => setLink(event.target.value)} maxLength={2000} description={call ? undefined : t("call.hint")} error={wrong ? t("call.bad") : undefined} />
+              {time && <p className="quiet">{t("buddy.left", { n: say(time.limit - time.used) })}{time.extra > 0 && <> · {t("buddy.extra", { n: say(time.extra) })}</>}</p>}
               {call && <p className="call-who"><Logo bare size={40} /><span>{t("call.who", { seat: seatName(state.settings.name) })}</span></p>}
             </div>
           )}

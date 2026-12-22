@@ -2,6 +2,7 @@ node_modules
 dist
 out
 release
+desktop/old
 .wrangler
 .dev.vars
 .env*

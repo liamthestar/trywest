@@ -86,6 +86,8 @@ export interface Settings {
   sound: SoundId;
   provider: ProviderId;
   openAtLogin: boolean;
+  /** Gets new versions by itself. */
+  autoUpdate: boolean;
   panelOpen: boolean;
   onboarded: boolean;
   /** Health information mode, and whether the person confirmed a signed agreement with their AI company. */

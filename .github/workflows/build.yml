@@ -40,13 +40,37 @@ jobs:
         run: |
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save playwright
           node desktop/test/open.mjs "$(ls -d desktop/release/mac-universal/West.app/Contents/MacOS/West desktop/release/win-unpacked/West.exe 2>/dev/null | head -1)" desktop/release/opened.png
+      # An old West is put on this computer, finds the new one, and has to replace itself.
+      - name: Let an old version update itself
+        shell: bash
+        timeout-minutes: 12
+        working-directory: desktop
+        run: |
+          version=$(node -p "require('./package.json').version")
+          old="-c.extraMetadata.version=0.0.1 -c.directories.output=old --publish never"
+          if [ "$RUNNER_OS" = macOS ]; then
+            npx electron-builder --mac dir --arm64 $old
+            mkdir -p ~/Applications && ditto old/mac-arm64/West.app ~/Applications/West.app
+            node test/update.mjs ~/Applications/West.app/Contents/MacOS/West release/West-mac.zip "$version" release/updated.png
+          else
+            npx electron-builder --win nsis $old
+            MSYS_NO_PATHCONV=1 ./old/West-windows.exe /S
+            for i in $(seq 60); do program=$(find "$(cygpath "$LOCALAPPDATA")/Programs" -name West.exe 2>/dev/null | head -1); [ -n "$program" ] && break; sleep 1; done
+            sleep 5
+            node test/update.mjs "$(cygpath -w "$program")" release/West-windows.exe "$version" release/updated.png
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-${{ matrix.os }}
+          path: desktop/release/*.png
       - uses: actions/upload-artifact@v4
         with:
           name: West-${{ matrix.os }}
           path: |
             desktop/release/*.dmg
+            desktop/release/*.zip
             desktop/release/*.exe
-            desktop/release/opened.png
           if-no-files-found: error
   # Publishing a release on GitHub with a new tag such as v0.1.0 adds both installers to it. Pushing only the tag makes a draft.
   # An installer that is ready goes up even when the other one failed. Running the failed job again adds the missing one.
@@ -61,7 +85,7 @@ jobs:
         with: { path: files, merge-multiple: true }
       - run: |
           shopt -s nullglob
-          files=(files/*.dmg files/*.exe)
+          files=(files/*.dmg files/*.zip files/*.exe)
           [ ${#files[@]} -gt 0 ] || { echo "No installers were built"; exit 1; }
           if gh release view "$TAG" >/dev/null 2>&1; then gh release upload "$TAG" "${files[@]}" --clobber
           else gh release create "$TAG" "${files[@]}" --draft --title "West ${TAG#v}"; fi

@@ -35,7 +35,7 @@ describe("the free AI", () => {
     const token = await device();
     const response = await call("/api/ask", { token, body: question });
     expect(await response.json()).toEqual({ text: '{"replies":["Yes","Why?"]}', tokens: 400 });
-    expect(await (await call("/api/usage", { method: "GET", token })).json()).toEqual({ plan: "free", used: 400, limit: 150_000 });
+    expect(await (await call("/api/usage", { method: "GET", token })).json()).toEqual({ plan: "free", used: 400, limit: 150_000, heard: 0, heardLimit: 3600, heardOwn: 0 });
   });
   it("needs a device it knows", async () => {
     for (const token of [undefined, "x", "0".repeat(64)]) expect((await call("/api/ask", { token, body: question })).status).toBe(401);

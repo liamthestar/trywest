@@ -1,7 +1,8 @@
 import { aiAllowed } from "@west/shared/core/health";
 import { buildPrompt, MAX_INPUT, readAnswer, type Answers, type AskInput } from "@west/shared/core/prompts";
 import type { Feature, ProviderId } from "@west/shared/core/types";
-import type { AppProvider, KeyProvider } from "../../bridge";
+import type { AppProvider, BuddyTime, KeyProvider } from "../../bridge";
+import { BUDDY_OWN_AI_HOURS, planFor } from "@west/shared/core/plans";
 import { API_URL } from "../config";
 import { WestError } from "../problem";
 import type { Secrets } from "../secrets";
@@ -73,6 +74,19 @@ export class Ai {
     if (!response.ok) throw new Error(`West's hearing answered ${response.status}`);
     this.store.act({ type: "log", entry: { at: Date.now(), what: "heard", where: COMPANY.west, size: sound.length } });
     return ((await response.json()) as { text: string }).text;
+  }
+
+  /** How long Buddy can still sit in calls. The server counts, so it is asked. */
+  async buddyTime(): Promise<BuddyTime | null> {
+    const { settings, plan } = this.store.state, token = this.secrets.get(DEVICE);
+    if (settings.health) return null;
+    const own = settings.provider !== "west", most = BUDDY_OWN_AI_HOURS * 3600;
+    if (!token) return { used: 0, limit: planFor(plan).buddyHours * 3600, extra: own ? most : 0 };
+    const response = await fetch(`${API_URL}/api/usage`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) return null;
+    const { heard, heardLimit, heardOwn } = (await response.json()) as Record<string, number | undefined>;
+    if (heard === undefined || heardLimit === undefined) return null;
+    return { used: Math.min(heard, heardLimit), limit: heardLimit, extra: own ? Math.max(0, most - (heardOwn ?? 0)) : 0 };
   }
 
   /** Deletes what West's server has about this computer. */

@@ -3,6 +3,7 @@ import { usageThisMonth } from "@west/shared/core/usage";
 import { planFor } from "@west/shared/core/plans";
 import { Press } from "@west/shared/ui/Press";
 import { useState } from "react";
+import { useBuddy } from "../lib/buddy";
 import { useNow, useWest } from "../lib/west";
 
 const FEATURES = ["chat", "mail", "notes", "reply"] as const;
@@ -10,6 +11,7 @@ const FEATURES = ["chat", "mail", "notes", "reply"] as const;
 export function Usage({ seePlans }: { seePlans: () => void }) {
   const { state, lang, t } = useWest();
   const now = useNow();
+  const { time, say } = useBuddy();
   const usage = usageThisMonth(state.usage, state.plan, now);
   const [shown, setShown] = useState<number | null>(null);
   const [table, setTable] = useState(false);
@@ -33,6 +35,13 @@ export function Usage({ seePlans }: { seePlans: () => void }) {
         <div className="tank-bar" role="meter" aria-label={t("usage.title")} aria-valuemin={0} aria-valuemax={usage.limit} aria-valuenow={Math.min(usage.west, usage.limit)} data-low={usage.left < usage.limit * 0.15 || undefined}><i style={{ transform: `scaleX(${usage.left / usage.limit})` }} /></div>
         <div className="row"><p className="quiet">{t("usage.ownNote")}</p>{state.plan !== "workaholic" && <Press small onClick={seePlans}>{t("plan.see")}</Press>}</div>
       </section>
+      {time && (
+        <section className="tank buddy">
+          <p className="tank-left">{t("buddy.left", { n: say(time.limit - time.used) })}</p>
+          <div className="tank-bar" role="meter" aria-label={t("plan.bud")} aria-valuemin={0} aria-valuemax={time.limit} aria-valuenow={time.used} aria-valuetext={t("buddy.used", { used: say(time.used), n: say(time.limit) })} data-low={time.used > time.limit * 0.85 || undefined}><i style={{ transform: `scaleX(${1 - time.used / time.limit})` }} /></div>
+          <p className="quiet">{t("buddy.used", { used: say(time.used), n: say(time.limit) })}{time.extra > 0 && <> · {t("buddy.extra", { n: say(time.extra) })}</>}</p>
+        </section>
+      )}
       {total === 0 ? <p className="quiet usage-none">{t("usage.none")}</p> : (
         <>
           <section>

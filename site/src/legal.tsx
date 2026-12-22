@@ -29,6 +29,7 @@ export const DOCS = {
             <tr><th scope="row">You use your own AI</th><td>The same text</td><td>The company you chose: Anthropic, OpenAI, Google or xAI. Their privacy policy applies. It doesn't pass through us.</td></tr>
             <tr><th scope="row">West joins a call</th><td>The call's sound, in short pieces</td><td>Our server, run on Cloudflare, which turns it into text and sends it back. Neither the sound nor the text is stored there.</td></tr>
             <tr><th scope="row">You connect an account</th><td>Requests to read your email, calendar, Notion or Linear, and replies you click Send on</td><td>Straight from your computer to that company, not through us</td></tr>
+            <tr><th scope="row">West looks for a new version</th><td>Your IP address. Nothing about you or your work.</td><td>GitHub, a few times a day. You can turn this off in Settings.</td></tr>
             <tr><th scope="row">You download West</th><td>Your IP address and browser type</td><td>Cloudflare and GitHub, which host the website and the files</td></tr>
           </tbody>
         </table>

@@ -23,6 +23,11 @@ export type AccountId = "gmail" | "email" | "calendar" | "notion" | "linear";
 /** What the person typed to connect an account. Servers are only needed for an unusual provider. */
 export interface AccountDetails { address?: string; password?: string; imap?: string; smtp?: string; link?: string }
 
+/** What is known about newer versions. "manual" means this copy can't replace itself. */
+export interface UpdateState { version: string; status: "none" | "loading" | "ready" | "failed" | "manual"; next?: string }
+/** Seconds Buddy has spent in calls this month, and what is left today on top when the person uses their own AI. */
+export interface BuddyTime { used: number; limit: number; extra: number }
+
 /** Everything a window can do. Windows have no other access to the computer. */
 export interface Bridge {
   platform: string;
@@ -41,6 +46,13 @@ export interface Bridge {
   /** A piece of the call West sits in. */
   heard(sound: ArrayBuffer): Promise<void>;
   showSeat(): void;
+  /** Null when the server can't be asked. */
+  buddy(): Promise<BuddyTime | null>;
+  update(): Promise<UpdateState>;
+  onUpdate(listener: (update: UpdateState) => void): () => void;
+  checkUpdate(): Promise<UpdateState>;
+  installUpdate(): void;
+  getUpdate(): void;
   saveLog(): Promise<boolean>;
   deleteAll(): Promise<Result<null>>;
   openLegal(page: LegalPage): void;

@@ -31,6 +31,7 @@ export const emptyState = (): State => ({
     sound: "pop",
     provider: "west",
     openAtLogin: true,
+    autoUpdate: true,
     panelOpen: true,
     onboarded: false,
     health: false,

@@ -33,6 +33,7 @@ export function startFakeApi({ limited = () => false, onHeard = () => {} } = {})
       if (request.url === "/api/device" && request.method === "POST") return answer(200, { token: "test-device" });
       if (request.headers.authorization !== "Bearer test-device") return answer(401, {});
       if (limited()) return answer(402, {});
+      if (request.url === "/api/usage") return answer(200, { plan: "free", used: 900, limit: 150000, heard: 720, heardLimit: 3600, heardOwn: 0 });
       if (request.method === "DELETE") return answer(200, { deleted: true });
       if (request.url === "/api/hear") { onHeard(Buffer.concat(parts)); return answer(200, { text: "Let's ship the new pricing page on Thursday. Dana will rewrite the refund wording." }); }
       const { feature, text, ...more } = JSON.parse(Buffer.concat(parts).toString());

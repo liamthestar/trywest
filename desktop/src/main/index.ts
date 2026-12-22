@@ -13,7 +13,7 @@ import { Ai } from "./ai";
 import { APPS, appStatus, signIn } from "./ai/apps";
 import { KEY_NAMES } from "./ai/keys";
 import { Chat } from "./chat";
-import { API_URL, PANEL_SHORTCUT } from "./config";
+import { API_URL, PANEL_SHORTCUT, UPDATES } from "./config";
 import { Connections } from "./connect";
 import { serversFor } from "./connect/email";
 import { listenTo } from "./hearing";
@@ -23,7 +23,8 @@ import { meetingEvent } from "./meeting";
 import { attempt, WestError } from "./problem";
 import { Seat } from "./seat";
 import { keychainSeal, Secrets } from "./secrets";
-import { Store } from "./store";
+import { canOpen, Store } from "./store";
+import { Updater } from "./update";
 import { isOurs, Windows } from "./windows";
 
 if (!app.isPackaged && process.env.WEST_DATA_DIR) app.setPath("userData", process.env.WEST_DATA_DIR);
@@ -31,12 +32,26 @@ app.setAppUserModelId("app.trywest.west");
 if (!app.requestSingleInstanceLock()) app.quit();
 else void app.whenReady().then(start);
 
-function start(): void {
+const HOUR = 60 * 60_000;
+
+async function start(): Promise<void> {
   const file = join(app.getPath("userData"), "west.json");
   const firstRun = !existsSync(file);
-  const store = new Store(file, keychainSeal());
+  const seal = keychainSeal();
+  if (!canOpen(file, seal)) {
+    // The keychain asks again after an update. A wrong click there must not cost anyone their tasks.
+    const word = (key: Key) => translate(matchLanguage(app.getLocale()), key);
+    const choice = dialog.showMessageBoxSync({ type: "warning", message: word("lock.title"), detail: word("lock.text"), buttons: [word("lock.again"), word("lock.fresh"), word("tray.quit")], defaultId: 0, cancelId: 2, noLink: true });
+    if (choice === 0) app.relaunch();
+    if (choice !== 1) { app.exit(0); return; }
+  }
+  const store = new Store(file, seal);
   const secrets = new Secrets(join(app.getPath("userData"), "keys.json"));
   const windows = new Windows();
+  const updater = UPDATES && new Updater({ version: app.getVersion(), platform: process.platform, folder: join(app.getPath("userData"), "updates"), program: app.getPath("exe"), ...UPDATES, onChange: state => windows.broadcast("update", state) });
+  await updater?.restore();
+  // On Windows a new version goes in as West opens. A Mac asks for its password afterwards, so there the person picks the moment.
+  if (process.platform === "win32" && store.state.settings.autoUpdate && updater?.state.status === "ready" && !updater.tried && (await updater.install())) { app.quit(); return; }
   const ai = new Ai(store, secrets);
   const gmail = new Gmail(secrets);
   const connected = new Connections(store, secrets, gmail, url => void shell.openExternal(url));
@@ -149,6 +164,9 @@ function start(): void {
   setInterval(eveningNudge, 60_000);
   setInterval(() => store.act({ type: "tidy" }), 60 * 60_000);
   store.act({ type: "tidy" });
+  const lookForUpdate = () => { if (store.state.settings.autoUpdate) void updater?.check(); };
+  setTimeout(lookForUpdate, 15_000);
+  setInterval(lookForUpdate, 4 * HOUR);
   // Laptops sleep more than they restart, so West also says hello the first time one wakes each day.
   let greetedOn = dayKey(Date.now());
   const wake = () => {
@@ -230,6 +248,11 @@ function start(): void {
     else if (result.problem.code === "limit") { store.act({ type: "call/status", status: "full" }); notify(say("call.full"), "meetings", true); }
   });
   listen("show-seat", () => seat.show());
+  handle("buddy", () => ai.buddyTime().catch(() => null));
+  handle("update", () => updater?.state ?? { version: app.getVersion(), status: "none" });
+  handle("update-check", () => updater?.check() ?? { version: app.getVersion(), status: "none" });
+  listen("update-install", () => { if (updater && !store.state.meeting) void updater.install().then(done => { if (done) app.quit(); }); });
+  listen("update-get", () => { if (process.platform === "darwin" || process.platform === "win32") void shell.openExternal(`${API_URL}/download/${process.platform === "darwin" ? "mac" : "windows"}`); });
   handle("save-log", async () => {
     const { filePath } = await dialog.showSaveDialog({ defaultPath: `west-activity-${dayKey(Date.now())}.csv`, filters: [{ name: "CSV", extensions: ["csv"] }] });
     if (!filePath) return false;

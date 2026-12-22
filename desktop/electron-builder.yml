@@ -7,11 +7,12 @@ extraResources: [{ from: out/licenses.txt, to: licenses.txt }]
 asar: true
 mac:
   category: public.app-category.productivity
-  target: [{ target: dmg, arch: universal }]
+  # People download the dmg. West updates itself from the zip.
+  target: [{ target: dmg, arch: universal }, { target: zip, arch: universal }]
   # A local signature, so the app opens on Apple chips. Replace with an Apple Developer ID to remove macOS's warning.
   identity: "-"
   hardenedRuntime: false
-  artifactName: West-mac.dmg
+  artifactName: West-mac.${ext}
 win:
   target: [{ target: nsis, arch: x64 }]
   artifactName: West-windows.exe

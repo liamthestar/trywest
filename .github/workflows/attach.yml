@@ -27,5 +27,5 @@ jobs:
       - run: |
           gh run download "$RUN" --dir files
           ls -l files/*
-          sha256sum files/*/West-mac.dmg files/*/West-windows.exe
-          gh release upload "$TAG" files/*/West-mac.dmg files/*/West-windows.exe --clobber
+          sha256sum files/*/West-mac.* files/*/West-windows.exe
+          gh release upload "$TAG" files/*/West-mac.* files/*/West-windows.exe --clobber

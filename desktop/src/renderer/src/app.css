@@ -358,3 +358,9 @@ dialog::backdrop { background: rgb(17 17 19 / .35); animation: fade 240ms ease-o
 
 /* Messages stay clear of the box you type in. */
 :root:has(.chat-ask) { --west-toast-bottom: 104px; }
+
+/* New versions */
+.update-ready { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--sun-soft); font-size: 14px; }
+.update-ready .quiet { font-size: 12.5px; line-height: 1.4; }
+.update { display: grid; gap: 14px; justify-items: start; }
+.buddy .tank-left { font-size: 26px; }

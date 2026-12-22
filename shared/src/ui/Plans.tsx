@@ -46,8 +46,8 @@ export function Plans({ lang, t, best, action }: Props) {
     [t("plan.ai"), tokens],
     ...(own ? [] : [[t("plan.repliesRow"), (plan: Plan) => number.format(replies(plan))] as [string, (plan: Plan) => ReactNode]]),
     [t("plan.meet"), plan => length(plan.meetingMinutes)],
-    [t("plan.budRow"), plan => hours(plan.buddyHours), t("plan.next")],
-    [t("plan.budOwn"), () => perDay, t("plan.next")],
+    [t("plan.budRow"), plan => hours(plan.buddyHours), t("call.early")],
+    [t("plan.budOwn"), () => perDay, t("call.early")],
     ...(["plan.ownFree", "plan.f1", "plan.f2", "plan.f3"] as const).map((key): [string, () => ReactNode] => [t(key), () => <><Tick /><span className="sr">{t("plan.yes")}</span></>]),
   ];
   return (
@@ -70,7 +70,7 @@ export function Plans({ lang, t, best, action }: Props) {
                 <dl>
                   <Step label={t("plan.ai")} before={below && tokens(below)} now={tokens(plan)} />
                   <Step label={t("plan.meet")} before={below && length(below.meetingMinutes)} now={length(plan.meetingMinutes)} />
-                  <Step label={t("plan.bud")} tag={t("plan.next")} before={below && hours(below.buddyHours)} now={hours(plan.buddyHours)} extra={own ? perDay : undefined} />
+                  <Step label={t("plan.bud")} tag={t("call.early")} before={below && hours(below.buddyHours)} now={hours(plan.buddyHours)} extra={own ? perDay : undefined} />
                 </dl>
               </div>
               <ul className="tier-has">

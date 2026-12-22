@@ -14,6 +14,14 @@ export function writeWhole(path: string, text: string): void {
 export interface Seal { close(text: string): string; open(text: string): string }
 const SEALED = "west1:";
 
+/** Whether the saved file can be opened. False when the keychain won't give its key. */
+export function canOpen(path: string, seal: Seal | null): boolean {
+  let text: string;
+  try { text = readFileSync(path, "utf8"); } catch { return true; }
+  if (!text.startsWith(SEALED)) return true;
+  try { return Boolean(seal?.open(text.slice(SEALED.length))); } catch { return false; }
+}
+
 /** Owns everything West remembers. Windows only see copies. */
 export class Store {
   #state: State;

@@ -1,0 +1,134 @@
+.anchor, .anchor::before, .anchor::after, .anchor *, .anchor *::before, .anchor *::after, .viewport, .viewport::before, .viewport::after, .viewport *, .viewport *::before, .viewport *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.anchor:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .anchor :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .viewport:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .viewport :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.anchor:where(ul, ol), .anchor :where(ul, ol), .viewport:where(ul, ol), .viewport :where(ul, ol) { padding: 0; list-style: none; }
+.anchor:where(button), .anchor :where(button), .viewport:where(button), .viewport :where(button) { font: inherit; color: inherit; }
+.anchor :where(img, svg, video, canvas), .viewport :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.anchor :where(a), .viewport :where(a) { color: inherit; text-decoration: none; }
+.viewport { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* UI SDK's region, in the top layer. Its stack measurements come in as --toast-* variables. */
+.viewport {
+  --ul-toast-front: var(--toast-front-height, 0px);
+  --ul-toast-total: calc(var(--toast-stack-height, 0px) + max(0, var(--toast-count, 0) - 1) * var(--ul-toast-gap));
+  position: fixed;
+  top: auto;
+  left: auto;
+  margin: 0;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 100;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+  font-family: var(--ul-font);
+}
+/* Contained: held over the bottom center of the nearest positioned parent, which the anchor fills to be measured. */
+.anchor { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.viewport[data-position="contained"] { right: auto; bottom: var(--ul-toast-bottom, 16px); left: var(--ul-toast-left, 50%); width: var(--ul-toast-width, 340px); translate: -50% 0; }
+/* The list is as tall as what it shows: the front toast when stacked, every toast when expanded. That is also the hover area. */
+.viewport > ol {
+  position: relative;
+  height: var(--ul-toast-front, 0px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
+}
+.viewport[data-expanded] > ol { height: var(--ul-toast-total, 0px); }
+.viewport:not(:has(.toast)) > ol { height: 0; pointer-events: none; }
+
+/* Stacked: older toasts take the height of the newest and sit behind it, each one smaller and a little higher. */
+.toast {
+  --ul-toast-i: var(--toast-index, 0);
+  --ul-toast-h: var(--toast-height, auto);
+  --ul-toast-lift: calc(var(--toast-offset, 0px) + var(--toast-index, 0) * var(--ul-toast-gap));
+  --ul-toast-y: calc(var(--ul-toast-i, 0) * -12px);
+  --ul-toast-s: calc(1 - var(--ul-toast-i, 0) * .05);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: calc(10 - var(--ul-toast-i, 0));
+  box-sizing: border-box;
+  height: var(--ul-toast-front, auto);
+  border-radius: var(--ul-radius-md);
+  background: var(--ul-surface);
+  color: var(--ul-fg);
+  box-shadow: var(--ul-shadow-2), 0 0 0 1px var(--ul-line);
+  overflow: hidden;
+  touch-action: pan-y;
+  transform: translateX(var(--ul-toast-x, var(--toast-swipe-x, 0px))) translateY(calc(var(--ul-toast-y) + var(--toast-swipe-y, 0px))) scale(var(--ul-toast-s));
+  transform-origin: 50% 0;
+  transition:
+    transform var(--ul-dur-spring) var(--ul-spring-snappy),
+    height var(--ul-dur-spring) var(--ul-spring-smooth),
+    opacity var(--ul-dur-base) var(--ul-ease-out);
+}
+/* A new toast starts below the stack and slides up into the front. */
+@starting-style {
+  .toast { opacity: 0; transform: translateY(calc(100% + 24px)); }
+}
+.toast[data-front] { height: var(--ul-toast-h, auto); }
+.toast[data-buried] { opacity: 0; pointer-events: none; }
+.toast:not([data-front]) .inner { opacity: 0; }
+.toast[data-swiping] { transition: none; user-select: none; }
+
+/* Expanded on hover or focus: every toast at its own height, spaced out in a column. */
+.viewport[data-expanded] .toast { --ul-toast-y: calc(var(--ul-toast-lift, 0px) * -1); --ul-toast-s: 1; height: var(--ul-toast-h, auto); opacity: 1; pointer-events: auto; }
+.viewport[data-expanded] .toast .inner { opacity: 1; }
+
+/* Leaving is quicker than arriving: out to the right from wherever it is. */
+.viewport .toast[data-ending-style] {
+  --ul-toast-x: calc(100% + 32px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--ul-dur-base) var(--ul-ease-in), opacity var(--ul-dur-base) var(--ul-ease-in);
+}
+
+.inner { display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 52px; padding: 10px 8px 10px 16px; transition: opacity var(--ul-dur-fast) var(--ul-ease-out); }
+.text { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+/* A new toast's content arrives just behind it, out of a blur, one piece after another. */
+.inner > * { transition: opacity .24s cubic-bezier(.45, 0, .55, 1), filter .24s cubic-bezier(.45, 0, .55, 1), translate .3s cubic-bezier(.22, 1, .36, 1); }
+.inner > :nth-child(1) { transition-delay: 90ms; }
+.inner > :nth-child(2) { transition-delay: 124ms; }
+.inner > :nth-child(3) { transition-delay: 158ms; }
+@starting-style {
+  .inner > * { opacity: 0; filter: blur(8px); translate: 0 6px; }
+}
+.message { font-size: var(--ul-text-sm); font-weight: 600; line-height: 1.4; }
+.description { color: var(--ul-fg-2); font-size: var(--ul-text-xs); line-height: 1.45; }
+
+.action, .close {
+  flex: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* The arrival (opacity, blur, rise) keeps its delay from .inner > *; the rest answer at once. */
+  transition: background-color var(--ul-dur-fast) var(--ul-ease-out), color var(--ul-dur-fast) var(--ul-ease-out), transform var(--ul-dur-spring) var(--ul-spring-snappy), opacity .24s cubic-bezier(.45, 0, .55, 1) var(--ul-toast-in, 0ms), filter .24s cubic-bezier(.45, 0, .55, 1) var(--ul-toast-in, 0ms), translate .3s cubic-bezier(.22, 1, .36, 1) var(--ul-toast-in, 0ms);
+}
+.inner > :nth-child(2) { --ul-toast-in: 124ms; }
+.inner > :nth-child(3) { --ul-toast-in: 158ms; }
+.action:active, .close:active { transform: scale(.95); transition-duration: var(--ul-dur-fast), var(--ul-dur-fast), var(--ul-dur-instant), .24s, .24s, .3s; }
+.action:focus-visible, .close:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: -2px; }
+.action { height: var(--ul-h-sm); padding: 0 12px; border-radius: var(--ul-radius-xs); background: var(--ul-accent); color: var(--ul-accent-fg); font-size: var(--ul-text-xs); font-weight: 500; white-space: nowrap; }
+.close { position: relative; display: grid; place-items: center; width: var(--ul-h-sm); height: var(--ul-h-sm); padding: 0; border-radius: var(--ul-radius-xs); background: transparent; color: var(--ul-fg-3); }
+/* The visible buttons stay compact; on touch their hit areas grow to 40px tall. */
+@media (pointer: coarse) {
+  .action, .close { position: relative; }
+  .action::before, .close::before { content: ""; position: absolute; inset: -4px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .action:hover { background: color-mix(in oklab, var(--ul-accent) 86%, var(--ul-bg)); }
+  .close:hover { background: var(--ul-accent-soft); color: var(--ul-fg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast, .viewport .toast[data-ending-style], .inner, .inner > *, .action, .close { transition: none; }
+  .viewport .toast[data-ending-style] { --ul-toast-x: 0px; }
+  .action:active, .close:active { transform: none; }
+  @starting-style {
+    .toast { opacity: 1; transform: none; }
+  }
+}

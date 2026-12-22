@@ -1,0 +1,55 @@
+import type { Action, Draft, NoteReview, ProviderId, State } from "@west/shared/core/types";
+
+/** Why something failed, in a form a window can put into words. */
+export interface Problem { code: "ai" | "signin" | "offline" | "read" | "mail" | "send" | "busy" | "limit"; name?: string }
+export type Result<T> = { ok: true; value: T } | { ok: false; problem: Problem };
+
+export type AppProvider = "claude" | "codex" | "grok";
+export type KeyProvider = "anthropic-key" | "openai-key" | "gemini-key" | "xai-key";
+export type AppStatus = "ready" | "signed-out" | "missing";
+
+export interface Connections {
+  apps: Record<AppProvider, AppStatus>;
+  keys: Record<KeyProvider, boolean>;
+  gmail: "off" | "disconnected" | "connected";
+}
+
+/** Everything a window can do. Windows have no other access to the computer. */
+export interface Bridge {
+  platform: string;
+  getState(): Promise<State>;
+  onState(listener: (state: State) => void): () => void;
+  act(action: WindowAction): void;
+  connections(): Promise<Connections>;
+  signIn(id: AppProvider): Promise<Result<AppStatus>>;
+  getApp(id: AppProvider): void;
+  setKey(id: KeyProvider, key: string | null): Promise<Connections>;
+  connectGmail(): Promise<Result<Connections>>;
+  checkMail(): Promise<Result<{ added: number }>>;
+  draftReply(email: string): Promise<Result<Draft | null>>;
+  sampleMail(): Promise<Result<{ added: number }>>;
+  sendDraft(id: string): Promise<Result<null>>;
+  reviewNotes(notes: string): Promise<Result<NoteReview>>;
+  suggest(said: string): Promise<Result<string[]>>;
+  openMain(screen?: string): void;
+  onScreen(listener: (screen: string) => void): () => void;
+  resizeBar(height: number): void;
+  openFocusSettings(): void;
+}
+
+/** What a window may change by itself. Usage, plans and sent mail are up to the main process. */
+export type WindowAction = Exclude<
+  Action,
+  { type: "usage/add" } | { type: "draft/add" } | { type: "note/add" } | { type: "seen" }
+>;
+
+export const WINDOW_ACTIONS: readonly WindowAction["type"][] = [
+  "task/add", "task/toggle", "task/remove", "task/tomorrow", "level/celebrated", "draft/edit", "draft/status", "draft/clearSamples",
+  "note/remove", "note/take", "meeting/start", "meeting/set", "meeting/extend", "meeting/end", "settings",
+];
+
+export type { ProviderId };
+
+declare global {
+  interface Window { west: Bridge }
+}

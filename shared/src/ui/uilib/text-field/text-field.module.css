@@ -1,0 +1,112 @@
+.root, .root::before, .root::after, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.root:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.root:where(ul, ol), .root :where(ul, ol) { padding: 0; list-style: none; }
+.root:where(button), .root :where(button) { font: inherit; color: inherit; }
+.root :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.root :where(a) { color: inherit; text-decoration: none; }
+.root { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.root {
+  --ul-tf-h: var(--ul-h-md);
+  --ul-tf-pad: 12px;
+  display: grid;
+  /* One column that can shrink: a text input's built-in width would otherwise hold the field wider than its space. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ul-fg);
+  font-family: var(--ul-font);
+  text-align: left;
+}
+.lg { --ul-tf-h: var(--ul-h-lg); --ul-tf-pad: 14px; }
+
+.header { display: grid; gap: 2px; }
+.label { justify-self: start; font-size: var(--ul-text-sm); font-weight: 500; line-height: 20px; }
+.required { margin-left: 3px; color: var(--ul-fg-2); }
+.description { margin: 0; color: var(--ul-fg-2); font-size: 13px; line-height: 18px; }
+
+/* The box is drawn by the wrapper, so an icon and a suffix sit inside the same field as the text. */
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--ul-tf-h);
+  padding: 0 var(--ul-tf-pad);
+  border-radius: var(--ul-radius-sm);
+  background: var(--ul-field);
+  box-shadow: var(--ul-edge);
+  cursor: text;
+  transition: background-color var(--ul-dur-base) var(--ul-ease-out), box-shadow var(--ul-dur-base) var(--ul-ease-out);
+}
+/* Focus lifts the field to the surface color and firms its edge; the caret says the rest. A heavy ring reads as an error. */
+.control:focus-within { box-shadow: var(--ul-edge-focus); }
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.lg .input { font-size: var(--ul-text-md); }
+.input::placeholder { color: var(--ul-fg-3); opacity: 1; }
+/* Autofill keeps the field's own colors instead of the browser's tint. */
+.input:autofill { -webkit-text-fill-color: var(--ul-fg); transition: background-color 99999s; }
+
+.leading, .trailing { display: inline-flex; flex: none; align-items: center; color: var(--ul-fg-2); font-size: var(--ul-text-sm); white-space: nowrap; transition: color var(--ul-dur-base) var(--ul-ease-out); }
+.control:focus-within .leading { color: var(--ul-fg); }
+
+.root[data-readonly] .control { background: transparent; box-shadow: inset 0 0 0 1px var(--ul-line-strong); cursor: default; }
+.root[data-readonly] .control:focus-within { box-shadow: var(--ul-edge-focus); }
+.root[data-disabled] { opacity: .5; }
+.root[data-disabled] .control, .root[data-disabled] .input { cursor: not-allowed; }
+
+.root[data-invalid] .control { box-shadow: 0 0 0 1px var(--ul-danger); }
+.root[data-invalid] .control:focus-within { box-shadow: 0 0 0 1px var(--ul-danger); }
+
+/* The message row opens from 0fr to 1fr, so it takes exactly the height of its text with nothing measured. */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -8px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--ul-dur-base) var(--ul-ease-out),
+    opacity var(--ul-dur-fast) var(--ul-ease-out),
+    visibility 0s linear var(--ul-dur-base);
+}
+.fold[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--ul-dur-spring) var(--ul-spring-smooth),
+    opacity var(--ul-dur-base) var(--ul-ease-out) 60ms,
+    visibility 0s;
+}
+.foldInner { min-height: 0; overflow: hidden; }
+.error { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding-top: 8px; color: var(--ul-danger); font-size: 13px; line-height: 18px; }
+.error svg { flex: none; margin-top: 1px; }
+
+@media (pointer: coarse) {
+  /* 16px keeps iOS from zooming the page on focus. */
+  .input { font-size: 14px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .root:not([data-disabled], [data-invalid]) .control:hover:not(:focus-within) { box-shadow: var(--ul-edge-strong); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .control, .leading, .trailing, .fold, .fold[data-open] { transition: none; }
+}

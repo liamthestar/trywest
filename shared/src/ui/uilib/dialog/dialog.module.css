@@ -1,0 +1,83 @@
+.dialog, .dialog::before, .dialog::after, .dialog *, .dialog *::before, .dialog *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.dialog:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .dialog :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.dialog:where(ul, ol), .dialog :where(ul, ol) { padding: 0; list-style: none; }
+.dialog:where(button), .dialog :where(button) { font: inherit; color: inherit; }
+.dialog :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.dialog :where(a) { color: inherit; text-decoration: none; }
+.dialog { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  height: fit-content;
+  max-height: min(640px, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ul-radius-lg);
+  background: var(--ul-surface);
+  color: var(--ul-fg);
+  box-shadow: var(--ul-shadow-3);
+  font-family: var(--ul-font);
+  overflow: hidden;
+  /* Closed is the resting style, so the exit is the faster of the two transitions. */
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity var(--ul-dur-fast) var(--ul-ease-out), transform var(--ul-dur-fast) var(--ul-ease-out);
+}
+.dialog:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 2px; }
+.dialog[data-open] {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--ul-dur-fast) var(--ul-ease-out), transform var(--ul-dur-spring) var(--ul-spring-snappy);
+}
+/* The frame it appears on: UI SDK marks it, and the open styles transition from here. */
+.dialog[data-open][data-starting-style] { opacity: 0; transform: scale(.96); }
+.dialog::backdrop {
+  background: color-mix(in oklab, black 46%, transparent);
+  opacity: 0;
+  transition: opacity var(--ul-dur-fast) var(--ul-ease-out);
+}
+.dialog[data-open]::backdrop { opacity: 1; transition-duration: var(--ul-dur-base); }
+.dialog[data-open][data-starting-style]::backdrop { opacity: 0; }
+
+.panel { position: relative; display: flex; flex-direction: column; max-height: inherit; }
+.header { display: grid; gap: 6px; padding: 24px 56px 0 24px; }
+.title { margin: 0; font-family: var(--ul-font-display); font-size: var(--ul-text-lg); font-weight: 600; line-height: 1.3; }
+.description { margin: 0; color: var(--ul-fg-2); font-size: var(--ul-text-sm); line-height: 1.5; }
+.body { min-height: 0; padding: 16px 24px 0; overflow-y: auto; overscroll-behavior: contain; color: var(--ul-fg-2); font-size: var(--ul-text-sm); line-height: 1.55; }
+.footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 20px 24px 0; }
+.panel::after { content: ""; flex: none; height: 24px; }
+
+.close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: var(--ul-h-md);
+  height: var(--ul-h-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ul-radius-sm);
+  background: transparent;
+  color: var(--ul-fg-3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--ul-dur-fast) var(--ul-ease-out), color var(--ul-dur-fast) var(--ul-ease-out), transform var(--ul-dur-spring) var(--ul-spring-snappy);
+}
+.close:active { transform: scale(.92); transition-duration: var(--ul-dur-fast), var(--ul-dur-fast), var(--ul-dur-instant); }
+.close:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: -2px; color: var(--ul-fg); }
+@media (hover: hover) and (pointer: fine) {
+  .close:hover { background: var(--ul-accent-soft); color: var(--ul-fg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog, .dialog[data-open], .dialog::backdrop, .dialog[data-open]::backdrop, .close { transition: none; }
+  .close:active { transform: none; }
+}

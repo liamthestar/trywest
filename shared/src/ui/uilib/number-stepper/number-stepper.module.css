@@ -1,0 +1,117 @@
+.root, .root::before, .root::after, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.root:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.root:where(ul, ol), .root :where(ul, ol) { padding: 0; list-style: none; }
+.root:where(button), .root :where(button) { font: inherit; color: inherit; }
+.root :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.root :where(a) { color: inherit; text-decoration: none; }
+.root { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--ul-h-md);
+  border-radius: var(--ul-radius-sm);
+  background: var(--ul-field);
+  box-shadow: var(--ul-edge);
+  color: var(--ul-fg);
+  font-family: var(--ul-font);
+  font-size: var(--ul-text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.root[data-disabled] { opacity: .45; }
+.root[data-stretch] { display: flex; width: 100%; }
+.root[data-stretch] .middle { flex: 1; }
+/* UI SDK's group carries the label; the root lays out its parts. */
+.group { display: contents; }
+
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ul-h-md);
+  height: var(--ul-h-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ul-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--ul-dur-fast) var(--ul-ease-out), color var(--ul-dur-fast) var(--ul-ease-out);
+}
+.button svg { transition: transform var(--ul-dur-spring) var(--ul-spring-snappy); }
+/* The press answers at once; the release rides the spring back. */
+.button:active:not(:disabled) svg { transform: scale(.8); transition-duration: var(--ul-dur-instant); }
+.button:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 2px; }
+.button[aria-disabled="true"] { color: var(--ul-fg-3); }
+.root[data-disabled] .button { cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ul-accent-soft); }
+}
+
+.middle { display: inline-flex; align-items: center; justify-content: center; height: 100%; }
+.field { position: relative; display: grid; height: 100%; }
+.root[data-unit] .input { padding: 0 1px; }
+.unit { margin-inline-start: 0; color: var(--ul-fg-2); font-weight: 400; white-space: pre; }
+.input {
+  box-sizing: content-box;
+  width: calc(var(--ul-step-ch, 2) * 1ch);
+  height: 100%;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--ul-radius-xs);
+  background: transparent;
+  color: transparent;
+  caret-color: var(--ul-fg);
+  font: inherit;
+  text-align: center;
+  transition: width var(--ul-dur-base) var(--ul-ease-out);
+}
+.input:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: -2px; }
+.input:disabled { cursor: not-allowed; -webkit-text-fill-color: transparent; }
+.visual { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; }
+.digit { position: relative; display: inline-grid; white-space: pre; }
+.digit > span { grid-area: 1 / 1; }
+
+/* Each changed digit: a higher value arrives from below through a blur and pushes the old one up; lower does the opposite. */
+.in { animation: ul-number-stepper-in 380ms var(--ul-spring-snappy) both; }
+.out { animation: ul-number-stepper-out 200ms var(--ul-ease-out) forwards; }
+.digit:nth-last-child(2) > span { animation-delay: 30ms; }
+.digit:nth-last-child(3) > span { animation-delay: 60ms; }
+@keyframes ul-number-stepper-in { from { opacity: 0; filter: blur(4px); transform: translateY(calc(var(--ul-step-dir) * 70%)) scale(.85); } }
+@keyframes ul-number-stepper-out { to { opacity: 0; filter: blur(4px); transform: translateY(calc(var(--ul-step-dir) * -70%)) scale(.85); } }
+
+/* Past a bound the whole control is pushed toward that side and springs back. Two identical sets, so a repeat restarts it. */
+.root[data-nudge="a"] { animation: ul-number-stepper-nudge-a var(--ul-dur-spring) both; }
+.root[data-nudge="b"] { animation: ul-number-stepper-nudge-b var(--ul-dur-spring) both; }
+@keyframes ul-number-stepper-nudge-a {
+  0% { transform: translateX(0); animation-timing-function: var(--ul-ease-out); }
+  22% { transform: translateX(calc(var(--ul-step-nudge) * 7px)); animation-timing-function: var(--ul-spring-bouncy); }
+  100% { transform: translateX(0); }
+}
+@keyframes ul-number-stepper-nudge-b {
+  0% { transform: translateX(0); animation-timing-function: var(--ul-ease-out); }
+  22% { transform: translateX(calc(var(--ul-step-nudge) * 7px)); animation-timing-function: var(--ul-spring-bouncy); }
+  100% { transform: translateX(0); }
+}
+@keyframes ul-number-stepper-blink-a { 30% { opacity: .45; } }
+@keyframes ul-number-stepper-blink-b { 30% { opacity: .45; } }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .button svg, .input { transition: none; }
+  .button:active:not(:disabled) svg { transform: none; }
+  .in { animation: none; }
+  .out { display: none; }
+  /* The bound still answers, as a blink in place instead of a push. */
+  .root[data-nudge="a"] { animation: ul-number-stepper-blink-a var(--ul-dur-slow) var(--ul-ease-out); }
+  .root[data-nudge="b"] { animation: ul-number-stepper-blink-b var(--ul-dur-slow) var(--ul-ease-out); }
+}

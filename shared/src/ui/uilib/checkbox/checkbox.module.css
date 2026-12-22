@@ -1,0 +1,109 @@
+.root, .root::before, .root::after, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.root:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.root:where(ul, ol), .root :where(ul, ol) { padding: 0; list-style: none; }
+.root:where(button), .root :where(button) { font: inherit; color: inherit; }
+.root :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.root :where(a) { color: inherit; text-decoration: none; }
+.root { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.root {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--ul-fg);
+  font-family: var(--ul-font);
+  font-size: var(--ul-text-sm);
+  line-height: 20px;
+  -webkit-tap-highlight-color: transparent;
+}
+.root:has([data-disabled]) { opacity: .45; }
+.control { position: relative; flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: var(--ul-radius-xs);
+  box-shadow: inset 0 0 0 1.5px var(--ul-fg-3);
+  color: var(--ul-accent-fg);
+  transition: scale var(--ul-dur-spring) var(--ul-spring-snappy), box-shadow var(--ul-dur-fast) var(--ul-ease-out);
+}
+/* The fill grows from the middle of the box. Unchecking is a plain quick fade. */
+.box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ul-accent);
+  opacity: 0;
+  scale: .5;
+  transition: opacity var(--ul-dur-fast) var(--ul-ease-out), scale var(--ul-dur-fast) var(--ul-ease-out);
+}
+/* 40px square to a finger. */
+.box::after { content: ""; position: absolute; inset: -11px; }
+.box[data-disabled] { cursor: not-allowed; }
+.box[data-checked]::before, .box[data-indeterminate]::before {
+  opacity: 1;
+  scale: 1;
+  transition: opacity var(--ul-dur-instant) var(--ul-ease-out), scale var(--ul-dur-spring) var(--ul-spring-snappy);
+}
+.box:active:not([data-disabled]) { scale: .9; transition-duration: var(--ul-dur-instant), var(--ul-dur-fast); }
+.box:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 2px; }
+
+.mark { position: relative; opacity: 0; transition: opacity var(--ul-dur-instant) var(--ul-ease-out); }
+.joint { transition: transform var(--ul-dur-spring) var(--ul-spring-snappy); }
+.short, .long {
+  transform-origin: 6.5px 11.25px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* Leaving: the strokes reset only after the mark has faded, so nothing is seen retracting. */
+  transition: transform var(--ul-dur-spring) var(--ul-spring-snappy), stroke-dashoffset 0ms var(--ul-dur-instant);
+}
+.short { transform: rotate(45deg); }
+.long { transform: rotate(-46.2deg); }
+
+.box[data-checked] .mark, .box[data-indeterminate] .mark { opacity: 1; transition-duration: 0ms; }
+/* Arriving: both strokes draw outward from the joint, the short one first. */
+.box[data-checked] .short, .box[data-indeterminate] .short {
+  stroke-dashoffset: 0;
+  transition: transform var(--ul-dur-spring) var(--ul-spring-snappy), stroke-dashoffset var(--ul-dur-fast) var(--ul-ease-out) 60ms;
+}
+.box[data-checked] .long, .box[data-indeterminate] .long {
+  stroke-dashoffset: 0;
+  transition: transform var(--ul-dur-spring) var(--ul-spring-snappy), stroke-dashoffset var(--ul-dur-base) var(--ul-ease-out) 60ms;
+}
+/* Mixed: the joint rises to the middle, both strokes swing flat and shorten into a dash from x 4 to 12. */
+.box[data-indeterminate] .joint { transform: translateY(-3.25px); }
+.box[data-indeterminate] .short { transform: rotate(0deg); stroke-dashoffset: .36; }
+.box[data-indeterminate] .long { transform: rotate(0deg); stroke-dashoffset: .337; }
+
+.text { display: grid; gap: 2px; min-width: 0; }
+.label { font-weight: 500; cursor: pointer; }
+.root:has([data-disabled]) .label { cursor: not-allowed; }
+.description { color: var(--ul-fg-2); font-size: var(--ul-text-xs); line-height: 1.45; }
+
+@media (hover: hover) and (pointer: fine) {
+  .root:hover .box:not([data-checked], [data-indeterminate], [data-disabled]) { box-shadow: inset 0 0 0 1.5px var(--ul-fg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box, .box::before, .mark, .joint, .short, .long,
+  .box[data-checked]::before, .box[data-indeterminate]::before,
+  .box[data-checked] .short, .box[data-indeterminate] .short,
+  .box[data-checked] .long, .box[data-indeterminate] .long { transition: none; }
+  .box::before { scale: 1; }
+  .box:active:not([data-disabled]) { scale: none; }
+}

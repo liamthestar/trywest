@@ -1,0 +1,108 @@
+.root, .root::before, .root::after, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.root:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.root:where(ul, ol), .root :where(ul, ol) { padding: 0; list-style: none; }
+.root:where(button), .root :where(button) { font: inherit; color: inherit; }
+.root :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.root :where(a) { color: inherit; text-decoration: none; }
+.root { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.root {
+  --ul-ta-line: 22px;
+  --ul-ta-pad: 10px;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ul-fg);
+  font-family: var(--ul-font);
+  text-align: left;
+}
+.header { display: grid; gap: 2px; }
+.label { justify-self: start; font-size: var(--ul-text-sm); font-weight: 500; line-height: 20px; }
+.required { margin-left: 3px; color: var(--ul-fg-2); }
+.description { margin: 0; color: var(--ul-fg-2); font-size: 13px; line-height: 18px; }
+
+.box { position: relative; display: grid; min-width: 0; }
+/* The corner grip: drag to make the field taller, double click to let it size itself again. */
+.grip { position: absolute; right: 2px; bottom: 2px; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 5px; color: var(--ul-fg-3); cursor: ns-resize; touch-action: none; transition: color var(--ul-dur-fast) var(--ul-ease-out), background-color var(--ul-dur-fast) var(--ul-ease-out); }
+.grip[data-active] { color: var(--ul-fg); background: var(--ul-surface-2); }
+@media (hover: hover) and (pointer: fine) { .grip:hover { color: var(--ul-fg); } }
+.field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  /* Grows with its content between the two row counts, then scrolls. */
+  field-sizing: content;
+  min-height: calc(var(--ul-ta-min) * var(--ul-ta-line) + var(--ul-ta-pad) * 2);
+  max-height: calc(var(--ul-ta-max) * var(--ul-ta-line) + var(--ul-ta-pad) * 2);
+  margin: 0;
+  padding: var(--ul-ta-pad) 12px;
+  border: 0;
+  border-radius: var(--ul-radius-sm);
+  outline: 0;
+  background: var(--ul-field);
+  box-shadow: var(--ul-edge);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: var(--ul-ta-line);
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  transition: background-color var(--ul-dur-base) var(--ul-ease-out), box-shadow var(--ul-dur-base) var(--ul-ease-out);
+}
+.field::placeholder { color: var(--ul-fg-3); opacity: 1; }
+/* Focus lifts the field to the surface color and firms its edge; the caret says the rest. A heavy ring reads as an error. */
+.field:focus { box-shadow: var(--ul-edge-focus); }
+
+.root[data-readonly] .field { background: transparent; box-shadow: inset 0 0 0 1px var(--ul-line-strong); }
+.root[data-readonly] .field:focus { box-shadow: var(--ul-edge-focus); }
+.root[data-disabled] { opacity: .5; }
+.root[data-disabled] .field { cursor: not-allowed; }
+.root[data-invalid] .field { box-shadow: 0 0 0 1px var(--ul-danger); }
+.root[data-invalid] .field:focus { box-shadow: 0 0 0 1px var(--ul-danger); }
+
+/* The error opens on the left, the counter holds the right. With no counter the row has no height until there is an error. */
+.footer { display: flex; align-items: flex-start; gap: 16px; margin-top: -8px; }
+.fold {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--ul-dur-base) var(--ul-ease-out),
+    opacity var(--ul-dur-fast) var(--ul-ease-out),
+    visibility 0s linear var(--ul-dur-base);
+}
+.fold[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--ul-dur-spring) var(--ul-spring-smooth),
+    opacity var(--ul-dur-base) var(--ul-ease-out) 60ms,
+    visibility 0s;
+}
+.foldInner { min-height: 0; overflow: hidden; }
+.error, .count { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding-top: 8px; font-size: 13px; line-height: 18px; }
+.error { color: var(--ul-danger); }
+.error svg { flex: none; margin-top: 1px; }
+.count { flex: none; margin-left: auto; color: var(--ul-fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color var(--ul-dur-fast) var(--ul-ease-out); }
+/* Only past the limit: the color changes, and so do the words. */
+.count[data-over] { color: var(--ul-danger); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (pointer: coarse) {
+  /* 16px keeps iOS from zooming the page on focus. */
+  .field { font-size: 14px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .root:not([data-disabled], [data-invalid]) .field:hover:not(:focus) { box-shadow: var(--ul-edge-strong); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field, .count, .fold, .fold[data-open] { transition: none; }
+}

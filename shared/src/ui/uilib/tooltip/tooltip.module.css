@@ -1,0 +1,63 @@
+.tip, .tip::before, .tip::after, .tip *, .tip *::before, .tip *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.tip:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .tip :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.tip:where(ul, ol), .tip :where(ul, ol) { padding: 0; list-style: none; }
+.tip:where(button), .tip :where(button) { font: inherit; color: inherit; }
+.tip :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.tip :where(a) { color: inherit; text-decoration: none; }
+.tip { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* Placed by UI SDK in the top layer. The popover defaults (border, canvas colors) are reset here. */
+.tip {
+  /* It grows out of the point on its edge that faces the middle of the trigger. */
+  --ul-tip-origin: var(--arrow-offset);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 16px));
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--ul-radius-xs);
+  background: var(--ul-fg);
+  color: var(--ul-bg);
+  box-shadow: var(--ul-shadow-2);
+  font-family: var(--ul-font);
+  font-size: var(--ul-text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  z-index: 1000;
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(4px) scale(.94);
+  transform-origin: var(--ul-tip-origin, 50%) 100%;
+  transition: opacity var(--ul-dur-instant) var(--ul-ease-out), transform var(--ul-dur-instant) var(--ul-ease-out), filter var(--ul-dur-instant) var(--ul-ease-out);
+}
+.tip[data-side="bottom"] { transform: translateY(-4px) scale(.94); }
+.tip[data-side="bottom"] { transform-origin: var(--ul-tip-origin, 50%) 0; }
+.tip[data-open] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: opacity var(--ul-dur-fast) var(--ul-ease-out), transform var(--ul-dur-spring) var(--ul-spring-snappy), filter var(--ul-dur-fast) var(--ul-ease-out);
+}
+/* Where it starts on the frame it appears: small and soft, a few pixels toward the trigger. */
+@starting-style {
+  .tip[data-open] { opacity: 0; filter: blur(3px); transform: translateY(4px) scale(.94); }
+  .tip[data-side="bottom"][data-open] { transform: translateY(-4px) scale(.94); }
+}
+/* A small tail that points at the trigger. */
+.tip::after { content: ""; position: absolute; left: var(--ul-tip-origin, 50%); top: 100%; width: 8px; height: 8px; margin: -5px 0 0 -4px; border-radius: 0 0 2px 0; background: inherit; rotate: 45deg; }
+.tip[data-side="bottom"]::after { top: auto; bottom: 100%; margin: 0 0 -5px -4px; border-radius: 2px 0 0 0; }
+/* An unseen bridge over the gap, so the pointer can travel from the trigger onto the tooltip. */
+.tip::before { content: ""; position: absolute; right: 0; left: 0; top: 100%; height: 8px; }
+.tip[data-side="bottom"]::before { top: auto; bottom: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tip, .tip[data-open], .tip[data-side="bottom"] { filter: none; transform: none; transition: none; }
+  @starting-style {
+    .tip[data-open], .tip[data-side="bottom"][data-open] { opacity: 1; filter: none; transform: none; }
+  }
+}

@@ -1,0 +1,74 @@
+.root, .root::before, .root::after, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.root:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.root:where(ul, ol), .root :where(ul, ol) { padding: 0; list-style: none; }
+.root:where(button), .root :where(button) { font: inherit; color: inherit; }
+.root :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.root :where(a) { color: inherit; text-decoration: none; }
+.root { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.root {
+  --inset: 4px;
+  position: relative;
+  display: inline-flex;
+  padding: var(--inset);
+  border-radius: var(--ul-radius-pill);
+  background: var(--ul-surface-2);
+  box-shadow: 0 0 0 1px var(--ul-line), var(--ul-shadow-2);
+  font-family: var(--ul-font);
+  isolation: isolate;
+}
+.sm { --inset: 3px; }
+.thumb {
+  position: absolute;
+  top: var(--inset);
+  bottom: var(--inset);
+  left: 0;
+  width: 0;
+  border-radius: var(--ul-radius-pill);
+  background: var(--ul-raised);
+  box-shadow: var(--ul-shadow-1);
+  opacity: 0;
+  z-index: -1;
+  will-change: transform, width;
+}
+/* Its left edge and width are set by script, one spring per edge; it shows once first placed. */
+.thumb[data-placed] { opacity: 1; }
+.option {
+  height: calc(var(--ul-h-md) - 2 * var(--inset));
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--ul-radius-pill);
+  background: transparent;
+  color: var(--ul-fg-2);
+  font: inherit;
+  font-size: var(--ul-text-sm);
+  font-weight: 450;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ul-dur-base) var(--ul-ease-out), font-weight var(--ul-dur-base) var(--ul-ease-out);
+}
+.sm .option { height: calc(var(--ul-h-sm) - 2 * var(--inset)); padding: 0 11px; font-size: var(--ul-text-xs); }
+.option[data-checked] { color: var(--ul-fg); font-weight: 600; }
+.option[data-disabled] { color: var(--ul-fg-3); opacity: .6; cursor: not-allowed; }
+.option:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 1px; }
+/* The label sits over a hidden bold copy of itself, so the button keeps its width as the weight changes. */
+.face {
+  display: inline-grid;
+  justify-items: center;
+  transition: transform var(--ul-dur-spring) var(--ul-spring-bouncy);
+}
+.face > * { grid-area: 1 / 1; }
+.ghost { font-weight: 600; visibility: hidden; }
+/* The label grows a little under the pointer and more while pressed, and springs back on release. */
+.option:active:not([data-disabled]) .face { transform: scale(1.09); transition-duration: var(--ul-dur-slow); transition-timing-function: var(--ul-spring-snappy); }
+@media (hover: hover) and (pointer: fine) {
+  .option:hover:not([data-disabled]) { color: var(--ul-fg); }
+  .option:hover:not([data-disabled]):not(:active) .face { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .option, .face { transition: none; }
+  .option:active .face, .option:hover .face { transform: none; }
+}

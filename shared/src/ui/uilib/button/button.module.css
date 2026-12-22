@@ -1,0 +1,74 @@
+.button, .button::before, .button::after, .button *, .button *::before, .button *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.button:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .button :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.button:where(ul, ol), .button :where(ul, ol) { padding: 0; list-style: none; }
+.button:where(button), .button :where(button) { font: inherit; color: inherit; }
+.button :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.button :where(a) { color: inherit; text-decoration: none; }
+.button { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ul-h-md);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--ul-radius-sm);
+  font-family: var(--ul-font);
+  font-size: var(--ul-text-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--ul-dur-spring) var(--ul-spring-snappy),
+    background-color var(--ul-dur-fast) var(--ul-ease-out),
+    color var(--ul-dur-fast) var(--ul-ease-out);
+}
+/* The press answers at once; the release rides the spring back. */
+.button:active:not(:disabled, [aria-disabled="true"]) { transform: scale(.97); transition-duration: var(--ul-dur-instant), var(--ul-dur-fast), var(--ul-dur-fast); }
+.button:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 2px; }
+.button:disabled { opacity: .45; cursor: not-allowed; }
+
+.sm { height: var(--ul-h-sm); padding: 0 12px; border-radius: var(--ul-radius-xs); font-size: var(--ul-text-xs); }
+.lg { height: var(--ul-h-lg); padding: 0 22px; border-radius: var(--ul-radius-md); font-size: var(--ul-text-md); }
+
+.primary { background: var(--ul-accent); color: var(--ul-accent-fg); }
+.secondary { background: var(--ul-surface-2); color: var(--ul-fg); }
+.ghost { background: transparent; color: var(--ul-fg); }
+.danger { background: var(--ul-danger-soft); color: var(--ul-danger); }
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled) { background: color-mix(in oklab, var(--ul-accent) 86%, var(--ul-bg)); }
+  .secondary:hover:not(:disabled) { background: var(--ul-surface-3); }
+  .ghost:hover:not(:disabled) { background: var(--ul-accent-soft); }
+  .danger:hover:not(:disabled) { background: color-mix(in oklab, var(--ul-danger) 18%, transparent); }
+}
+
+.label { display: inline-flex; align-items: center; gap: 8px; transition: opacity var(--ul-dur-fast) var(--ul-ease-out), transform var(--ul-dur-base) var(--ul-ease-out); }
+.spinner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity var(--ul-dur-fast) var(--ul-ease-out), transform var(--ul-dur-spring) var(--ul-spring-snappy);
+}
+.button[data-loading] { cursor: progress; }
+.button[data-loading] .label { opacity: 0; transform: scale(.94); }
+.button[data-loading] .spinner { opacity: 1; transform: scale(1); animation: ul-button-spin .7s linear infinite; }
+@keyframes ul-button-spin { to { rotate: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .label, .spinner { transition-duration: 0ms; }
+  .button:active:not(:disabled) { transform: none; }
+  .button[data-loading] .spinner { animation-duration: 1.6s; }
+}

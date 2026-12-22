@@ -1,0 +1,15 @@
+.west { display: block; overflow: visible; }
+.west-body { transform-origin: 60px 96px; animation: west-breathe 3.2s cubic-bezier(.45, 0, .55, 1) infinite; }
+.west-petals { transform-origin: 60px 60px; animation: west-turn 40s linear infinite reverse; }
+.west-eyes { transform-origin: 60px 57px; }
+.west[data-mood="happy"] .west-eyes, .west[data-mood="focus"] .west-eyes { animation: west-blink 5.4s linear infinite; }
+.west[data-mood="cheer"] .west-body { animation: west-hop .7s cubic-bezier(.3, 0, .3, 1) infinite alternate; }
+.west[data-mood="cheer"] .west-petals { animation-duration: 9s; }
+.west[data-mood="thinking"] .west-petals { animation-duration: 5s; }
+@keyframes west-breathe { 50% { transform: scale(1.02, .975); } }
+@keyframes west-turn { to { transform: rotate(360deg); } }
+@keyframes west-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+@keyframes west-hop { 0% { transform: translateY(0) scale(1.05, .93); } 40% { transform: none; } 100% { transform: translateY(-9px) scale(.98, 1.03); } }
+@media (prefers-reduced-motion: reduce) {
+  .west-body, .west-petals, .west-eyes { animation: none !important; }
+}

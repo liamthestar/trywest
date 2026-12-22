@@ -1,0 +1,9 @@
+const PATHS = {
+  today: "M4 13l5 5L20 6", mail: "M3 6h18v12H3zM3.5 7l8.5 6 8.5-6", meetings: "M4 5h16v11h-9l-4 4v-4H4z", journey: "M6 21V4M6 5h12l-3 4 3 4H6",
+  usage: "M5 20v-6M12 20V5M19 20v-9", settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5", close: "M6 6l12 12M18 6L6 18", moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z",
+  copy: "M9 9h11v11H9zM15 9V4H4v11h5", lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3", talk: "M4 5h16v11h-9l-4 4v-4H4zM8 10.5h8", open: "M14 4h6v6M20 4l-9 9M10 5H4v15h15v-6", plus: "M12 5v14M5 12h14",
+};
+export type IconName = keyof typeof PATHS;
+export const Icon = ({ name, size = 22 }: { name: IconName; size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
+);

@@ -50,11 +50,15 @@ jobs:
           old="-c.extraMetadata.version=0.0.1 -c.directories.output=old --publish never"
           if [ "$RUNNER_OS" = macOS ]; then
             npx electron-builder --mac dir --arm64 $old
-            # A Mac asks for its password when a new build wants the old one's key. Nobody can answer here, so this key is open to every app, as after "Always Allow".
-            account=$(security find-generic-password -s "West Safe Storage" | sed -n 's/.*"acct"<blob>="\(.*\)"$/\1/p')
-            echo "Keychain account: $account"
-            security delete-generic-password -s "West Safe Storage" > /dev/null
-            security add-generic-password -s "West Safe Storage" -a "$account" -w "$(openssl rand -base64 16)" -A
+            # A Mac asks for its password when a new build wants the old one's key. Nobody can answer here, so both builds are put on the key's list, as "Always Allow" would do.
+            chain=$RUNNER_TEMP/test.keychain-db
+            security create-keychain -p test "$chain" && security unlock-keychain -p test "$chain" && security set-keychain-settings "$chain"
+            security list-keychains -s "$chain" && security default-keychain -s "$chain"
+            builds=apple-tool:,apple:
+            for app in old/mac-arm64/West.app release/mac-universal/West.app; do builds="$builds,cdhash:$(codesign -dvvv -a arm64 "$app" 2>&1 | sed -n 's/^CDHash=//p')"; done
+            echo "Allowed: $builds"
+            security add-generic-password -s "West Safe Storage" -a "West Key" -w "$(openssl rand -base64 16)" -A "$chain"
+            security set-generic-password-partition-list -S "$builds" -s "West Safe Storage" -k test "$chain" > /dev/null
             mkdir -p ~/Applications && ditto old/mac-arm64/West.app ~/Applications/West.app
             node test/update.mjs ~/Applications/West.app/Contents/MacOS/West release/West-mac.zip "$version" release/updated.png
           else

@@ -69,7 +69,7 @@ export function Mail({ onLimit }: { onLimit: () => void }) {
       ) : (
         <div className="mail-empty">
           <div className="mail-empty-words">
-            <West size={130} mood={busy ? "thinking" : "happy"} outfit={state.settings.outfit} />
+            <West size={96} mood={busy ? "thinking" : "happy"} outfit={state.settings.outfit} />
             <div>
               <h2>{busy ? t("mail.checking") : t("mail.empty")}</h2>
               <p className="quiet">{t("mail.emptyHint")}</p>

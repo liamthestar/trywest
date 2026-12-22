@@ -1,4 +1,5 @@
 import { levelFor } from "@west/shared/core/levels";
+import { Roll } from "@west/shared/ui/uilib/motion";
 import { useTicker } from "../lib/ticker";
 import { useWest } from "../lib/west";
 
@@ -11,7 +12,7 @@ export function Points() {
     <div className="points" data-points>
       <i className="coin" aria-hidden="true" />
       <div>
-        <strong className="num">{t("points", { n: shown })}</strong>
+        <strong><Roll text={t("points", { n: shown })} align="start" /></strong>
         <span className="quiet">{t("level.level", { n: level })}</span>
       </div>
       <div className="points-bar" aria-hidden="true"><i style={{ transform: `scaleX(${into / span})` }} /></div>

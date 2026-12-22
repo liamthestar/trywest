@@ -1,8 +1,10 @@
 import { composeHello } from "@west/shared/core/hello";
 import { levelFor } from "@west/shared/core/levels";
-import { Scene } from "@west/shared/art/Scene";
+import { City } from "@west/shared/art/City";
+import { Progress } from "@west/shared/ui/uilib/progress/progress";
 import { West } from "@west/shared/art/West";
-import { useCallback, useRef, useState, type CSSProperties } from "react";
+import { Press } from "@west/shared/ui/Press";
+import { useCallback, useRef, useState } from "react";
 import { useNow, useWest } from "../lib/west";
 import { AddTask, TaskList, TaskRow } from "../parts/Tasks";
 
@@ -19,7 +21,6 @@ export function Today({ go }: { go: (screen: "mail" | "journey") => void }) {
 
   const hello = composeHello(state, now);
   const { place, next, into, span } = levelFor(state.points);
-  const travelled = into / span;
   // The first task keeps its place while it is being celebrated.
   const [finishing, setFinishing] = useState<string | null>(null);
   const first = state.tasks.find(task => task.id === finishing) ?? hello.first;
@@ -27,17 +28,14 @@ export function Today({ go }: { go: (screen: "mail" | "journey") => void }) {
 
   return (
     <div className="today">
-      <header className="sky" style={{ "--travelled": travelled } as CSSProperties}>
-        <Scene place={place} />
-        <button className="road" onClick={() => go("journey")} aria-label={t("journey.next", { n: span - into, place: `place.${next}` })}>
-          <span className="road-next">{t(`place.${next}`)}</span>
-        </button>
-        <div className="speaker" data-flip={travelled > 0.45 || undefined}>
-          <West size={122} mood={cheering ? "cheer" : hello.mood} outfit={state.settings.outfit} />
-          <div className="bubble words" aria-live="polite">
+      <header className="sky">
+        <City place={place} span={57} />
+        <div className="speaker">
+          <West size={92} mood={cheering ? "cheer" : hello.mood} outfit={state.settings.outfit} />
+          <div className="speech words" aria-live="polite">
             <h1>{t(hello.greeting.key as never, hello.greeting.values)}</h1>
             <p>{t(hello.news.key as never, hello.news.values)}</p>
-            {replies && <button className="bubble-go" onClick={() => go("mail")}>{t("nav.mail")}</button>}
+            {replies && <Press small onClick={() => go("mail")}>{t("nav.mail")}</Press>}
           </div>
         </div>
       </header>
@@ -58,7 +56,10 @@ export function Today({ go }: { go: (screen: "mail" | "journey") => void }) {
             <blockquote lang="en">{hello.quote.text}</blockquote>
             <figcaption><b>{hello.quote.who}</b><span className="quiet">{hello.quote.from}</span></figcaption>
           </figure>
-          {state.days.length > 0 && <p className="days">{t("today.days", { n: state.days.length })}</p>}
+          <button className="next-stop" onClick={() => go("journey")}>
+            <Progress size="sm" value={into} max={span} label={t(`place.${next}`)} valueText={t("points", { n: span - into })} />
+            {state.days.length > 0 && <span className="quiet">{t("today.days", { n: state.days.length })}</span>}
+          </button>
         </aside>
       </div>
     </div>

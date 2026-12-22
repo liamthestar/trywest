@@ -1,9 +1,12 @@
 import { Toaster } from "@west/shared/ui/uilib/toast/toast";
+import { LANGUAGES } from "@west/shared/i18n/index";
+import { Popover } from "@west/shared/ui/uilib/popover/popover";
 import { Press } from "@west/shared/ui/Press";
 import { West } from "@west/shared/art/West";
 import { useEffect, useState, type ReactNode } from "react";
 import { useWest } from "./lib/west";
 import { Icon, type IconName } from "./parts/Icon";
+import { LanguageMenu } from "./parts/LanguageMenu";
 import { LevelUp } from "./parts/LevelUp";
 import { Paywall } from "./parts/Paywall";
 import { Points } from "./parts/Points";
@@ -43,21 +46,24 @@ export function Main() {
     meetings: <Meetings onLimit={() => seePlans(true)} seePlans={() => seePlans()} />,
     journey: <Journey />,
     usage: <Usage seePlans={() => seePlans()} />,
-    settings: <Settings />,
+    settings: <Settings go={setScreen} />,
   };
   return (
     <div className="shell">
       <nav className="nav words">
-        <div className="brand"><West size={38} /><b>West</b></div>
+        <div className="brand"><West size={34} /><b>West</b></div>
         {SCREENS.map(id => (
           <button key={id} className="nav-item" aria-current={screen === id ? "page" : undefined} onClick={() => setScreen(id)}>
-            <Icon name={id} /><span>{t(`nav.${id}`)}</span>
+            <Icon name={id} size={19} /><span>{t(`nav.${id}`)}</span>
             {id === "mail" && waiting > 0 && <em className="num">{waiting}</em>}
           </button>
         ))}
         <div className="nav-foot">
           <Points />
-          {state.plan === "free" && <Press look="sun" small wide onClick={() => seePlans()}>{t("plan.see")}</Press>}
+          {state.plan === "free" && <Press small wide onClick={() => seePlans()}>{t("plan.see")}</Press>}
+          <Popover placement="top-start" arrow={false} className="language-pop" label={t("set.language")} content={<LanguageMenu go={setScreen} />}>
+            <button className="nav-item"><Icon name="globe" size={19} /><span>{LANGUAGES.find(l => l.id === state.settings.lang)!.name}</span></button>
+          </Popover>
         </div>
       </nav>
       <main className="screen" key={screen}>{body[screen]}</main>

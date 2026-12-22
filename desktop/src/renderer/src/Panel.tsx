@@ -16,7 +16,7 @@ export function Panel() {
   return (
     <div className="panel words">
       <header>
-        <West size={46} mood={cheering ? "cheer" : "happy"} outfit={state.settings.outfit} />
+        <West size={42} mood={cheering ? "cheer" : "happy"} outfit={state.settings.outfit} />
         <Points />
         <button className="tool" title={t("panel.hide")} aria-label={t("panel.hide")} onClick={() => window.west.act({ type: "settings", patch: { panelOpen: false } })}><Icon name="close" size={18} /></button>
       </header>

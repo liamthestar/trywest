@@ -13,7 +13,7 @@ const REFRESH = "gmail-refresh";
 /** Unread, recent, and addressed to a person. Gmail's own sorting removes most newsletters. */
 const SEARCH = "in:inbox is:unread newer_than:3d -category:promotions -category:social -category:updates -category:forums";
 
-const page = (text: string) => `<!doctype html><meta charset="utf-8"><title>West</title><body style="font:600 20px system-ui;display:grid;place-items:center;height:90vh;color:#3b1130">${text}</body>`;
+const page = (text: string) => `<!doctype html><meta charset="utf-8"><title>West</title><body style="font:500 20px system-ui;display:grid;place-items:center;height:90vh;color:#111113">${text}</body>`;
 
 export class Gmail {
   #access: { token: string; until: number } | null = null;

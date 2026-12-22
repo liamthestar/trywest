@@ -48,7 +48,7 @@ export class Windows {
     }
     const window = this.#create("main", {
       width: 1080, height: 740, minWidth: 820, minHeight: 600,
-      backgroundColor: nativeTheme.shouldUseDarkColors ? "#1c0f26" : "#ffffff",
+      backgroundColor: nativeTheme.shouldUseDarkColors ? "#111112" : "#ffffff",
       titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
     });
     // West stays around for the panel and the meeting bar.

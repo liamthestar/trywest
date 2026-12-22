@@ -1,16 +1,18 @@
-import { Scene } from "@west/shared/art/Scene";
+import { City } from "@west/shared/art/City";
 import { West } from "@west/shared/art/West";
 import { levelFor, type PlaceId } from "@west/shared/core/levels";
 import { PLANS } from "@west/shared/core/plans";
 import { POINTS } from "@west/shared/core/state";
 import type { Lang, Size } from "@west/shared/core/types";
 import { compact, LANGUAGES, matchLanguage, translate, type Key, type Values } from "@west/shared/i18n/index";
+import { CityMenu } from "@west/shared/ui/CityMenu";
 import { flyPoints } from "@west/shared/ui/fly";
 import { Press } from "@west/shared/ui/Press";
 import { play } from "@west/shared/ui/sound";
 import { Checkbox } from "@west/shared/ui/uilib/checkbox/checkbox";
-import { Select } from "@west/shared/ui/uilib/select/select";
-import { useEffect, useRef, useState } from "react";
+import { Popover } from "@west/shared/ui/uilib/popover/popover";
+import { Progress } from "@west/shared/ui/uilib/progress/progress";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LINES, type Line } from "./lines";
 
 /** Turn on once the first installers are published on GitHub. */
@@ -20,60 +22,76 @@ const DOWNLOAD = "https://github.com/liamthestar/trywest/releases/latest/downloa
 interface Words { lang: Lang; t: (key: Key, values?: Values) => string; line: (key: Line) => string }
 const wordsFor = (lang: Lang): Words => ({ lang, t: (key, values) => translate(lang, key, values), line: key => LINES[lang][key] });
 
+const LOOKS = ["light", "dark"] as const;
+type Look = (typeof LOOKS)[number];
+const icon = (d: string) => <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const ROWS = [
+  { key: "nav.today", icon: icon("M4 12.5l5 5L20 7"), href: "#today" },
+  { key: "nav.mail", icon: icon("M3 6h18v12H3zM3.5 7l8.5 6 8.5-6"), href: "#mail" },
+  { key: "nav.meetings", icon: icon("M4 5h16v11h-9l-4 4v-4H4z"), href: "#meetings" },
+] satisfies { key: Key; icon: ReactNode; href: string }[];
+
+const store = {
+  get: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* Private windows. */ } },
+};
+
 export function Page() {
   const [lang, setLang] = useState<Lang>("en");
-  const [from, setFrom] = useState<PlaceId | null>(null);
+  const [look, setLook] = useState<Look>("light");
+  const [cheer, setCheer] = useState(false);
   const place = LANGUAGES.find(l => l.id === lang)!.place;
 
-  const travel = (next: Lang) => {
+  const speak = (next: Lang) => {
     if (next === lang) return;
-    try { localStorage.setItem("lang", next); } catch { /* Private windows. */ }
+    store.set("lang", next);
     const root = document.documentElement;
-    setFrom(place);
     root.dataset.words = "leaving";
-    setTimeout(() => { setLang(next); root.lang = next; root.dataset.words = "arriving"; }, 200);
-    setTimeout(() => { setFrom(null); delete root.dataset.words; }, 1500);
+    setCheer(true);
+    setTimeout(() => { setLang(next); root.lang = next; root.dataset.words = "arriving"; }, 240);
+    setTimeout(() => { delete root.dataset.words; }, 760);
+    setTimeout(() => setCheer(false), 1900);
   };
+  const paint = (next: Look) => { store.set("look", next); setLook(next); document.documentElement.dataset.theme = next; };
   useEffect(() => {
-    let saved: string | null = null;
-    try { saved = localStorage.getItem("lang"); } catch { /* Private windows. */ }
-    const mine = matchLanguage(saved ?? navigator.language);
-    setLang(mine);
-    document.documentElement.lang = mine;
+    const first = matchLanguage(store.get("lang") ?? navigator.language);
+    if (first !== "en") { setLang(first); document.documentElement.lang = first; }
+    setLook(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   }, []);
 
   const w = wordsFor(lang), { t, line } = w;
+  const menu = <CityMenu lang={lang} onLang={speak} look={look} looks={LOOKS} onLook={paint} rows={ROWS} t={t} />;
   return (
     <>
       <header className="top">
-        <a className="brand" href="#top"><West size={40} /><b>West</b></a>
-        <div className="top-lang">
-          <Select label={<span className="sr">{t("set.language")}</span>} value={lang} onValueChange={value => travel(value as Lang)} options={LANGUAGES.map(l => ({ value: l.id, label: l.name, description: t(`place.${l.place}`) }))} />
-        </div>
+        <a className="brand" href="#top"><West size={34} /><b>West</b></a>
+        <Popover placement="bottom-end" arrow={false} className="menu-pop" label={t("set.language")} content={menu}>
+          <button className="top-lang">{LANGUAGES.find(l => l.id === lang)!.name}{icon("M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17")}</button>
+        </Popover>
       </header>
       <main id="top">
         <section className="hero">
-          <div className="view" data-travelling={from ? true : undefined}>
-            {from && from !== place && <div className="view-old"><Scene place={from} still /></div>}
-            <div className="view-new" key={place}><Scene place={place} /></div>
-            <div className="speaker">
-              <West size={190} mood={from ? "cheer" : "happy"} />
-              <p className="bubble words" key={lang}><b>{t("hello.morning")}</b>{t("hello.drafts", { n: 3 })}</p>
-            </div>
+          <div className="hello">
+            <West size={116} mood={cheer ? "cheer" : "happy"} />
+            <p className="hello-says words"><b>{t("hello.morning")}</b> {t("hello.drafts", { n: 3 })}</p>
           </div>
-          <div className="hero-words words">
-            <h1>{line("title")}</h1>
-            <div><p>{line("sub")}</p><Get {...w} /></div>
-          </div>
+          <div className="hero-words words"><h1>{line("title")}</h1><p>{line("sub")}</p><Get {...w} /></div>
+          <City className="hero-city" place={place} span={92} />
         </section>
-        <Finish {...w} />
-        <Reply {...w} />
-        <Focus {...w} />
+        <section className="shelf">
+          <Finish {...w} />
+          <Reply {...w} />
+          <Focus {...w} />
+          <article className="piece" id="talk">
+            <div className="stage"><div className="menu-card">{menu}</div></div>
+            <div className="words"><h2>{line("talk")}</h2><p>{line("talkText")}</p></div>
+          </article>
+        </section>
         <section className="plain words">
           <div><h2>{line("ai")}</h2><p>{line("aiText")}</p></div>
           <div><h2>{line("yours")}</h2><p>{line("yoursText")}</p></div>
         </section>
-        <Plans {...w} />
+        <Plans {...w} place={place} />
       </main>
       <footer className="foot"><span>West</span><a href="https://github.com/liamthestar/trywest">GitHub</a></footer>
     </>
@@ -85,8 +103,8 @@ function Get({ line }: Words) {
   return (
     <>
       <div className="get">
-        <a className="press get-link" href={`${DOWNLOAD}/West-mac.dmg`}>{line("mac")}</a>
-        <a className="press plain get-link" href={`${DOWNLOAD}/West-windows.exe`}>{line("windows")}</a>
+        <a className="get-link" href={`${DOWNLOAD}/West-mac.dmg`}>{line("mac")}</a>
+        <a className="get-link plain-link" href={`${DOWNLOAD}/West-windows.exe`}>{line("windows")}</a>
       </div>
       {/* Goes away once the installers are signed. */}
       <details className="first">
@@ -118,44 +136,46 @@ function Finish({ t, line }: Words) {
     if (row) flyPoints(row, size === "big" ? 9 : size === "normal" ? 6 : 4);
   };
   return (
-    <section className="finish">
-      <div className="finish-words words"><h2>{line("try")}</h2><p>{line("tryText")}</p></div>
-      <div className="finish-app">
-        <div className="finish-view" key={place}><Scene place={place} /><West size={92} mood={cheer ? "cheer" : "happy"} outfit={place === "newyork" ? "none" : "scarf"} /></div>
-        <div className="finish-body words">
-          <div className="score" data-points>
-            <i className="coin" /><strong className="num">{t("points", { n: points })}</strong>
-            <span className="quiet num" aria-live="polite">{done.size === DEMO.length ? t("level.title", { place: `place.${place}` }) : t("journey.next", { n: span - into, place: `place.${next}` })}</span>
-            <div className="score-bar"><i style={{ transform: `scaleX(${into / span})` }} /></div>
+    <article className="piece" id="today">
+      <div className="stage">
+        <div className="card finish">
+          <div className="finish-view"><City place={place} span={78} /><West size={74} mood={cheer ? "cheer" : "happy"} outfit={place === "newyork" ? "none" : "scarf"} /></div>
+          <div className="finish-body words">
+            <div className="score" data-points>
+              <i className="coin" /><Progress value={into} max={span} label={t("points", { n: points })} valueText={`${t(`place.${next}`)} · ${span - into}`} />
+            </div>
+            <ul ref={list}>
+              {DEMO.map(({ id, size }) => (
+                <li key={id} data-id={id} data-done={done.has(id) || undefined}>
+                  <Checkbox checked={done.has(id)} onCheckedChange={on => finish(id, size, on === true)} aria-label={t(done.has(id) ? "task.undo" : "task.finish", { task: line(id) })} />
+                  <span className="finish-title"><span>{line(id)}</span></span><b className="num">+{POINTS[size]}</b>
+                </li>
+              ))}
+            </ul>
+            <p className="finish-end" aria-live="polite">{done.size === DEMO.length && <><b>{t("level.title", { place: `place.${place}` })}</b><button className="link" onClick={() => setDone(new Set())}>{line("again")}</button></>}</p>
           </div>
-          <ul ref={list}>
-            {DEMO.map(({ id, size }) => (
-              <li key={id} data-id={id} data-done={done.has(id) || undefined}>
-                <Checkbox checked={done.has(id)} onCheckedChange={on => finish(id, size, on === true)} aria-label={t(done.has(id) ? "task.undo" : "task.finish", { task: line(id) })} />
-                <span className="finish-title"><span>{line(id)}</span></span><b className="num">+{POINTS[size]}</b>
-              </li>
-            ))}
-          </ul>
-          {done.size === DEMO.length && <button className="link" onClick={() => setDone(new Set())}>{line("again")}</button>}
         </div>
       </div>
-    </section>
+      <div className="words"><h2>{line("try")}</h2><p>{line("tryText")}</p></div>
+    </article>
   );
 }
 
 function Reply({ t, line }: Words) {
   const [sent, setSent] = useState(false);
   return (
-    <section className="reply-part">
-      <div className="mock words">
-        <p className="mock-from"><b>Dana Ortiz</b></p>
-        <p className="mock-letter">{line("mailSaid")}</p>
-        <p className="mock-label">{t("mail.reply")}</p>
-        <p className="mock-reply">{line("mailReply")}</p>
-        <Press disabled={sent} onClick={() => setSent(true)}>{t(sent ? "mail.sent" : "mail.send")}</Press>
+    <article className="piece" id="mail">
+      <div className="stage">
+        <div className="card mock words">
+          <p className="mock-from"><b>Dana Ortiz</b></p>
+          <p className="mock-letter">{line("mailSaid")}</p>
+          <p className="mock-label">{t("mail.reply")}</p>
+          <p className="mock-reply">{line("mailReply")}</p>
+          <Press disabled={sent} onClick={() => setSent(true)}>{t(sent ? "mail.sent" : "mail.send")}</Press>
+        </div>
       </div>
       <div className="words"><h2>{t("mail.title")}</h2><p>{line("mail")}</p></div>
-    </section>
+    </article>
   );
 }
 
@@ -166,25 +186,27 @@ function Focus({ t, line }: Words) {
     return () => clearInterval(timer);
   }, []);
   return (
-    <section className="focus">
-      <div className="focus-words words"><h2>{line("focus")}</h2><p>{line("focusText")}</p></div>
-      <div className="focus-bar words">
-        <div className="focus-line">
-          <West size={62} mood="focus" outfit="headphones" />
-          <b className="num" aria-hidden="true">{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</b>
-          <div className="focus-track" aria-hidden="true"><i style={{ transform: `scaleX(${left / 1500})` }} /></div>
+    <article className="piece" id="meetings">
+      <div className="stage">
+        <div className="card focus-bar words">
+          <div className="focus-line">
+            <West size={54} mood="focus" outfit="headphones" />
+            <b className="num" aria-hidden="true">{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</b>
+            <div className="focus-track" aria-hidden="true"><i style={{ transform: `scaleX(${left / 1500})` }} /></div>
+          </div>
+          <p className="focus-said">{line("said")}</p>
+          <p className="focus-say">{line("reply")}</p>
         </div>
-        <p className="focus-said">{line("said")}</p>
-        <p className="focus-say">{line("reply")}</p>
       </div>
-    </section>
+      <div className="words"><h2>{line("focus")}</h2><p>{line("focusText")}</p></div>
+    </article>
   );
 }
 
-function Plans({ t, line, lang }: Words) {
+function Plans({ t, line, lang, place }: Words & { place: PlaceId }) {
   const length = (minutes: number) => (minutes < 60 ? t("plan.min", { n: minutes }) : t("plan.hours", { n: minutes / 60 }));
   return (
-    <section className="night" id="plans">
+    <section className="night after-dark" id="plans">
       <div className="night-body words">
         <h2>{line("plans")}</h2>
         <p>{line("plansText")}</p>
@@ -203,7 +225,7 @@ function Plans({ t, line, lang }: Words) {
           ))}
         </ol>
       </div>
-      <div className="night-view"><Scene place="lisbon" night /></div>
+      <City className="night-city" place={place} span={96} night />
     </section>
   );
 }

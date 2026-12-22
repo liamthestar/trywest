@@ -1,0 +1,31 @@
+.city { position: relative; container-type: size; overflow: hidden; pointer-events: none; }
+.city::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--ul-line-strong); }
+.city-art, .city-ride { --art: min(calc(var(--span) * 1cqw), calc(98cqh * var(--ratio, 1.8))); }
+.city-art { position: absolute; right: 0; bottom: 1px; width: var(--art); aspect-ratio: var(--ratio); overflow: hidden; }
+.city-art img { position: absolute; inset: 0; width: 100%; height: 100%; animation: city-rise 900ms var(--ul-spring-smooth) calc(var(--i) * 75ms + 140ms) backwards; }
+.city-art[data-still] img { animation: none; }
+.city-art[data-leaving] { opacity: 0; animation: city-fade 320ms var(--ul-ease-out) both; }
+.city-art[data-leaving] img { animation: city-sink 320ms var(--ul-ease-in) calc(var(--i) * 12ms) both; }
+@keyframes city-rise { from { transform: translateY(var(--sink)); } }
+@keyframes city-sink { to { transform: translateY(var(--sink)); } }
+@keyframes city-fade { from { opacity: 1; } to { opacity: 0; } }
+
+/* Drives in from the left, crosses, and stays away for a while. */
+.city-ride { --ratio: 1.8; position: absolute; left: 0; bottom: 1px; animation: city-ride 10s linear 900ms infinite backwards; }
+@keyframes city-ride { from { transform: translateX(-102%); } to { transform: translateX(260cqw); } }
+
+.city-air { position: absolute; inset: 0; animation: city-in 900ms ease-out 900ms backwards; }
+.petals i { position: absolute; top: -8px; width: 7px; height: 5px; border-radius: 80% 0 80% 20%; background: #eda3b8; animation: petal 8s linear infinite; }
+@keyframes petal { from { transform: translate(0, 0) rotate(0); } 50% { transform: translate(-26px, 50cqh) rotate(200deg); } to { transform: translate(-8px, 104cqh) rotate(420deg); } }
+.birds svg { position: absolute; left: 0; overflow: visible; animation: bird 18s linear infinite backwards; }
+.birds path { fill: none; stroke: var(--ul-fg-3); stroke-width: 2; stroke-linecap: round; transform-origin: 12px 5px; animation: flap .42s ease-in-out infinite alternate; }
+@keyframes bird { from { transform: translate(-20px, 26px); } 60% { transform: translate(64cqw, -8px); } to { transform: translate(106cqw, 12px); } }
+@keyframes flap { to { transform: scaleY(-.35); } }
+@keyframes city-in { from { opacity: 0; } }
+
+:root[data-theme="dark"] .city-art, :root[data-theme="dark"] .city-ride { filter: brightness(.88); }
+.city[data-night] :is(.city-art, .city-ride) { filter: brightness(.62) saturate(.85) contrast(1.05); }
+.city[data-night]::after { background: rgb(255 255 255 / .2); }
+@media (prefers-reduced-motion: reduce) {
+  .city-art[data-leaving], .city-ride, .city-air { display: none; }
+}

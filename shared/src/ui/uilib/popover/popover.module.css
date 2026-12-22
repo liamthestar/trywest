@@ -1,0 +1,73 @@
+.panel, .panel::before, .panel::after, .panel *, .panel *::before, .panel *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.panel:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .panel :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.panel:where(ul, ol), .panel :where(ul, ol) { padding: 0; list-style: none; }
+.panel:where(button), .panel :where(button) { font: inherit; color: inherit; }
+.panel :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.panel :where(a) { color: inherit; text-decoration: none; }
+.panel { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* Placed by UI SDK in the top layer. The popover defaults (border, canvas colors) are reset here. */
+.panel {
+  /* Where the middle of the trigger falls along the panel's edge. */
+  --ul-po-tip: var(--arrow-offset);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  border-radius: var(--ul-radius-lg);
+  background: var(--ul-surface);
+  color: var(--ul-fg);
+  box-shadow: inset 0 0 0 1px var(--ul-line), var(--ul-shadow-2);
+  font-family: var(--ul-font);
+  font-size: var(--ul-text-sm);
+  line-height: 1.5;
+  text-align: start;
+  overflow: visible;
+  /* Closed is the resting style, so the exit is the faster of the two transitions. It leaves toward the trigger it came from. */
+  opacity: 0;
+  transform: translate(var(--ul-po-x, 0), var(--ul-po-y, 0)) scale(.96);
+  transition: opacity var(--ul-dur-instant) var(--ul-ease-out), transform var(--ul-dur-fast) var(--ul-ease-out);
+}
+.panel:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 2px; }
+/* Each side starts 6px nearer the trigger and grows out of the point the arrow marks. */
+.panel[data-side="bottom"] { --ul-po-y: -6px; transform-origin: var(--ul-po-tip, 50%) 0; }
+.panel[data-side="top"] { --ul-po-y: 6px; transform-origin: var(--ul-po-tip, 50%) 100%; }
+.panel[data-side="right"] { --ul-po-x: -6px; transform-origin: 0 var(--ul-po-tip, 50%); }
+.panel[data-side="left"] { --ul-po-x: 6px; transform-origin: 100% var(--ul-po-tip, 50%); }
+.panel[data-open] {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--ul-dur-fast) var(--ul-ease-out), transform var(--ul-dur-spring) var(--ul-spring-snappy);
+}
+@starting-style {
+  .panel[data-open] { opacity: 0; transform: translate(var(--ul-po-x, 0), var(--ul-po-y, 0)) scale(.96); }
+}
+
+/* A square turned 45 degrees, half inside the panel. Its two outer edges carry the same hairline as the panel. */
+.arrow {
+  position: absolute;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid var(--ul-line);
+  border-left: 1px solid var(--ul-line);
+  border-top-left-radius: 3px;
+  background: var(--ul-surface);
+  pointer-events: none;
+}
+.panel[data-side="bottom"] .arrow { top: -6px; left: calc(var(--ul-po-tip, 50%) - 6px); rotate: 45deg; }
+.panel[data-side="top"] .arrow { bottom: -6px; left: calc(var(--ul-po-tip, 50%) - 6px); rotate: 225deg; }
+.panel[data-side="right"] .arrow { left: -6px; top: calc(var(--ul-po-tip, 50%) - 6px); rotate: -45deg; }
+.panel[data-side="left"] .arrow { right: -6px; top: calc(var(--ul-po-tip, 50%) - 6px); rotate: 135deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .panel[data-open] { transform: none; transition: opacity var(--ul-dur-instant) linear; }
+  @starting-style {
+    .panel[data-open] { transform: none; }
+  }
+}

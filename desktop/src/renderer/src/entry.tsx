@@ -1,6 +1,3 @@
-import "@fontsource/m-plus-rounded-1c/500.css";
-import "@fontsource/m-plus-rounded-1c/700.css";
-import "@fontsource/m-plus-rounded-1c/800.css";
 import "@west/shared/ui/theme.css";
 import "./app.css";
 import { createRoot } from "react-dom/client";

@@ -44,3 +44,7 @@ Create an OAuth client of type "Desktop app" in Google Cloud with the Gmail API 
 Tasks, drafts and notes stay on your computer. West sends the AI you picked only the text it needs. The free AI server stores a token count per device, never what you wrote. Nothing is emailed until you click Send.
 
 The parts in `shared/src/ui/uilib` come from [UI Library](https://uilibrary.dev) under the MIT license.
+
+## Artwork
+
+West, his outfits and the vehicles are made in Blender by the scripts in `shared/art-source`. The seven cities were made with Canva's AI and cut out by hand; `shared/src/art/City.tsx` lists the outline of each landmark, so it can rise on its own.

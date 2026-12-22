@@ -31,7 +31,7 @@ export function Usage({ seePlans }: { seePlans: () => void }) {
           <p className="quiet">{t("usage.of", { n: compact(lang, usage.limit) })} · {planFor(state.plan).name}</p>
         </div>
         <div className="tank-bar" role="meter" aria-label={t("usage.title")} aria-valuemin={0} aria-valuemax={usage.limit} aria-valuenow={Math.min(usage.west, usage.limit)} data-low={usage.left < usage.limit * 0.15 || undefined}><i style={{ transform: `scaleX(${usage.left / usage.limit})` }} /></div>
-        <div className="row"><p className="quiet">{t("usage.ownNote")}</p>{state.plan !== "workaholic" && <Press small look="sun" onClick={seePlans}>{t("plan.see")}</Press>}</div>
+        <div className="row"><p className="quiet">{t("usage.ownNote")}</p>{state.plan !== "workaholic" && <Press small onClick={seePlans}>{t("plan.see")}</Press>}</div>
       </section>
       {total === 0 ? <p className="quiet usage-none">{t("usage.none")}</p> : (
         <>

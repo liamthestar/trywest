@@ -1,66 +1,50 @@
+@import "@fontsource-variable/geist/wght.css";
 @import "./uilib/foundation.css";
 
-/* West's colours over UI Library's tokens, so its components and ours match. */
-:root, :root[data-theme="light"] {
-  color-scheme: light;
-  --hot: #d9245d; --hot-edge: #a01243; --hot-soft: #fde4ec;
-  --sun: #ffc928; --sun-edge: #d08c00; --sun-soft: #fff1c4; --sun-ink: #7a4d00;
-  --done: #0b8580; --done-soft: #d5f2ef;
-  --edge: #e6cfda;
-  --night: #1a1140;
-  --ul-bg: #ffffff; --ul-surface: #ffffff; --ul-surface-2: #fbeff4; --ul-surface-3: #f4dde7; --ul-raised: #ffffff; --ul-field: #ffffff;
-  --ul-fg: #3b1130; --ul-fg-2: #754b64; --ul-fg-3: #8a6079;
-  --ul-line: #f0dde6; --ul-line-strong: #dcbfcd;
-  --ul-accent: var(--hot); --ul-accent-fg: #ffffff; --ul-accent-soft: var(--hot-soft);
-  --ul-danger: #b3261e; --ul-success: var(--done);
-  --ul-edge: 0 0 0 2px var(--edge); --ul-edge-strong: 0 0 0 2px var(--ul-line-strong); --ul-edge-focus: 0 0 0 2px var(--ul-fg);
-  --ul-radius-xs: 9px; --ul-radius-sm: 11px; --ul-radius-md: 14px; --ul-radius-lg: 20px;
-  --ul-font: "M PLUS Rounded 1c", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-  --data-west: #c77f00; --data-own: #0b9a94;
+/* UI Library's tokens as they come. West only adds the page white, his own yellow, and fonts for Japanese and Chinese. */
+:root {
+  --font-geist-sans: "Geist Variable", "Hiragino Sans", "Yu Gothic UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK JP", "Noto Sans CJK SC", ui-sans-serif;
+  --ul-bg: #ffffff;
+  --soft: #f5f5f6;
+  --sun: #ffb81c; --sun-soft: #fff4d6; --sun-ink: #855200;
+  --round: 26px;
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --hot: #e0326a; --hot-edge: #8f1340; --hot-soft: #4a1b38;
-  --sun-soft: #45321a; --sun-ink: #ffd56a;
-  --done: #4fd0c8; --done-soft: #173d43;
-  --edge: #46304f;
-  --ul-bg: #1c0f26; --ul-surface: #26172f; --ul-surface-2: #30203a; --ul-surface-3: #402c4b; --ul-raised: #503a5c; --ul-field: #26172f;
-  --ul-fg: #fdf1f7; --ul-fg-2: #cdb1c3; --ul-fg-3: #ad8fa4;
-  --ul-line: #3a2744; --ul-line-strong: #59405f;
-  --ul-danger: #ff9d95;
-  --data-west: #c98a16; --data-own: #17a39c;
-}
+:root[data-theme="dark"] { --ul-bg: #111112; --soft: #1a1a1c; --sun-soft: #33270d; --sun-ink: #ffcf66; }
+:root:lang(zh) { --font-geist-sans: "Geist Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ui-sans-serif; }
 
 * { box-sizing: border-box; }
-body { margin: 0; font: 500 15px/1.5 var(--ul-font); color: var(--ul-fg); background: var(--ul-bg); -webkit-font-smoothing: antialiased; }
+body { margin: 0; font: 400 15px/1.5 var(--ul-font); color: var(--ul-fg); background: var(--ul-bg); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2, h3 { font-weight: 800; line-height: 1.2; text-wrap: balance; }
-h1 { font-size: 28px; } h2 { font-size: 19px; } h3 { font-size: 16px; }
+h1, h2, h3 { font-weight: 550; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: 30px; letter-spacing: -.035em; } h2 { font-size: 17px; } h3 { font-size: 15px; letter-spacing: -.01em; }
+b, strong { font-weight: 550; }
+:lang(ja) :is(h1, h2, h3), :lang(zh) :is(h1, h2, h3) { letter-spacing: 0; }
 p { text-wrap: pretty; }
-:focus-visible { outline: 3px solid var(--ul-fg); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; }
 .quiet { color: var(--ul-fg-2); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* A button you can press: the face drops onto its lower edge. */
-.press.press {
-  --face: var(--hot); --under: var(--hot-edge); --text: #fff;
-  height: auto; min-height: 44px; padding: 10px 20px; border-radius: 14px; font: 800 15px/1.2 var(--ul-font); white-space: normal;
-  color: var(--text); background: var(--face); box-shadow: 0 4px 0 var(--under); margin-bottom: 4px;
-  transition: transform 90ms cubic-bezier(.23, 1, .32, 1), box-shadow 90ms cubic-bezier(.23, 1, .32, 1), background-color 150ms;
-}
-.press.press:active:not(:disabled, [aria-disabled="true"]) { transform: translateY(4px); box-shadow: 0 0 0 var(--under); }
-.press.press.plain { --face: var(--ul-surface); --under: var(--ul-line-strong); --text: var(--ul-fg); box-shadow: inset 0 0 0 2px var(--ul-line-strong), 0 4px 0 var(--under); }
-.press.press.plain:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--ul-line-strong), 0 0 0 var(--under); }
-.press.press.sun { --face: var(--sun); --under: var(--sun-edge); --text: #3b1130; }
-.press.press.small { min-height: 34px; padding: 6px 13px; font-size: 13px; border-radius: 11px; }
+.press.press { border-radius: 999px; }
 .press.press.wide { width: 100%; }
-.press.press:disabled { opacity: 1; --face: var(--ul-surface-3); --under: var(--ul-line-strong); --text: var(--ul-fg-3); box-shadow: 0 4px 0 var(--under); }
-.link { border: 0; background: none; padding: 8px; font: 700 14px var(--ul-font); color: var(--ul-fg-2); cursor: pointer; border-radius: 9px; }
-@media (hover: hover) {
-  .press.press:hover:not(:disabled) { background: color-mix(in oklab, var(--face) 92%, white); }
-  .press.press.plain:hover:not(:disabled) { background: var(--ul-surface-2); }
-  .link:hover { color: var(--ul-fg); text-decoration: underline; text-underline-offset: 3px; }
+.link { border: 0; background: none; padding: 8px; font: 500 14px var(--ul-font); color: var(--ul-fg-2); cursor: pointer; border-radius: 9px; }
+@media (hover: hover) { .link:hover { color: var(--ul-fg); } }
+
+/* Points are little Wests. */
+.coin, .flying { display: block; border-radius: 50%; background: url(../art/img/west-ball.webp) center / 184%; }
+.coin { width: 22px; height: 22px; flex: none; }
+.flying { position: fixed; z-index: 100; width: 16px; height: 16px; pointer-events: none; }
+
+/* Words change language in place: they blur away and settle again. */
+.words { transition: filter 240ms var(--ul-ease-out), opacity 240ms var(--ul-ease-out), transform 240ms var(--ul-ease-out); }
+:root[data-words="leaving"] .words { filter: blur(7px); opacity: 0; transform: translateY(-3px); }
+:root[data-words="arriving"] .words { transition-duration: 460ms; }
+
+/* Plans are shown after dark, whatever the rest of the app looks like. */
+.after-dark {
+  --ul-bg: #0c0c0e; --ul-surface: #18181b; --ul-surface-2: #242428; --ul-surface-3: #303036; --ul-raised: #333337;
+  --ul-fg: #fafafa; --ul-fg-2: #b4b4bc; --ul-fg-3: #85858f; --ul-accent: #fafafa; --ul-accent-fg: #111113; --ul-accent-soft: rgb(255 255 255 / .1);
+  --ul-line: rgb(255 255 255 / .1); --ul-line-strong: rgb(255 255 255 / .2);
+  background: var(--ul-bg); color: var(--ul-fg);
 }
-@media (prefers-reduced-motion: reduce) { .press.press { transition: none; } }

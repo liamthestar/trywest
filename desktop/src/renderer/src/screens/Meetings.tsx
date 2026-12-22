@@ -1,4 +1,6 @@
+import { readCall, seatName } from "@west/shared/core/call";
 import { planFor } from "@west/shared/core/plans";
+import { Logo } from "@west/shared/art/Logo";
 import { Press } from "@west/shared/ui/Press";
 import { NumberStepper } from "@west/shared/ui/uilib/number-stepper/number-stepper";
 import { Switch } from "@west/shared/ui/uilib/switch/switch";
@@ -9,14 +11,17 @@ import { useEffect, useState } from "react";
 import { useRequest, useWest } from "../lib/west";
 import { Icon } from "../parts/Icon";
 
-export function Meetings({ onLimit, seePlans }: { onLimit: () => void; seePlans: () => void }) {
+export function Meetings({ unsorted, onLimit, seePlans }: { unsorted: string; onLimit: () => void; seePlans: () => void }) {
   const { state, t, explain } = useWest();
   const plan = planFor(state.plan);
   const [title, setTitle] = useState("");
   const [minutes, setMinutes] = useState(Math.min(30, plan.meetingMinutes));
   const [quiet, setQuiet] = useState({ mail: true, nudges: true, panel: true });
   const [helper, setHelper] = useState(false);
-  const [notes, setNotes] = useState("");
+  const [link, setLink] = useState("");
+  const [notes, setNotes] = useState(unsorted);
+  useEffect(() => { if (unsorted) setNotes(unsorted); }, [unsorted]);
+  const call = readCall(link), wrong = link.trim() !== "" && !call, { health } = state.settings;
   const { busy, problem, send } = useRequest();
   useEffect(() => { if (problem?.code === "limit") onLimit(); }, [problem, onLimit]);
   const canSilence = window.west.platform !== "linux";
@@ -24,16 +29,22 @@ export function Meetings({ onLimit, seePlans }: { onLimit: () => void; seePlans:
   return (
     <div className="page words">
       <section className="meet">
-        <form onSubmit={event => { event.preventDefault(); window.west.act({ type: "meeting/start", title, minutes, quiet, helper }); }}>
+        <form onSubmit={event => { event.preventDefault(); window.west.act({ type: "meeting/start", title, minutes, quiet, helper, ...(call ? { link } : {}) }); setLink(""); }}>
           <h1>{t("meet.title")}</h1>
           <TextField label={t("meet.name")} value={title} onChange={event => setTitle(event.target.value)} maxLength={120} />
+          {!health && (
+            <div className="call">
+              <TextField label={<>{t("call.link")} <span className="tag">{t("call.early")}</span></>} type="url" autoComplete="off" placeholder="meet.google.com/abc-defg-hij" value={link} onChange={event => setLink(event.target.value)} maxLength={2000} description={call ? undefined : t("call.hint")} error={wrong ? t("call.bad") : undefined} />
+              {call && <p className="call-who"><Logo bare size={40} /><span>{t("call.who", { seat: seatName(state.settings.name) })}</span></p>}
+            </div>
+          )}
           <div className="limit">
             <span className="limit-label">{t("meet.limit")}</span>
             <NumberStepper label={t("meet.limit")} value={minutes} onValueChange={setMinutes} min={5} max={plan.meetingMinutes} step={5} />
             <span className="quiet">{t("meet.max", { n: plan.meetingMinutes, plan: plan.name })}</span>
             {state.plan !== "workaholic" && <button type="button" className="link" onClick={seePlans}>{t("plan.see")}</button>}
           </div>
-          <Press type="submit" disabled={state.meeting !== null}>{state.meeting ? t("meet.on") : t("meet.start")}</Press>
+          <Press type="submit" disabled={state.meeting !== null || wrong}>{t(state.meeting ? "meet.on" : call ? "call.start" : "meet.start")}</Press>
         </form>
         <fieldset className="quiet-list">
           <legend>{t("meet.quiet")}</legend>

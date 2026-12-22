@@ -5,7 +5,7 @@ import { Press } from "@west/shared/ui/Press";
 import { useState } from "react";
 import { useNow, useWest } from "../lib/west";
 
-const FEATURES = ["mail", "notes", "reply"] as const;
+const FEATURES = ["chat", "mail", "notes", "reply"] as const;
 
 export function Usage({ seePlans }: { seePlans: () => void }) {
   const { state, lang, t } = useWest();

@@ -1,8 +1,10 @@
+import type { Call } from "./call";
+
 export type Size = "quick" | "normal" | "big";
 export type Lang = "en" | "de" | "es" | "pt" | "tr" | "ja" | "zh";
 export type PlanId = "free" | "gotit" | "busy" | "workaholic";
 export type ProviderId = "west" | "claude" | "codex" | "grok" | "anthropic-key" | "openai-key" | "gemini-key" | "xai-key";
-export type Feature = "mail" | "notes" | "reply";
+export type Feature = "mail" | "notes" | "reply" | "chat";
 export type Theme = "system" | "light" | "dark";
 export type SoundId = "off" | "pop" | "marimba" | "bell";
 
@@ -18,7 +20,7 @@ export interface Task {
 export interface Draft {
   id: string;
   /** Where it came from. "sample" drafts are made up and can never be sent. */
-  origin: "gmail" | "pasted" | "sample";
+  origin: "gmail" | "email" | "pasted" | "sample";
   from: string;
   /** The address a reply goes to. */
   replyTo: string;
@@ -58,7 +60,24 @@ export interface Meeting {
   quiet: { mail: boolean; nudges: boolean; panel: boolean };
   helper: boolean;
   warned: boolean;
+  /** The call West sits in on, and what it has heard so far. */
+  call: (Call & { status: "asking" | "on" | "left" | "full"; heard: string }) | null;
 }
+
+export interface ChatMessage {
+  id: string;
+  at: number;
+  who: "you" | "west";
+  text: string;
+  /** Where West looked before answering. */
+  looked?: string[];
+  /** Offers. Nothing happens until the person clicks one. */
+  tasks?: { title: string; size: Size; added: boolean }[];
+  reply?: { draft: Draft; taken: boolean };
+}
+
+/** One line per time something left this computer or was read from an account. Never what it said. */
+export interface LogEntry { at: number; what: "ai" | "read" | "sent" | "heard"; where: string; size: number }
 
 export interface Settings {
   name: string;
@@ -69,6 +88,11 @@ export interface Settings {
   openAtLogin: boolean;
   panelOpen: boolean;
   onboarded: boolean;
+  /** Health information mode, and whether the person confirmed a signed agreement with their AI company. */
+  health: boolean;
+  agreed: boolean;
+  /** Days that finished mail, notes and chat are kept. 0 keeps them. */
+  keepDays: number;
 }
 
 
@@ -78,6 +102,8 @@ export interface State {
   drafts: Draft[];
   notes: NoteReview[];
   usage: UsageEntry[];
+  chat: ChatMessage[];
+  log: LogEntry[];
   /** Points ever earned. */
   points: number;
   /** Highest level already celebrated, so a level-up shows once. */
@@ -106,9 +132,16 @@ export type Action =
   | { type: "note/remove"; id: string }
   | { type: "note/take"; id: string; index: number }
   | { type: "usage/add"; entry: UsageEntry }
-  | { type: "meeting/start"; title: string; minutes: number; quiet: Meeting["quiet"]; helper: boolean }
+  | { type: "meeting/start"; title: string; minutes: number; quiet: Meeting["quiet"]; helper: boolean; link?: string }
   | { type: "meeting/set"; patch: Partial<Pick<Meeting, "helper" | "warned">> }
   | { type: "meeting/extend"; minutes: number }
   | { type: "meeting/end" }
   | { type: "settings"; patch: Partial<Settings> }
+  | { type: "call/status"; status: NonNullable<Meeting["call"]>["status"] }
+  | { type: "call/heard"; text: string }
+  | { type: "chat/add"; message: ChatMessage }
+  | { type: "chat/take"; id: string; index?: number }
+  | { type: "chat/clear" }
+  | { type: "log"; entry: LogEntry }
+  | { type: "tidy" }
   | { type: "seen" };

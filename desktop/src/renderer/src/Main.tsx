@@ -10,6 +10,8 @@ import { LanguageMenu } from "./parts/LanguageMenu";
 import { LevelUp } from "./parts/LevelUp";
 import { Paywall } from "./parts/Paywall";
 import { Points } from "./parts/Points";
+import { Accounts } from "./screens/Accounts";
+import { Chat } from "./screens/Chat";
 import { Journey } from "./screens/Journey";
 import { Mail } from "./screens/Mail";
 import { Meetings } from "./screens/Meetings";
@@ -18,15 +20,18 @@ import { Start } from "./screens/Start";
 import { Today } from "./screens/Today";
 import { Usage } from "./screens/Usage";
 
-const SCREENS = ["today", "mail", "meetings", "journey", "usage", "settings"] as const satisfies readonly IconName[];
+const SCREENS = ["today", "chat", "mail", "meetings", "accounts", "journey", "usage", "settings"] as const satisfies readonly IconName[];
 type ScreenId = (typeof SCREENS)[number];
 
 export function Main() {
   const { state, t } = useWest();
   const [screen, setScreen] = useState<ScreenId>("today");
   const [paywall, setPaywall] = useState<"open" | "limit" | null>(null);
+  const [unsorted, setUnsorted] = useState("");
   const [locking, setLocking] = useState(false);
   useEffect(() => window.west.onScreen(next => { if ((SCREENS as readonly string[]).includes(next)) setScreen(next as ScreenId); }), []);
+
+  useEffect(() => window.west.onUnsorted(heard => { setUnsorted(heard); setScreen("meetings"); }), []);
 
   const meeting = state.meeting !== null;
   useEffect(() => {
@@ -42,8 +47,10 @@ export function Main() {
   const seePlans = (limit = false) => setPaywall(limit ? "limit" : "open");
   const body: Record<ScreenId, ReactNode> = {
     today: <Today go={setScreen} />,
-    mail: <Mail onLimit={() => seePlans(true)} />,
-    meetings: <Meetings onLimit={() => seePlans(true)} seePlans={() => seePlans()} />,
+    chat: <Chat onLimit={() => seePlans(true)} go={setScreen} />,
+    mail: <Mail onLimit={() => seePlans(true)} go={setScreen} />,
+    accounts: <Accounts />,
+    meetings: <Meetings unsorted={unsorted} onLimit={() => seePlans(true)} seePlans={() => seePlans()} />,
     journey: <Journey />,
     usage: <Usage seePlans={() => seePlans()} />,
     settings: <Settings go={setScreen} />,
@@ -54,7 +61,7 @@ export function Main() {
         <div className="brand"><Logo size={24} /></div>
         {SCREENS.map(id => (
           <button key={id} className="nav-item" aria-current={screen === id ? "page" : undefined} onClick={() => setScreen(id)}>
-            <Icon name={id} size={19} /><span>{t(`nav.${id}`)}</span>
+            <Icon name={id} size={19} /><span>{t(id === "accounts" ? "nav.connect" : `nav.${id}`)}</span>
             {id === "mail" && waiting > 0 && <em className="num">{waiting}</em>}
           </button>
         ))}

@@ -20,7 +20,7 @@ export class Windows {
       show: false,
       title: "West",
       ...options,
-      webPreferences: { preload: join(import.meta.dirname, "../preload/index.cjs"), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: true },
+      webPreferences: { preload: join(import.meta.dirname, "../preload/index.cjs"), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: true, backgroundThrottling: name !== "bar" },
     });
     window.removeMenu();
     window.webContents.setWindowOpenHandler(({ url }) => {
@@ -33,6 +33,13 @@ export class Windows {
     this.#open.set(name, window);
     if (DEV) void window.loadURL(`${DEV}#${name}`);
     else void window.loadFile(PAGE, { hash: name });
+    return window;
+  }
+
+  /** The window once its page can answer. */
+  async ready(name: Name): Promise<BrowserWindow | undefined> {
+    const window = this.#open.get(name);
+    if (window?.webContents.isLoading()) await new Promise<void>(done => window.webContents.once("did-finish-load", () => done()));
     return window;
   }
 

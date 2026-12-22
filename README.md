@@ -39,9 +39,21 @@ Build with `VITE_RELEASED=no` to hide the download buttons.
 
 Create an OAuth client of type "Desktop app" in Google Cloud with the Gmail API on. In GitHub, save its ID as the variable `GOOGLE_CLIENT_ID` and its secret as the secret `GOOGLE_CLIENT_SECRET`. Without them the app still works with pasted emails.
 
+## Accounts
+
+People connect their own accounts in the app: email (IMAP and SMTP with an app password), any calendar with a private iCal link, Notion and Linear. West can only read them, except for replies you click Send on.
+
+## Calls
+
+Paste a Google Meet or Zoom link and West joins as a guest, with its logo as its camera and its name saying that it's an AI. The host has to let it in. The call's sound goes to the server in short pieces, is turned into text and isn't stored. `DAILY_SECONDS` in `site/wrangler.jsonc` caps this per day.
+
+## Policies
+
+Fill in `shared/src/core/owner.ts` with who runs West. Until then the privacy, terms, refund, cookie and HIPAA pages aren't built and nothing links to them. To look at them first: `LEGAL_PREVIEW=yes npm run build -w site`. Have a lawyer read them.
+
 ## Your data
 
-Tasks, drafts and notes stay on your computer. West sends the AI you picked only the text it needs. The free AI server stores a token count per device, never what you wrote. Nothing is emailed until you click Send.
+Tasks, drafts, notes and chat stay on your computer, locked with a key from its keychain. West sends the AI you picked only the text it needs. The free AI server stores a token count per device, never what you wrote or said. Nothing is emailed until you click Send.
 
 The parts in `shared/src/ui/uilib` come from [UI Library](https://uilibrary.dev) under the MIT license.
 

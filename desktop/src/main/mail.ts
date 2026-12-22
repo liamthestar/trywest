@@ -49,26 +49,37 @@ export function cleanBody(text: string): string {
   return kept.join("\n").replace(/[ \t\u00a0]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 20_000);
 }
 
+export interface RawMail { id: string; threadId: string; receivedAt: number; from: string; replyTo: string; subject: string; messageHeader: string; text: string | null; html: string | null; listed: boolean; autoSubmitted: string; precedence: string }
+
+/** One shape for mail, wherever it came from. */
+export function mailFrom(raw: RawMail): Mail {
+  const automated =
+    raw.listed ||
+    /^(?!no$)./i.test(raw.autoSubmitted) ||
+    /^(bulk|list|junk)$/i.test(raw.precedence) ||
+    /^(no-?reply|do-?not-?reply|notifications?|mailer-daemon)([+@._-]|$)/i.test(addressOf(raw.from));
+  return {
+    id: raw.id,
+    threadId: raw.threadId,
+    messageHeader: raw.messageHeader,
+    from: raw.from.replace(/\s*<[^>]*>\s*$/, "").replace(/^"|"$/g, "") || addressOf(raw.from),
+    replyTo: addressOf(raw.replyTo || raw.from),
+    subject: raw.subject,
+    body: cleanBody(raw.text ?? plain(raw.html ?? "")),
+    receivedAt: raw.receivedAt,
+    automated,
+  };
+}
+
 export function readMessage(message: GmailMessage): Mail {
   const payload = message.payload ?? {};
   const header = (name: string) => payload.headers?.find(h => h.name.toLowerCase() === name)?.value ?? "";
-  const from = header("from");
-  const automated =
-    Boolean(header("list-unsubscribe") || header("list-id")) ||
-    /^(?!no$)./i.test(header("auto-submitted")) ||
-    /^(bulk|list|junk)$/i.test(header("precedence")) ||
-    /^(no-?reply|do-?not-?reply|notifications?|mailer-daemon)([+@._-]|$)/i.test(addressOf(from));
-  return {
-    id: message.id,
-    threadId: message.threadId,
-    messageHeader: header("message-id"),
-    from: from.replace(/\s*<[^>]*>\s*$/, "").replace(/^"|"$/g, "") || addressOf(from),
-    replyTo: addressOf(header("reply-to") || from),
-    subject: header("subject"),
-    body: cleanBody(textOf(payload, "text/plain") ?? plain(textOf(payload, "text/html") ?? "")),
-    receivedAt: Number(message.internalDate) || Date.now(),
-    automated,
-  };
+  return mailFrom({
+    id: message.id, threadId: message.threadId, receivedAt: Number(message.internalDate) || Date.now(),
+    from: header("from"), replyTo: header("reply-to"), subject: header("subject"), messageHeader: header("message-id"),
+    text: textOf(payload, "text/plain"), html: textOf(payload, "text/html"),
+    listed: Boolean(header("list-unsubscribe") || header("list-id")), autoSubmitted: header("auto-submitted"), precedence: header("precedence"),
+  });
 }
 
 /** One header line can never become two. */

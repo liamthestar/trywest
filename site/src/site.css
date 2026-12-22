@@ -91,8 +91,26 @@ h2 { font-size: 21px; letter-spacing: -.03em; }
 .night h2 { font-size: clamp(38px, 5.4vw, 72px); line-height: 1; letter-spacing: -.055em; }
 .night h2 + p { margin-top: 14px; color: var(--ul-fg-2); }
 .night-city { height: clamp(170px, 27vw, 400px); margin-top: 20px; }
-.foot { display: flex; justify-content: space-between; padding: 26px clamp(20px, 3vw, 44px) 30px; color: var(--ul-fg-2); font-size: 15px; }
-.foot a { color: inherit; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding: 26px clamp(20px, 3vw, 44px) 30px; color: var(--ul-fg-2); font-size: 15px; }
+.foot a { color: inherit; } .foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+/* Policies */
+.legal > header { display: flex; align-items: center; height: 72px; padding: 0 clamp(16px, 3vw, 36px); }
+.legal main { max-width: 700px; margin: 0 auto; padding: clamp(24px, 5vw, 64px) 20px 80px; line-height: 1.62; }
+.legal h1 { font-size: clamp(38px, 5.6vw, 64px); }
+.legal h2 { margin: 40px 0 8px; font-size: 22px; }
+.legal-date { margin-top: 14px; font-size: 15px; color: var(--ul-fg-2); }
+.legal .lead { margin: 30px 0 26px; font-size: 21px; line-height: 1.45; letter-spacing: -.012em; }
+.legal main p + p { margin-top: 12px; }
+.legal main :is(ul, ol) { margin: 10px 0; padding-left: 22px; list-style: disc; } .legal main ol { list-style: decimal; }
+.legal main li + li { margin-top: 8px; }
+.legal main a { color: inherit; text-underline-offset: 3px; }
+.legal table { width: 100%; margin: 14px 0; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.legal :is(th, td) { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--ul-line); text-align: left; vertical-align: top; } .legal th { font-weight: 550; }
+@media (max-width: 600px) {
+  .legal thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .legal :is(tr, th, td) { display: block; } .legal tr { padding: 12px 0; border-bottom: 1px solid var(--ul-line); } .legal tbody :is(th, td) { padding: 2px 0; border: 0; }
+}
 
 @media (hover: hover) { .top-lang:hover { background: var(--ul-surface-3); } .get-link:hover { opacity: .88; } }
 @media (max-width: 860px) {

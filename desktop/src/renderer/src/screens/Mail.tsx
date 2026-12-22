@@ -3,20 +3,19 @@ import { Press } from "@west/shared/ui/Press";
 import { Textarea } from "@west/shared/ui/uilib/textarea/textarea";
 import { toast } from "@west/shared/ui/uilib/toast/toast";
 import { useEffect, useState } from "react";
-import type { Connections } from "../../../bridge";
 import { useRequest, useWest } from "../lib/west";
 
 const GAP = /\[[^\]\n]{1,80}\]/;
 
-export function Mail({ onLimit }: { onLimit: () => void }) {
+export function Mail({ onLimit, go }: { onLimit: () => void; go: (screen: "accounts") => void }) {
   const { state, t, explain } = useWest();
-  const [gmail, setGmail] = useState<Connections["gmail"] | null>(null);
+  const [linked, setLinked] = useState<boolean | null>(null);
   const [pasting, setPasting] = useState(false);
   const [email, setEmail] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
-  const [job, setJob] = useState<"check" | "draft" | "sample" | "connect" | null>(null);
+  const [job, setJob] = useState<"check" | "draft" | "sample" | null>(null);
   const { problem, send, busy } = useRequest();
-  useEffect(() => { void window.west.connections().then(c => setGmail(c.gmail)); }, []);
+  useEffect(() => { void window.west.connections().then(c => setLinked(c.gmail === "connected" || c.email !== null)); }, []);
   useEffect(() => { if (problem?.code === "limit") onLimit(); }, [problem, onLimit]);
 
   const waiting = state.drafts.filter(draft => draft.status === "waiting");
@@ -29,7 +28,6 @@ export function Mail({ onLimit }: { onLimit: () => void }) {
   };
   const check = async () => { const found = await start("check", () => window.west.checkMail()); if (found?.added === 0) toast(t("mail.none")); };
   const sample = () => void start("sample", () => window.west.sampleMail());
-  const connect = async () => { const next = await start("connect", () => window.west.connectGmail()); if (next) setGmail(next.gmail); };
   const draft = async () => {
     const made = await start("draft", () => window.west.draftReply(email));
     if (made === undefined) return;
@@ -47,8 +45,8 @@ export function Mail({ onLimit }: { onLimit: () => void }) {
       <header className="page-head">
         <h1>{t("mail.title")}</h1>
         <div className="row">
-          {gmail === "connected" && <Press small loading={job === "check"} onClick={() => void check()}>{t("mail.check")}</Press>}
-          {gmail === "disconnected" && <Press small loading={job === "connect"} onClick={() => void connect()}>{t("mail.connect")}</Press>}
+          {linked && <Press small loading={job === "check"} onClick={() => void check()}>{t("mail.check")}</Press>}
+          {linked === false && <Press small onClick={() => go("accounts")}>{t("con.connect")}</Press>}
           {!pasting && waiting.length > 0 && <Press small look="plain" onClick={() => setPasting(true)}>{t("mail.paste")}</Press>}
         </div>
       </header>
@@ -71,7 +69,7 @@ export function Mail({ onLimit }: { onLimit: () => void }) {
             <div>
               <h2>{busy ? t("mail.checking") : t("mail.empty")}</h2>
               <p className="quiet">{t("mail.emptyHint")}</p>
-              {gmail === "off" && <p className="quiet">{t("mail.gmailOff")}</p>}
+              {linked === false && <p className="quiet">{t("mail.gmailOff")}</p>}
               <Press look="plain" small loading={job === "sample"} onClick={sample}>{t("mail.sample")}</Press>
             </div>
           </div>
@@ -101,7 +99,7 @@ function Reply({ draft }: { draft: Draft }) {
       <Textarea label={t("mail.reply")} minRows={5} maxRows={16} value={reply} onChange={event => setReply(event.target.value)} onBlur={save} error={gap ? t("mail.gap") : undefined} />
       {problem && <p className="problem" role="alert">{explain(problem)}</p>}
       <footer className="row">
-        {draft.origin === "gmail" ? (
+        {draft.origin === "gmail" || draft.origin === "email" ? (
           <Press loading={busy} disabled={gap || !reply.trim()} onClick={async () => { save(); if ((await send(() => window.west.sendDraft(draft.id))) !== undefined) toast(t("mail.sent")); }}>{t("mail.send")}</Press>
         ) : (
           <Press disabled={gap || !reply.trim()} onClick={async () => { save(); await navigator.clipboard.writeText(reply); toast(t("mail.copied")); }}>{t("mail.copy")}</Press>

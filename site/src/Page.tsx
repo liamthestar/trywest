@@ -1,6 +1,7 @@
 import { City } from "@west/shared/art/City";
 import { Plans } from "@west/shared/ui/Plans";
 import { Logo } from "@west/shared/art/Logo";
+import { LEGAL_READY } from "@west/shared/core/owner";
 import { levelFor, type PlaceId } from "@west/shared/core/levels";
 import { POINTS } from "@west/shared/core/state";
 import type { Lang, Size } from "@west/shared/core/types";
@@ -13,6 +14,7 @@ import { Checkbox } from "@west/shared/ui/uilib/checkbox/checkbox";
 import { Popover } from "@west/shared/ui/uilib/popover/popover";
 import { Progress } from "@west/shared/ui/uilib/progress/progress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LegalLinks } from "./legal";
 import { LINES, type Line } from "./lines";
 
 /** Turn on once the first installers are published on GitHub. */
@@ -81,7 +83,7 @@ export function Page() {
         <section className="hero">
           <div className="hello">
             <Logo bare hop={cheer} size={72} />
-            <p className="hello-says words"><b>{t("hello.morning")}</b> {t("hello.drafts", { n: 3 })}</p>
+            <p className="hello-says words"><b>{t("hello.morning")}</b> {t("hello.tasks", { n: 3 })}</p>
           </div>
           <div className="hero-words words"><h1>{line("title")}</h1><p>{line("sub")}</p><Get {...w} system={system} /></div>
           <City className="hero-city" place={place} span={92} />
@@ -102,7 +104,7 @@ export function Page() {
         <Pricing {...w} here={here} />
         <Ending {...w} place={place} system={system} />
       </main>
-      <footer className="foot"><span>West</span><a href="https://github.com/liamthestar/trywest">GitHub</a></footer>
+      <footer className="foot"><span>West</span>{LEGAL_READY ? <LegalLinks /> : <a href="/licenses.txt">Open source</a>}<a href="https://github.com/liamthestar/trywest">GitHub</a></footer>
     </>
   );
 }

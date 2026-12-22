@@ -91,6 +91,7 @@ export function Plans({ lang, t, best, action }: Props) {
           ))}
         </tbody>
       </table>
+      <p className="plans-tax">{t("plan.tax")}</p>
     </div>
   );
 }

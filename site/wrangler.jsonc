@@ -16,7 +16,9 @@
     // The most tokens everyone on the free AI can use in one day, so a flood of fake devices can't run up a bill.
     "DAILY_TOKENS": 10000000,
     // New devices one network can add in a day.
-    "DAILY_DEVICES": 20
+    "DAILY_DEVICES": 20,
+    // The most seconds of calls West writes down in one day for everyone. 200 hours costs about $6.
+    "DAILY_SECONDS": 720000
   },
   "observability": { "enabled": true }
 }

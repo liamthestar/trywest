@@ -1,4 +1,6 @@
 import { levelFor, unlocked } from "./levels";
+import { readCall } from "./call";
+import { HEALTH_AI } from "./health";
 import { planFor } from "./plans";
 import { dayKey } from "./time";
 import type { Action, Settings, Size, State, Task } from "./types";
@@ -13,6 +15,8 @@ export const emptyState = (): State => ({
   drafts: [],
   notes: [],
   usage: [],
+  chat: [],
+  log: [],
   points: 0,
   celebrated: 1,
   days: [],
@@ -29,6 +33,9 @@ export const emptyState = (): State => ({
     openAtLogin: true,
     panelOpen: true,
     onboarded: false,
+    health: false,
+    agreed: false,
+    keepDays: 0,
   },
 });
 
@@ -98,6 +105,8 @@ export function applyAction(state: State, action: Action, now: number): State {
       return { ...state, usage: [...state.usage.filter(u => u.at > now - KEEP_USAGE_MS), action.entry] };
     case "meeting/start": {
       const minutes = Math.min(Math.max(1, Math.round(action.minutes)), planFor(state.plan).meetingMinutes);
+      // What West hears is written down on West's server, which health information must never reach.
+      const call = state.settings.health ? null : readCall(action.link ?? "");
       return {
         ...state,
         meeting: {
@@ -107,6 +116,7 @@ export function applyAction(state: State, action: Action, now: number): State {
           quiet: action.quiet,
           helper: action.helper,
           warned: false,
+          call: call && { ...call, status: "asking", heard: "" },
         },
       };
     }
@@ -120,11 +130,50 @@ export function applyAction(state: State, action: Action, now: number): State {
     }
     case "meeting/end":
       return { ...state, meeting: null };
+    case "call/status":
+      return state.meeting?.call ? { ...state, meeting: { ...state.meeting, call: { ...state.meeting.call, status: action.status } } } : state;
+    case "call/heard": {
+      const call = state.meeting?.call, text = action.text.trim();
+      if (!call || !text) return state;
+      return { ...state, meeting: { ...state.meeting!, call: { ...call, status: call.status === "asking" ? "on" : call.status, heard: `${call.heard}${call.heard && "\n"}${text}`.slice(-400_000) } } };
+    }
+    case "chat/add":
+      return { ...state, chat: [...state.chat, action.message].slice(-80) };
+    case "chat/take": {
+      const message = state.chat.find(m => m.id === action.id);
+      if (!message) return state;
+      const change = (next: Partial<typeof message>) => ({ ...state, chat: state.chat.map(m => (m.id === message.id ? { ...m, ...next } : m)) });
+      if (action.index === undefined) {
+        if (!message.reply || message.reply.taken) return state;
+        return applyAction(change({ reply: { ...message.reply, taken: true } }), { type: "draft/add", drafts: [{ ...message.reply.draft, id: newId(now) }] }, now);
+      }
+      const task = message.tasks?.[action.index];
+      if (!task || task.added) return state;
+      return applyAction(change({ tasks: message.tasks!.map((t, i) => (i === action.index ? { ...t, added: true } : t)) }), { type: "task/add", title: task.title, size: task.size }, now);
+    }
+    case "chat/clear":
+      return state.chat.length ? { ...state, chat: [] } : state;
+    case "log":
+      return { ...state, log: [...state.log, action.entry].slice(-5000) };
+    case "tidy": {
+      const { keepDays } = state.settings;
+      if (!keepDays) return state;
+      const since = now - keepDays * 86_400_000;
+      const drafts = state.drafts.filter(d => d.status === "waiting" || d.receivedAt > since), notes = state.notes.filter(n => n.createdAt > since), chat = state.chat.filter(m => m.at > since);
+      return drafts.length === state.drafts.length && notes.length === state.notes.length && chat.length === state.chat.length ? state : { ...state, drafts, notes, chat };
+    }
     case "settings": {
       const settings: Settings = { ...state.settings, ...action.patch };
       const open = unlocked(state.points);
       // A locked reward can't be used, whatever a window asks for.
       if (!open.sounds.includes(settings.sound)) settings.sound = state.settings.sound;
+      if (settings.health && !HEALTH_AI.includes(settings.provider)) {
+        // An AI without an agreement can't be picked while the mode is on.
+        settings.provider = HEALTH_AI.includes(state.settings.provider) ? state.settings.provider : settings.provider;
+      }
+      // Saying yes to an agreement is about one company, so a new one asks again.
+      if (settings.provider !== state.settings.provider || !settings.health) settings.agreed = action.patch.agreed === true && settings.health;
+      if (settings.health && !state.settings.health && !settings.keepDays) settings.keepDays = 30;
       return { ...state, settings };
     }
     case "seen":
@@ -145,7 +194,7 @@ export function loadState(raw: unknown): State {
     Object.entries(base.settings).map(([key, fallback]) => [key, typeof settings[key] === typeof fallback ? settings[key] : fallback]),
   ) as unknown as Settings;
   const number = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback);
-  const meeting = isObject(raw.meeting) && typeof raw.meeting.endsAt === "number" && isObject(raw.meeting.quiet) ? (raw.meeting as unknown as State["meeting"]) : null;
+  const meeting = isObject(raw.meeting) && typeof raw.meeting.endsAt === "number" && isObject(raw.meeting.quiet) ? ({ call: null, ...raw.meeting } as unknown as State["meeting"]) : null;
   const tomorrow = isObject(raw.tomorrow) && typeof raw.tomorrow.taskId === "string" && typeof raw.tomorrow.setOn === "string" ? (raw.tomorrow as unknown as State["tomorrow"]) : null;
   return {
     ...base,
@@ -153,6 +202,8 @@ export function loadState(raw: unknown): State {
     drafts: list(raw.drafts, d => typeof d.id === "string" && typeof d.reply === "string" && typeof d.body === "string"),
     notes: list(raw.notes, n => typeof n.id === "string" && ["good", "decisions", "actions", "unclear"].every(key => Array.isArray(n[key]))),
     usage: list(raw.usage, u => typeof u.at === "number" && typeof u.tokens === "number"),
+    chat: list(raw.chat, m => typeof m.id === "string" && typeof m.text === "string" && typeof m.at === "number"),
+    log: list(raw.log, l => typeof l.at === "number" && typeof l.where === "string"),
     days: Array.isArray(raw.days) ? raw.days.filter(d => typeof d === "string") : [],
     points: number(raw.points, 0),
     celebrated: Math.max(1, number(raw.celebrated, 1)),

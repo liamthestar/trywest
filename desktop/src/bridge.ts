@@ -1,7 +1,7 @@
 import type { Action, Draft, NoteReview, ProviderId, State } from "@west/shared/core/types";
 
 /** Why something failed, in a form a window can put into words. */
-export interface Problem { code: "ai" | "signin" | "offline" | "read" | "mail" | "send" | "busy" | "limit"; name?: string }
+export interface Problem { code: "ai" | "signin" | "offline" | "read" | "mail" | "send" | "busy" | "limit" | "health" | "password" | "calendar" | "site" | "delete"; name?: string }
 export type Result<T> = { ok: true; value: T } | { ok: false; problem: Problem };
 
 export type AppProvider = "claude" | "codex" | "grok";
@@ -12,7 +12,16 @@ export interface Connections {
   apps: Record<AppProvider, AppStatus>;
   keys: Record<KeyProvider, boolean>;
   gmail: "off" | "disconnected" | "connected";
+  /** The address of the connected mailbox. */
+  email: string | null;
+  calendar: boolean;
+  notion: boolean;
+  linear: boolean;
 }
+
+export type AccountId = "gmail" | "email" | "calendar" | "notion" | "linear";
+/** What the person typed to connect an account. Servers are only needed for an unusual provider. */
+export interface AccountDetails { address?: string; password?: string; imap?: string; smtp?: string; link?: string }
 
 /** Everything a window can do. Windows have no other access to the computer. */
 export interface Bridge {
@@ -24,7 +33,17 @@ export interface Bridge {
   signIn(id: AppProvider): Promise<Result<AppStatus>>;
   getApp(id: AppProvider): void;
   setKey(id: KeyProvider, key: string | null): Promise<Connections>;
-  connectGmail(): Promise<Result<Connections>>;
+  connectAccount(id: AccountId, details?: AccountDetails): Promise<Result<Connections>>;
+  disconnectAccount(id: AccountId): Promise<Connections>;
+  chat(words: string): Promise<Result<null>>;
+  /** Where West is looking right now. Empty when it isn't. */
+  onLooking(listener: (where: string) => void): () => void;
+  /** A piece of the call West sits in. */
+  heard(sound: ArrayBuffer): Promise<void>;
+  showSeat(): void;
+  saveLog(): Promise<boolean>;
+  deleteAll(): Promise<Result<null>>;
+  openLegal(page: LegalPage): void;
   checkMail(): Promise<Result<{ added: number }>>;
   draftReply(email: string): Promise<Result<Draft | null>>;
   sampleMail(): Promise<Result<{ added: number }>>;
@@ -32,20 +51,24 @@ export interface Bridge {
   reviewNotes(notes: string): Promise<Result<NoteReview>>;
   suggest(said: string): Promise<Result<string[]>>;
   openMain(screen?: string): void;
+  /** What West heard in a call when it couldn't be sorted. */
+  onUnsorted(listener: (heard: string) => void): () => void;
   onScreen(listener: (screen: string) => void): () => void;
   resizeBar(height: number): void;
   openFocusSettings(): void;
 }
 
+export type LegalPage = "privacy" | "terms" | "health";
+
 /** What a window may change by itself. Usage, plans and sent mail are up to the main process. */
 export type WindowAction = Exclude<
   Action,
-  { type: "usage/add" } | { type: "draft/add" } | { type: "note/add" } | { type: "seen" }
+  { type: "usage/add" } | { type: "draft/add" } | { type: "note/add" } | { type: "seen" } | { type: "log" } | { type: "tidy" } | { type: "chat/add" } | { type: "call/heard" } | { type: "call/status" }
 >;
 
 export const WINDOW_ACTIONS: readonly WindowAction["type"][] = [
   "task/add", "task/toggle", "task/remove", "task/tomorrow", "level/celebrated", "draft/edit", "draft/status", "draft/clearSamples",
-  "note/remove", "note/take", "meeting/start", "meeting/set", "meeting/extend", "meeting/end", "settings",
+  "note/remove", "note/take", "meeting/start", "meeting/set", "meeting/extend", "meeting/end", "settings", "chat/take", "chat/clear",
 ];
 
 export type { ProviderId };

@@ -16,7 +16,7 @@ export function usageThisMonth(entries: readonly UsageEntry[], plan: PlanId, now
   const today = new Date(now);
   const start = new Date(today.getFullYear(), today.getMonth(), 1).getTime();
   const byDay = Array.from({ length: today.getDate() }, (_, i) => ({ day: i + 1, west: 0, own: 0 }));
-  const byFeature: Record<Feature, number> = { mail: 0, notes: 0, reply: 0 };
+  const byFeature: Record<Feature, number> = { mail: 0, notes: 0, reply: 0, chat: 0 };
   let west = 0;
   for (const entry of entries) {
     if (entry.at < start || entry.at > now) continue;

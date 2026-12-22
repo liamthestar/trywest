@@ -2,6 +2,7 @@ appId: app.trywest.west
 productName: West
 directories: { output: release, buildResources: resources }
 files: [out/**, package.json]
+extraResources: [{ from: out/licenses.txt, to: licenses.txt }]
 # West's own code and libraries are bundled into out/.
 asar: true
 mac:

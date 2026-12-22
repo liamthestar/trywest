@@ -8,7 +8,7 @@
   color: var(--ul-fg);
 }
 :root[data-theme="dark"] :is(.tier.best, .side .best) {
-  --ul-surface: #fafafa; --ul-surface-2: #ececef; --ul-fg: #111113; --ul-fg-2: #55555c; --ul-fg-3: #7b7b84;
+  --ul-surface: #fafafa; --ul-surface-2: #ececef; --ul-fg: #111113; --ul-fg-2: #55555c; --ul-fg-3: #6b6b73;
   --ul-accent: #111113; --ul-accent-fg: #fafafa; --ul-line: rgb(0 0 0 / .1); --sun-soft: #ffe9b0; --sun-ink: #6f4400;
 }
 
@@ -62,3 +62,4 @@
   .side .best, .side thead .best, .side tbody tr:last-child .best { border-radius: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .extra { animation: none; } }
+.plans-tax { margin-top: 18px; font-size: 13px; color: var(--ul-fg-2); text-align: center; }

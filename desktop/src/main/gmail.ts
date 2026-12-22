@@ -1,9 +1,9 @@
 import { shell } from "electron";
 import { createHash, randomBytes } from "node:crypto";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { GOOGLE } from "./config";
+import { signInCode } from "./connect/loopback";
 import { makeReply, readMessage, type GmailMessage, type Mail } from "./mail";
+import type { MailSearch } from "./connect/email";
 import { WestError } from "./problem";
 import type { Secrets } from "./secrets";
 
@@ -12,8 +12,6 @@ const SCOPE = "https://www.googleapis.com/auth/gmail.readonly https://www.google
 const REFRESH = "gmail-refresh";
 /** Unread, recent, and addressed to a person. Gmail's own sorting removes most newsletters. */
 const SEARCH = "in:inbox is:unread newer_than:3d -category:promotions -category:social -category:updates -category:forums";
-
-const page = (text: string) => `<!doctype html><meta charset="utf-8"><title>West</title><body style="font:500 20px system-ui;display:grid;place-items:center;height:90vh;color:#111113">${text}</body>`;
 
 export class Gmail {
   #access: { token: string; until: number } | null = null;
@@ -29,36 +27,17 @@ export class Gmail {
     if (!GOOGLE.clientId) throw new WestError({ code: "mail" });
     const verifier = randomBytes(48).toString("base64url");
     const state = randomBytes(24).toString("base64url");
-    const server = createServer();
-    await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
-    const redirect = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    try {
-      const code = await new Promise<string>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("nobody signed in")), 300_000);
-        server.on("request", (request, response) => {
-          const params = new URL(request.url ?? "/", redirect).searchParams;
-          const ours = params.get("state") === state;
-          response.writeHead(ours ? 200 : 404, { "content-type": "text/html; charset=utf-8", connection: "close" });
-          if (!ours) { response.end(); return; }
-          response.end(page("You can close this tab and go back to West."));
-          clearTimeout(timer);
-          const answer = params.get("code");
-          if (answer) resolve(answer);
-          else reject(new Error(params.get("error") ?? "no code"));
-        });
-        const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-        url.search = new URLSearchParams({
-          client_id: GOOGLE.clientId!, redirect_uri: redirect, response_type: "code", scope: SCOPE, state, access_type: "offline", prompt: "consent",
-          code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256",
-        }).toString();
-        void shell.openExternal(url.href);
-      });
-      const tokens = await this.#token({ grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: redirect });
-      if (!tokens.refresh_token) throw new Error("no refresh token");
-      this.secrets.set(REFRESH, tokens.refresh_token);
-    } finally {
-      server.close();
-    }
+    const { code, redirect } = await signInCode(state, back => {
+      const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+      url.search = new URLSearchParams({
+        client_id: GOOGLE.clientId!, redirect_uri: back, response_type: "code", scope: SCOPE, state, access_type: "offline", prompt: "consent",
+        code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256",
+      }).toString();
+      void shell.openExternal(url.href);
+    });
+    const tokens = await this.#token({ grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: redirect });
+    if (!tokens.refresh_token) throw new Error("no refresh token");
+    this.secrets.set(REFRESH, tokens.refresh_token);
   }
 
   async #token(fields: Record<string, string>): Promise<{ access_token: string; expires_in: number; refresh_token?: string }> {
@@ -95,6 +74,26 @@ export class Gmail {
     const fresh = messages.filter(message => !seen.has(message.id));
     const full = await Promise.all(fresh.map(message => this.#call<GmailMessage>(`/messages/${message.id}?format=full`)));
     return full.map(readMessage).sort((a, b) => a.receivedAt - b.receivedAt);
+  }
+
+  /** The newest mail that matches, newest first. */
+  async search({ words, from, days }: MailSearch): Promise<Mail[]> {
+    const quoted = (value: string) => `"${value.replace(/["\\]/g, " ")}"`;
+    const query = [`newer_than:${days}d`, from && `from:${quoted(from)}`, words && quoted(words)].filter(Boolean).join(" ");
+    const { messages = [] } = await this.#call<{ messages?: { id: string }[] }>(`/messages?maxResults=8&q=${encodeURIComponent(query)}`);
+    return (await Promise.all(messages.map(message => this.read(message.id)))).filter(mail => mail !== null);
+  }
+
+  async read(id: string): Promise<Mail | null> {
+    return /^[\w-]{1,64}$/.test(id) ? readMessage(await this.#call<GmailMessage>(`/messages/${id}?format=full`)) : null;
+  }
+
+  /** Forgets the account here and takes West's access away at Google. */
+  async disconnect(): Promise<void> {
+    const token = this.secrets.get(REFRESH);
+    this.secrets.set(REFRESH, null);
+    this.#access = null;
+    if (token) await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", body: new URLSearchParams({ token }), signal: AbortSignal.timeout(15_000) }).catch(() => {});
   }
 
   async send(mail: { replyTo: string; subject: string; reply: string; threadId?: string; messageHeader?: string }): Promise<void> {

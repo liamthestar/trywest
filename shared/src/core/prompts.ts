@@ -26,22 +26,33 @@ JSON: {"title": string, "summary": string, "good": string[], "decisions": string
   reply: (lang, name) => `${name} is in a meeting. The material is what someone just said. Suggest what ${name} could say back, in ${lang} unless the material is in another language.
 JSON: {"replies": string[]}
 - Exactly 2 options, each one or two spoken sentences: one that agrees or moves forward, one that asks a useful question.`,
+  chat: (lang, name) => `You are chatting with ${name}. <chat> is the conversation; its last line is what ${name} wants now. <tools> says what day it is and what you can look up. <material> is what you have looked up so far.
+JSON: either {"look": {"tool": string, "input": object}} or {"say": string, "tasks": [{"title": string, "size": "quick" | "normal" | "big"}], "reply": {"id": string, "text": string} | null}
+- Use look when you need something that is not in the material yet. One tool at a time, only tools from the list. Never look up the same thing twice.
+- Otherwise use say. Answer in the language ${name} writes in, or ${lang}. Plain words, short, no markdown. Say where a fact comes from, such as who sent the email and when.
+- If the material does not hold the answer, say so. If a tool is missing, say which account to connect.
+- tasks: only things ${name} asked to be reminded of or clearly has to do. Usually [].
+- reply: only when ${name} asks you to answer an email. id is that email's id from the material. text is the whole reply, ending with the name ${name}. Leave a gap in square brackets for anything only ${name} knows.
+- You can't send, delete, book or change anything. ${name} does that by clicking. Never say it is done.`,
 };
 
-export interface AskInput { text: string; name: string; lang: Lang }
+export interface AskInput { text: string; name: string; lang: Lang; chat?: string; tools?: string }
+export const MAX_CHAT = 6000, MAX_TOOLS = 6000;
 
 /** Keeps outside text from closing the tag it sits in. */
-const fence = (text: string) => text.slice(0, MAX_INPUT).replace(/<(\/?)\s*material\b/gi, "‹$1material");
+const fence = (text: string) => text.slice(0, MAX_INPUT).replace(/<(\/?)\s*(material|chat|tools)\b/gi, "‹$1$2");
 
 export function buildPrompt(feature: Feature, input: AskInput): { system: string; user: string } {
   const name = input.name.replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, "").trim().slice(0, 60) || "the user";
-  return { system: `${SHARED}\n\n${TASKS[feature](LANGUAGE[input.lang], name)}`, user: `<material>\n${fence(input.text)}\n</material>` };
+  const before = feature === "chat" ? `<tools>\n${fence((input.tools ?? "").slice(0, MAX_TOOLS))}\n</tools>\n<chat>\n${fence((input.chat ?? "").slice(-MAX_CHAT))}\n</chat>\n` : "";
+  return { system: `${SHARED}\n\n${TASKS[feature](LANGUAGE[input.lang], name)}`, user: `${before}<material>\n${fence(input.text)}\n</material>` };
 }
 
 export interface Answers {
   mail: { needsReply: boolean; reply: string; why: string };
   notes: { title: string; summary: string; good: string[]; decisions: string[]; actions: { title: string; size: Size }[]; unclear: string[] };
   reply: { replies: string[] };
+  chat: { look: { tool: string; input: Record<string, unknown> } } | { say: string; tasks: { title: string; size: Size }[]; reply: { id: string; text: string } | null };
 }
 
 /** Finds the first complete JSON object, whatever the model put around it. */
@@ -64,6 +75,14 @@ function firstObject(text: string): Record<string, unknown> | null {
 const text = (value: unknown, max = 4000) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const lines = (value: unknown) => (Array.isArray(value) ? value.map(item => text(item, 400)).filter(Boolean).slice(0, 12) : []);
 
+const tasks = (value: unknown): { title: string; size: Size }[] =>
+  (Array.isArray(value) ? value : []).flatMap((item: unknown) => {
+    const entry = (typeof item === "object" && item !== null ? item : { title: item }) as { title?: unknown; size?: unknown };
+    const title = text(entry.title, 300);
+    const size: Size = entry.size === "quick" || entry.size === "big" ? entry.size : "normal";
+    return title ? [{ title, size }] : [];
+  });
+
 /** Null when the answer can't be used. */
 export function readAnswer<F extends Feature>(feature: F, raw: string): Answers[F] | null {
   const data = firstObject(raw);
@@ -74,15 +93,17 @@ export function readAnswer<F extends Feature>(feature: F, raw: string): Answers[
       if (typeof data.needsReply !== "boolean" || (data.needsReply && !reply)) return null;
       return { needsReply: data.needsReply, reply, why: text(data.why, 200) };
     },
+    chat: () => {
+      const object = (value: unknown) => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null);
+      const look = object(data.look), say = text(data.say, 6000), reply = object(data.reply);
+      if (look && !say) return text(look.tool) ? { look: { tool: text(look.tool, 120), input: object(look.input) ?? {} } } : null;
+      if (!say) return null;
+      return { say, tasks: tasks(data.tasks).slice(0, 5), reply: reply && text(reply.id) && text(reply.text) ? { id: text(reply.id, 400), text: text(reply.text, 8000) } : null };
+    },
     notes: () => {
       const summary = text(data.summary);
       if (!summary) return null;
-      const actions = (Array.isArray(data.actions) ? data.actions : []).flatMap((item: unknown) => {
-        const entry = (typeof item === "object" && item !== null ? item : { title: item }) as { title?: unknown; size?: unknown };
-        const title = text(entry.title, 300);
-        const size: Size = entry.size === "quick" || entry.size === "big" ? entry.size : "normal";
-        return title ? [{ title, size }] : [];
-      });
+      const actions = tasks(data.actions);
       return { title: text(data.title, 80) || summary.slice(0, 40), summary, good: lines(data.good), decisions: lines(data.decisions), actions: actions.slice(0, 12), unclear: lines(data.unclear) };
     },
     reply: () => {

@@ -65,7 +65,7 @@ describe("the inbox", () => {
     const store = new Store(file());
     const ask = vi.fn(async () => answer), send = vi.fn(async () => {});
     const gmail = { unread: vi.fn(async (seen: ReadonlySet<string>) => mails.filter(m => !seen.has(m.id))), send };
-    return { store, ask, send, inbox: new Inbox(store, { ask } as never, gmail as never) };
+    return { store, ask, send, inbox: new Inbox(store, { ask } as never, { mail: () => ({ box: gmail, kind: "gmail", name: "Gmail" }) } as never) };
   };
   it("drafts for people, never for machines, and reads each mail once", async () => {
     const { store, ask, inbox } = setup([mail("1"), mail("2", { automated: true })]);

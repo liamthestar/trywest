@@ -1,5 +1,6 @@
 import { Press } from "@west/shared/ui/Press";
 import { TextField } from "@west/shared/ui/uilib/text-field/text-field";
+import { HEALTH_AI } from "@west/shared/core/health";
 import type { ProviderId } from "@west/shared/core/types";
 import { useCallback, useEffect, useState } from "react";
 import type { AppProvider, Connections, KeyProvider } from "../../../bridge";
@@ -7,6 +8,8 @@ import { useRequest, useWest } from "../lib/west";
 
 const APPS: { id: AppProvider; app: string }[] = [{ id: "claude", app: "Claude Code" }, { id: "codex", app: "Codex" }, { id: "grok", app: "Grok" }];
 const KEYS: { id: KeyProvider; name: string }[] = [{ id: "anthropic-key", name: "Claude" }, { id: "openai-key", name: "OpenAI" }, { id: "gemini-key", name: "Gemini" }, { id: "xai-key", name: "Grok" }];
+
+export const AI_NAMES: Record<ProviderId, string> = { west: "West", claude: "Claude", codex: "ChatGPT", grok: "Grok", "anthropic-key": "Claude", "openai-key": "OpenAI", "gemini-key": "Gemini", "xai-key": "Grok" };
 
 /** Choose who does the thinking. Sign-in happens in each company's own app. */
 export function Connect({ keys = false }: { keys?: boolean }) {
@@ -22,17 +25,17 @@ export function Connect({ keys = false }: { keys?: boolean }) {
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
   const choose = (provider: ProviderId) => window.west.act({ type: "settings", patch: { provider } });
-  const using = state.settings.provider;
+  const using = state.settings.provider, { health } = state.settings;
 
   const row = (id: ProviderId, name: string, hint: string, action: React.ReactNode) => (
     <li key={id} className="ai" data-using={using === id || undefined}>
-      <div><h3>{name}</h3><p className="quiet">{hint}</p></div>
+      <div><h3 aria-level={keys ? 3 : 2}>{name}</h3><p className="quiet">{hint}</p></div>
       {using === id ? <span className="tag">{t("ai.using")}</span> : action}
     </li>
   );
   return (
     <div className="connect">
-      <ul>
+      {!health && <ul>
         {row("west", t("ai.west"), t("ai.westHint"), <Press small look="plain" onClick={() => choose("west")}>{t("ai.use")}</Press>)}
         {APPS.map(({ id, app }) => {
           const now = status?.apps[id];
@@ -43,13 +46,13 @@ export function Connect({ keys = false }: { keys?: boolean }) {
             : now === "ready" ? <Press small look="plain" onClick={() => choose(id)}>{t("ai.use")}</Press>
             : <Press small loading={waiting === id} onClick={() => { setWaiting(id); void send(() => window.west.signIn(id)).finally(() => { setWaiting(null); refresh(); }); }}>{t("ai.signin")}</Press>);
         })}
-      </ul>
+      </ul>}
       {problem && <p className="problem" role="alert">{explain(problem)}</p>}
-      <p className="quiet small-print">{t("ai.sub")} {t("ai.terms")}</p>
+      {!health && <p className="quiet small-print">{t("ai.sub")} {t("ai.terms")}</p>}
       {keys && (
-        <details className="keys">
+        <details className="keys" open={health || undefined}>
           <summary>{t("ai.keys")}</summary>
-          {KEYS.map(({ id, name }) => <KeyField key={id} id={id} name={name} saved={status?.keys[id] ?? false} onChange={setStatus} />)}
+          {KEYS.filter(key => !health || (HEALTH_AI as readonly string[]).includes(key.id)).map(({ id, name }) => <KeyField key={id} id={id} name={name} saved={status?.keys[id] ?? false} onChange={setStatus} />)}
         </details>
       )}
     </div>

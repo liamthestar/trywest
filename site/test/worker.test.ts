@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BUDDY_OWN_AI_HOURS, planFor } from "@west/shared/core/plans";
 import worker, { type Env } from "../worker/index";
 
 /** D1 is SQLite, so the real queries run against the real schema. */
 function database(): Env["DB"] {
   const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(new URL("../migrations/0001_start.sql", import.meta.url), "utf8"));
+  for (const file of ["0001_start", "0002_calls"]) db.exec(readFileSync(new URL(`../migrations/${file}.sql`, import.meta.url), "utf8"));
   const prepare = (sql: string, values: SQLInputValue[] = []) => ({
     bind: (...next: unknown[]) => prepare(sql, next as SQLInputValue[]),
     first: async () => (db.prepare(sql).get(...values) as never) ?? null,
@@ -19,7 +20,7 @@ let env: Env, run: ReturnType<typeof vi.fn>;
 const free = { limit: async () => ({ success: true }) };
 beforeEach(() => {
   run = vi.fn(async () => ({ choices: [{ message: { content: '{"replies":["Yes","Why?"]}' } }], usage: { total_tokens: 400 } }));
-  env = { AI: { run } as never, DB: database(), NEW_DEVICES: free, ASKS: free, DAILY_TOKENS: 1_000_000, DAILY_DEVICES: 3 };
+  env = { AI: { run } as never, DB: database(), NEW_DEVICES: free, ASKS: free, DAILY_TOKENS: 1_000_000, DAILY_DEVICES: 3, DAILY_SECONDS: 100_000 };
 });
 
 const call = (path: string, { method = "POST", token, body, ip = "1.1.1.1" }: { method?: string; token?: string; body?: unknown; ip?: string } = {}) => {
@@ -60,7 +61,7 @@ describe("the free AI", () => {
   it("refuses bad and oversized requests", async () => {
     const token = await device();
     for (const body of [{ ...question, feature: "essay" }, { ...question, text: " " }, { ...question, text: 5 }, "hi"]) expect((await call("/api/ask", { token, body })).status).toBe(400);
-    expect((await call("/api/ask", { token, body: { ...question, text: "x".repeat(200_000) } })).status).toBe(413);
+    expect((await call("/api/ask", { token, body: { ...question, text: "x".repeat(230_000) } })).status).toBe(413);
   });
   it("limits new devices per network", async () => {
     for (let i = 0; i < 3; i++) expect((await call("/api/device")).status).toBe(200);
@@ -101,4 +102,64 @@ describe("downloads", () => {
     expect(await where("/download/mac")).toEqual([302, "https://github.com/liamthestar/trywest/releases"]);
   });
   it("only knows its two files", async () => { expect((await call("/download/other", { method: "GET" })).status).toBe(404); });
+});
+
+describe("hearing a call", () => {
+  const hear = (token: string, { own = false, length = 1000 } = {}) => worker.fetch(new Request("https://trywest.app/api/hear", { method: "POST", body: new Uint8Array(length), headers: { "content-length": String(length), authorization: `Bearer ${token}`, ...(own ? { "x-own-ai": "1" } : {}) } }), env);
+  const lasting = (duration: number) => run.mockImplementation(async () => ({ text: " Ship it Thursday. ", transcription_info: { duration } }));
+
+  it("writes down what was said", async () => {
+    lasting(20);
+    const response = await hear(await device());
+    expect(await response.json()).toEqual({ text: "Ship it Thursday." });
+  });
+  it("stops when the plan's hours are used", async () => {
+    lasting(planFor("free").buddyHours * 3600);
+    const token = await device();
+    expect((await hear(token)).status).toBe(200);
+    expect((await hear(token)).status).toBe(402);
+  });
+  it("gives extra hours each day to people who bring their own AI", async () => {
+    lasting(planFor("free").buddyHours * 3600);
+    const token = await device();
+    await hear(token);
+    lasting(BUDDY_OWN_AI_HOURS * 3600);
+    expect((await hear(token, { own: true })).status).toBe(200);
+    expect((await hear(token, { own: true })).status).toBe(402);
+  });
+  it("stops for the day at the limit for everyone", async () => {
+    lasting(20);
+    env.DAILY_SECONDS = 20;
+    await hear(await device());
+    expect((await hear(await device())).status).toBe(429);
+  });
+  it("refuses strangers, silence and huge pieces", async () => {
+    const token = await device();
+    expect((await hear("x")).status).toBe(401);
+    expect((await hear(token, { length: 0 })).status).toBe(400);
+    expect((await hear(token, { length: 600_001 })).status).toBe(413);
+    expect(run).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleting", () => {
+  it("removes one device and leaves the others", async () => {
+    const [mine, theirs] = [await device(), await device()];
+    for (const token of [mine, theirs]) await call("/api/ask", { token, body: question });
+    expect((await call("/api/device", { method: "DELETE", token: mine })).status).toBe(200);
+    expect((await call("/api/usage", { method: "GET", token: mine })).status).toBe(401);
+    expect(await (await call("/api/usage", { method: "GET", token: theirs })).json()).toMatchObject({ used: 400 });
+  });
+});
+
+describe("chat", () => {
+  it("passes on the chat and the tools", async () => {
+    await call("/api/ask", { token: await device(), body: { feature: "chat", text: "", chat: "Sam: What's on today?", tools: "calendar.list {} : the calendar", name: "Sam", lang: "en" } });
+    const sent = JSON.stringify(run.mock.calls[0]);
+    expect(sent).toContain("What's on today?");
+    expect(sent).toContain("calendar.list");
+  });
+  it("needs a question", async () => {
+    expect((await call("/api/ask", { token: await device(), body: { feature: "chat", text: "something" } })).status).toBe(400);
+  });
 });

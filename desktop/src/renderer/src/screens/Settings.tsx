@@ -4,6 +4,7 @@ import type { Settings as Values } from "@west/shared/core/types";
 import { useState } from "react";
 import { useWest } from "../lib/west";
 import { Connect } from "../parts/Connect";
+import { Data } from "../parts/Data";
 import { LanguageMenu } from "../parts/LanguageMenu";
 
 export function Settings({ go }: { go: (screen: "today" | "mail" | "meetings") => void }) {
@@ -25,6 +26,7 @@ export function Settings({ go }: { go: (screen: "today" | "mail" | "meetings") =
       </div>
       </div>
       <section className="words"><h2>{t("ai.title")}</h2><Connect keys /></section>
+      <Data />
     </div>
   );
 }

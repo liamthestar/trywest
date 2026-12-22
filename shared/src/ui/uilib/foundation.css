@@ -13,7 +13,7 @@
   --ul-raised: #ffffff;
   --ul-fg: #111113;
   --ul-fg-2: #55555c;
-  --ul-fg-3: #85858d;
+  --ul-fg-3: #6e6e76;
   --ul-line: rgb(17 17 19 / .1);
   --ul-line-strong: rgb(17 17 19 / .2);
   /* The accent is ink. Selection, progress and primary actions read as the darkest thing on the page. */
@@ -88,7 +88,7 @@
   --ul-raised: #333337;
   --ul-fg: #ededee;
   --ul-fg-2: #a3a3a6;
-  --ul-fg-3: #7a7a7e;
+  --ul-fg-3: #8d8d92;
   --ul-line: rgb(255 255 255 / .1);
   --ul-line-strong: rgb(255 255 255 / .18);
   --ul-accent: #ededee;
@@ -125,7 +125,7 @@
     --ul-raised: #333337;
     --ul-fg: #ededee;
     --ul-fg-2: #a3a3a6;
-    --ul-fg-3: #7a7a7e;
+    --ul-fg-3: #8d8d92;
     --ul-line: rgb(255 255 255 / .1);
     --ul-line-strong: rgb(255 255 255 / .18);
     --ul-accent: #ededee;

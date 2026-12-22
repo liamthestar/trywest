@@ -1,5 +1,6 @@
-import { buildPrompt, MAX_INPUT, readAnswer, type Answers } from "@west/shared/core/prompts";
-import type { Feature } from "@west/shared/core/types";
+import { aiAllowed } from "@west/shared/core/health";
+import { buildPrompt, MAX_INPUT, readAnswer, type Answers, type AskInput } from "@west/shared/core/prompts";
+import type { Feature, ProviderId } from "@west/shared/core/types";
 import type { AppProvider, KeyProvider } from "../../bridge";
 import { API_URL } from "../config";
 import { WestError } from "../problem";
@@ -9,14 +10,18 @@ import { askApp } from "./apps";
 import { askKey, KEY_NAMES } from "./keys";
 
 const DEVICE = "west-device";
+/** Who receives the text, for the log. */
+const COMPANY: Record<ProviderId, string> = { west: "West (Cloudflare)", claude: "Anthropic", "anthropic-key": "Anthropic", codex: "OpenAI", "openai-key": "OpenAI", grok: "xAI", "xai-key": "xAI", "gemini-key": "Google" };
 
 export class Ai {
   constructor(private store: Store, private secrets: Secrets) {}
 
   /** Asks whichever AI is chosen, counts it, and returns an answer that has been checked. */
-  async ask<F extends Feature>(feature: F, text: string): Promise<Answers[F]> {
+  async ask<F extends Feature>(feature: F, text: string, more: Pick<AskInput, "chat" | "tools"> = {}): Promise<Answers[F]> {
     const { provider, name, lang } = this.store.state.settings;
-    const input = { text: text.slice(0, MAX_INPUT), name, lang };
+    if (!aiAllowed(this.store.state.settings)) throw new WestError({ code: "health" });
+    const input = { text: text.slice(0, MAX_INPUT), name, lang, ...more };
+    this.store.act({ type: "log", entry: { at: Date.now(), what: "ai", where: COMPANY[provider], size: input.text.length + (more.chat?.length ?? 0) } });
     let answer: { text: string; tokens: number };
     if (provider === "west") answer = await this.#askWest(feature, input);
     else {
@@ -35,7 +40,7 @@ export class Ai {
   }
 
   /** The prompt is built on the server, so the free AI only does what West does. */
-  async #askWest(feature: Feature, input: { text: string; name: string; lang: string }, retried = false): Promise<{ text: string; tokens: number }> {
+  async #askWest(feature: Feature, input: AskInput, retried = false): Promise<{ text: string; tokens: number }> {
     const token = this.secrets.get(DEVICE) ?? (await this.#newDevice());
     const response = await fetch(`${API_URL}/api/ask`, {
       method: "POST",
@@ -51,6 +56,33 @@ export class Ai {
     if (response.status === 429) throw new WestError({ code: "busy" });
     if (!response.ok) throw new Error(`West's AI answered ${response.status}`);
     return (await response.json()) as { text: string; tokens: number };
+  }
+
+  /** Has a piece of a call written down by West's server. The sound isn't kept there. */
+  async hear(sound: Uint8Array, retried = false): Promise<string> {
+    if (this.store.state.settings.health) throw new WestError({ code: "health" });
+    const token = this.secrets.get(DEVICE) ?? (await this.#newDevice());
+    const response = await fetch(`${API_URL}/api/hear`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "audio/webm", ...(this.store.state.settings.provider === "west" ? {} : { "x-own-ai": "1" }) },
+      body: Buffer.from(sound),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (response.status === 401 && !retried) { this.secrets.set(DEVICE, null); return this.hear(sound, true); }
+    if (response.status === 402) throw new WestError({ code: "limit" });
+    if (!response.ok) throw new Error(`West's hearing answered ${response.status}`);
+    this.store.act({ type: "log", entry: { at: Date.now(), what: "heard", where: COMPANY.west, size: sound.length } });
+    return ((await response.json()) as { text: string }).text;
+  }
+
+  /** Deletes what West's server has about this computer. */
+  async forget(): Promise<void> {
+    const token = this.secrets.get(DEVICE);
+    if (!token) return;
+    const response = await fetch(`${API_URL}/api/device`, { method: "DELETE", headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20_000) });
+    // 401 means there is nothing left to delete.
+    if (!response.ok && response.status !== 401) throw new Error(`West's server answered ${response.status}`);
+    this.secrets.set(DEVICE, null);
   }
 
   async #newDevice(): Promise<string> {

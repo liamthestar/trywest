@@ -1,6 +1,13 @@
 import { safeStorage } from "electron";
 import { readFileSync } from "node:fs";
-import { writeWhole } from "./store";
+import { writeWhole, type Seal } from "./store";
+
+/** Some Linux systems have no keychain and would store plain text. */
+const hasKeychain = () => safeStorage.isEncryptionAvailable() && !(process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text");
+
+/** Locks files with a key only this computer's keychain has. Null where there isn't one. */
+export const keychainSeal = (): Seal | null =>
+  hasKeychain() ? { close: text => safeStorage.encryptString(text).toString("base64"), open: text => safeStorage.decryptString(Buffer.from(text, "base64")) } : null;
 
 /** Keys and tokens, encrypted with the system keychain. They never reach a window. */
 export class Secrets {
@@ -8,8 +15,8 @@ export class Secrets {
   #canSave: boolean;
 
   constructor(readonly path: string) {
-    // Some Linux systems have no keychain and would store plain text. Keep it in memory there.
-    this.#canSave = safeStorage.isEncryptionAvailable() && !(process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text");
+    // Without a keychain, keys are kept in memory only.
+    this.#canSave = hasKeychain();
     if (!this.#canSave) return;
     try {
       const saved = JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
@@ -18,6 +25,8 @@ export class Secrets {
       }
     } catch { /* Nothing saved yet. */ }
   }
+
+  clear(): void { for (const name of Object.keys(this.#values)) this.set(name, null); }
 
   get(name: string): string | undefined { return this.#values[name]; }
 

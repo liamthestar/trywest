@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run build && wrangler d1 migrations apply west --local && wrangler dev",
-    "build": "vite build && vite build --ssr src/prerender.tsx --outDir .prerender && node .prerender/prerender.js",
+    "build": "vite build && vite build --ssr src/prerender.tsx --outDir .prerender && node .prerender/prerender.js && node ../licenses.mjs dist/licenses.txt react react-dom scheduler @ui-sdk/core @ui-sdk/react @fontsource-variable/geist",
     "deploy": "npm run build && wrangler d1 migrations apply west --remote && wrangler deploy"
   }
 }

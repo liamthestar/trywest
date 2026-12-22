@@ -49,7 +49,7 @@ Paste a Google Meet or Zoom link and West joins as a guest, with its logo as its
 
 ## Policies
 
-Fill in `shared/src/core/owner.ts` with who runs West. Until then the privacy, terms, refund, cookie and HIPAA pages aren't built and nothing links to them. To look at them first: `LEGAL_PREVIEW=yes npm run build -w site`. Have a lawyer read them.
+The privacy, terms, refund, cookie and HIPAA pages are in `site/src/legal.tsx`. Who runs West is in `shared/src/core/owner.ts`; if a field there is empty, the pages aren't built and nothing links to them. Have a lawyer read them.
 
 ## Your data
 

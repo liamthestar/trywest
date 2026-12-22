@@ -86,9 +86,9 @@ export const DOCS = {
         <h2>If something goes wrong</h2>
         <p>We provide West as it is and can't promise that it always works or is always right. As far as the law allows, we aren't responsible for indirect losses such as lost profit or data, and our total responsibility is limited to what you paid us in the last 12 months, or 50 US dollars if that is more. Nothing here limits rights that the law says can't be limited, such as your rights as a consumer.</p>
         <h2>Law</h2>
-        <p>The law of {owner.country} applies. If you are a consumer, you also keep the protection of the law where you live.</p>
+        <p>The laws of {owner.country}, and of the state where West's owner lives, apply. If you are a consumer, you also keep the protection of the law where you live.</p>
         <h2>Contact</h2>
-        <p>West is run by {owner.name}, {owner.country}. Write to <Mail owner={owner} />.</p>
+        <p>West is run by {owner.name}, based in {owner.country}. Write to <Mail owner={owner} />.</p>
       </>
     ),
   },

@@ -1,0 +1,31 @@
+name: Attach installers
+# For when a release is out but its own build is stuck: takes the installers from an earlier build of the same commit.
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "Release, such as v0.1.0", required: true }
+      run: { description: "Number of the finished Build run", required: true }
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      RUN: ${{ inputs.run }}
+    steps:
+      - name: Same code, finished build
+        run: |
+          [[ "$TAG" =~ ^v[0-9.]+$ && "$RUN" =~ ^[0-9]+$ ]]
+          built=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq '[.head_sha, .conclusion, .path, .event, .head_repository.full_name] | join(" ")')
+          tagged=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)
+          echo "$built"
+          [ "$built" = "$tagged success .github/workflows/build.yml push $GH_REPO" ]
+      - run: |
+          gh run download "$RUN" --dir files
+          ls -l files/*
+          sha256sum files/*/West-mac.dmg files/*/West-windows.exe
+          gh release upload "$TAG" files/*/West-mac.dmg files/*/West-windows.exe --clobber

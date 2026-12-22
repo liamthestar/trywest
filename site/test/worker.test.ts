@@ -94,7 +94,7 @@ describe("downloads", () => {
     expect(await where("/download/windows")).toEqual([302, saved]);
   });
   it("gives the last good version while a new one is being built", async () => {
-    github(["v0.1.1"]);
+    github(["v0.2.0"]);
     expect(await where("/download/mac")).toEqual([302, saved]);
   });
   it("opens the releases page when there is no file at all", async () => {

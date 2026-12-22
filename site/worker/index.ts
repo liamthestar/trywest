@@ -135,7 +135,7 @@ async function usage(request: Request, env: Env): Promise<Response> {
 const RELEASES = "https://github.com/liamthestar/trywest/releases";
 const INSTALLERS: Record<string, string> = { "/download/mac": "West-mac.dmg", "/download/windows": "West-windows.exe" };
 /** Used while a brand-new release is still waiting for its installers. */
-const READY = "v0.1.1";
+const READY = "v0.2.0";
 
 /** Sends the visitor straight to the file, so the browser saves it without opening GitHub. */
 async function download(file: string): Promise<Response> {

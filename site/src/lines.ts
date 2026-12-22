@@ -1,6 +1,6 @@
 import type { Lang } from "@west/shared/core/types";
 
-export type Line = "title" | "sub" | "mac" | "windows" | "soon" | "try" | "tryText" | "task1" | "task2" | "task3" | "again" | "mail" | "focus" | "focusText" | "ai" | "aiText" | "yours" | "yoursText" | "plans" | "plansText" | "said" | "reply" | "mailSaid" | "mailReply";
+export type Line = "title" | "sub" | "mac" | "windows" | "soon" | "first" | "firstMac" | "firstWindows" | "try" | "tryText" | "task1" | "task2" | "task3" | "again" | "mail" | "focus" | "focusText" | "ai" | "aiText" | "yours" | "yoursText" | "plans" | "plansText" | "said" | "reply" | "mailSaid" | "mailReply";
 
 /** Words only the website uses. Everything else comes from the app. */
 export const LINES: Record<Lang, Record<Line, string>> = {
@@ -10,6 +10,9 @@ export const LINES: Record<Lang, Record<Line, string>> = {
     mac: "Download for Mac",
     windows: "Download for Windows",
     soon: "Download opens soon",
+    first: "First time opening it?",
+    firstMac: "Mac: open West once and close the warning. Then go to System Settings > Privacy & Security and choose Open Anyway.",
+    firstWindows: "Windows: choose More info, then Run anyway.",
     try: "Go on, finish one.",
     tryText: "Every finished task earns points. Points carry West further west, and each stop opens something new.",
     task1: "Reply to Priya",
@@ -36,6 +39,9 @@ export const LINES: Record<Lang, Record<Line, string>> = {
     mac: "Für Mac laden",
     windows: "Für Windows laden",
     soon: "Download kommt bald",
+    first: "Zum ersten Mal öffnen?",
+    firstMac: "Mac: Öffne West einmal und schließ die Warnung. Geh dann zu Systemeinstellungen > Datenschutz & Sicherheit und wähle „Dennoch öffnen“.",
+    firstWindows: "Windows: Wähle „Weitere Informationen“, dann „Trotzdem ausführen“.",
     try: "Na los, erledige eins.",
     tryText: "Jede erledigte Aufgabe bringt Punkte. Punkte bringen West weiter nach Westen, und jeder Halt öffnet etwas Neues.",
     task1: "Priya antworten",
@@ -62,6 +68,9 @@ export const LINES: Record<Lang, Record<Line, string>> = {
     mac: "Descargar para Mac",
     windows: "Descargar para Windows",
     soon: "La descarga llega pronto",
+    first: "¿Es la primera vez que lo abres?",
+    firstMac: "Mac: abre West una vez y cierra el aviso. Luego ve a Ajustes del Sistema > Privacidad y seguridad y elige «Abrir igualmente».",
+    firstWindows: "Windows: elige «Más información» y luego «Ejecutar de todas formas».",
     try: "Venga, termina una.",
     tryText: "Cada tarea terminada da puntos. Los puntos llevan a West más al oeste, y cada parada abre algo nuevo.",
     task1: "Responder a Priya",
@@ -88,6 +97,9 @@ export const LINES: Record<Lang, Record<Line, string>> = {
     mac: "Baixar para Mac",
     windows: "Baixar para Windows",
     soon: "O download chega em breve",
+    first: "Primeira vez abrindo?",
+    firstMac: "Mac: abra o West uma vez e feche o aviso. Depois vá em Ajustes do Sistema > Privacidade e Segurança e escolha “Abrir Mesmo Assim”.",
+    firstWindows: "Windows: escolha “Mais informações” e depois “Executar assim mesmo”.",
     try: "Vai, termine uma.",
     tryText: "Cada tarefa concluída rende pontos. Os pontos levam o West mais para o oeste, e cada parada abre algo novo.",
     task1: "Responder à Priya",
@@ -114,6 +126,9 @@ export const LINES: Record<Lang, Record<Line, string>> = {
     mac: "Mac için indir",
     windows: "Windows için indir",
     soon: "İndirme yakında",
+    first: "İlk kez mi açıyorsun?",
+    firstMac: "Mac: West'i bir kez aç ve uyarıyı kapat. Sonra Sistem Ayarları > Gizlilik ve Güvenlik bölümünde “Yine de Aç”ı seç.",
+    firstWindows: "Windows: “Ek bilgi”yi, ardından “Yine de çalıştır”ı seç.",
     try: "Hadi, birini bitir.",
     tryText: "Biten her görev puan kazandırır. Puanlar West'i daha batıya taşır ve her durak yeni bir şey açar.",
     task1: "Priya'ya yanıt ver",
@@ -140,6 +155,9 @@ export const LINES: Record<Lang, Record<Line, string>> = {
     mac: "Mac版をダウンロード",
     windows: "Windows版をダウンロード",
     soon: "ダウンロードはもうすぐ",
+    first: "初めて開くときは",
+    firstMac: "Mac：Westを一度開いて警告を閉じます。次に「システム設定」>「プライバシーとセキュリティ」で「このまま開く」を選びます。",
+    firstWindows: "Windows：「詳細情報」を選び、「実行」を押します。",
     try: "さあ、ひとつ終わらせよう。",
     tryText: "タスクを終えるとポイントがもらえます。ポイントでWestはさらに西へ進み、着くたびに新しいものが開きます。",
     task1: "Priyaに返信する",
@@ -166,6 +184,9 @@ export const LINES: Record<Lang, Record<Line, string>> = {
     mac: "下载 Mac 版",
     windows: "下载 Windows 版",
     soon: "即将开放下载",
+    first: "第一次打开？",
+    firstMac: "Mac：先打开一次 West 并关闭警告，然后前往“系统设置”>“隐私与安全性”，选择“仍要打开”。",
+    firstWindows: "Windows：点击“更多信息”，再选择“仍要运行”。",
     try: "来，完成一件。",
     tryText: "每完成一个任务就得积分。积分带 West 继续向西，每到一站都会解锁新东西。",
     task1: "回复 Priya",

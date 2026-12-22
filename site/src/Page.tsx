@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { LINES, type Line } from "./lines";
 
 /** Turn on once the first installers are published on GitHub. */
-const RELEASED = import.meta.env.VITE_RELEASED === "yes";
+const RELEASED = import.meta.env.VITE_RELEASED !== "no";
 const DOWNLOAD = "https://github.com/liamthestar/trywest/releases/latest/download";
 
 interface Words { lang: Lang; t: (key: Key, values?: Values) => string; line: (key: Line) => string }
@@ -83,10 +83,18 @@ export function Page() {
 function Get({ line }: Words) {
   if (!RELEASED) return <p className="soon">{line("soon")}</p>;
   return (
-    <div className="get">
-      <a className="press get-link" href={`${DOWNLOAD}/West-mac.dmg`}>{line("mac")}</a>
-      <a className="press plain get-link" href={`${DOWNLOAD}/West-windows.exe`}>{line("windows")}</a>
-    </div>
+    <>
+      <div className="get">
+        <a className="press get-link" href={`${DOWNLOAD}/West-mac.dmg`}>{line("mac")}</a>
+        <a className="press plain get-link" href={`${DOWNLOAD}/West-windows.exe`}>{line("windows")}</a>
+      </div>
+      {/* Goes away once the installers are signed. */}
+      <details className="first">
+        <summary>{line("first")}</summary>
+        <p>{line("firstMac")}</p>
+        <p>{line("firstWindows")}</p>
+      </details>
+    </>
   );
 }
 

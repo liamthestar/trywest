@@ -21,7 +21,7 @@ To point the app at a server on your computer, start it with `WEST_API_URL=http:
 
 ## Installers
 
-Every push to `main` builds a Mac and a Windows installer. Find them under Actions, in the latest run. Pushing a tag such as `v0.1.0` also makes a draft release.
+Every push to `main` builds a Mac and a Windows installer. Find them under Actions, in the latest run. To release, publish a new release on GitHub with a new tag such as `v0.1.0`. The installers are added to it a few minutes later.
 
 The installers aren't signed yet, so macOS and Windows show a warning the first time.
 
@@ -31,7 +31,7 @@ The site is live at trywest.app. To update it: `npm run deploy -w site` (sign in
 
 To bring back the old "Ready soon" page, point the `trywest.app/*` route at the `trywest-homepage-notice` Worker in Cloudflare.
 
-After the first release is published, build with `VITE_RELEASED=yes` to show the download buttons.
+Build with `VITE_RELEASED=no` to hide the download buttons.
 
 `DAILY_TOKENS` in `site/wrangler.jsonc` caps what the free AI can use in a day.
 

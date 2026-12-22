@@ -47,7 +47,7 @@ jobs:
             desktop/release/*.exe
             desktop/release/opened.png
           if-no-files-found: error
-  # Pushing a tag such as v0.1.0 makes a draft release with both installers. Nothing is public until you publish it.
+  # Publishing a release on GitHub with a new tag such as v0.1.0 adds both installers to it. Pushing only the tag makes a draft.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: installers
@@ -57,6 +57,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { path: files, merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" files/*.dmg files/*.exe --draft --title "West ${GITHUB_REF_NAME#v}" --repo "$GITHUB_REPOSITORY"
+      - run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release upload "$TAG" files/*.dmg files/*.exe --clobber
+          else gh release create "$TAG" files/*.dmg files/*.exe --draft --title "West ${TAG#v}"; fi
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}

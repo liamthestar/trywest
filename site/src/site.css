@@ -32,6 +32,9 @@ h2 + p { margin-top: 16px; max-width: 34em; color: var(--ul-fg-2); }
 .soon { display: inline-block; margin-top: 20px; padding: 9px 18px; border-radius: 13px; background: var(--sun-soft); color: var(--sun-ink); font-weight: 800; font-size: 17px !important; }
 .get { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
 .press.get-link { display: inline-flex; align-items: center; min-height: 54px; padding: 12px 26px; font-size: 18px; text-decoration: none; }
+.first { margin-top: 20px; font-size: 16px; }
+.first summary { width: fit-content; padding: 6px 0; font-weight: 700; cursor: pointer; }
+.first p { margin: 6px 0 0; font-size: 16px; line-height: 1.5; }
 
 .finish, .reply-part { display: grid; gap: 40px 80px; align-items: center; max-width: 1240px; margin: 0 auto; padding: clamp(80px, 11vw, 150px) clamp(18px, 4vw, 56px) 0; }
 .finish { grid-template-columns: 1fr 1.25fr; }

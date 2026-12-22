@@ -100,7 +100,17 @@ function start(): void {
   setInterval(watchMeeting, 2_000);
   setInterval(() => void checkMail(), 10 * 60_000);
   setInterval(eveningNudge, 60_000);
-  for (const event of ["resume", "unlock-screen"] as const) powerMonitor.on(event as "resume", () => { watchMeeting(); void checkMail(); windows.broadcast("state", store.state); });
+  // Laptops sleep more than they restart, so West also says hello the first time one wakes each day.
+  let greetedOn = dayKey(Date.now());
+  const wake = () => {
+    watchMeeting();
+    void checkMail();
+    const today = dayKey(Date.now());
+    if (greetedOn === today || store.state.meeting) return;
+    greetedOn = today;
+    showMain("today");
+  };
+  for (const event of ["resume", "unlock-screen"] as const) powerMonitor.on(event as "resume", wake);
 
   /** The person was here today. Written on the first thing they do, so "it's been 5 days" is still there when they arrive. */
   const seen = () => { if (store.state.lastSeen === null || dayKey(store.state.lastSeen) !== dayKey(Date.now())) store.act({ type: "seen" }); };

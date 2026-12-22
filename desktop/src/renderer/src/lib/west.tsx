@@ -79,8 +79,11 @@ export function useRequest() {
 export function useNow(every = 60_000): number {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), every);
-    return () => clearInterval(timer);
+    const tick = () => setNow(Date.now());
+    const timer = setInterval(tick, every);
+    // Timers slow down while a window is hidden, so the time is read again when it shows.
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
   }, [every]);
   return now;
 }

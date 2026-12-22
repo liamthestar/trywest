@@ -17,8 +17,8 @@
     "DAILY_TOKENS": 10000000,
     // New devices one network can add in a day.
     "DAILY_DEVICES": 20,
-    // The most seconds of calls West writes down in one day for everyone. 200 hours costs about $6.
-    "DAILY_SECONDS": 720000
+    // The most seconds of calls West writes down in one day for everyone. 20 hours costs about $0.60; raise it as people join.
+    "DAILY_SECONDS": 72000
   },
   "observability": { "enabled": true }
 }

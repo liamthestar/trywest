@@ -3,7 +3,7 @@ import { openTasks } from "@west/shared/core/hello";
 import { newId } from "@west/shared/core/state";
 import { dayKey } from "@west/shared/core/time";
 import type { NoteReview } from "@west/shared/core/types";
-import { app, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, Notification, powerMonitor, shell, Tray } from "electron";
+import { app, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, Notification, powerMonitor, session, shell, Tray } from "electron";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_INPUT } from "@west/shared/core/prompts";
@@ -54,7 +54,7 @@ async function start(): Promise<void> {
   if (process.platform === "win32" && store.state.settings.autoUpdate && updater?.state.status === "ready" && !updater.tried && (await updater.install())) { app.quit(); return; }
   const ai = new Ai(store, secrets);
   const gmail = new Gmail(secrets);
-  const connected = new Connections(store, secrets, gmail, url => void shell.openExternal(url));
+  const connected = new Connections(store, secrets, gmail, url => { if (url.startsWith("https://")) void shell.openExternal(url); });
   const inbox = new Inbox(store, ai, connected);
   const chat = new Chat(store, ai, connected, where => windows.broadcast("looking", where));
   const seat = new Seat(() => { if (store.state.meeting?.call?.status !== "full") store.act({ type: "call/status", status: "left" }); });
@@ -183,6 +183,11 @@ async function start(): Promise<void> {
   const seen = () => { if (store.state.lastSeen === null || dayKey(store.state.lastSeen) !== dayKey(Date.now())) store.act({ type: "seen" }); };
   app.on("browser-window-blur", seen);
 
+  // West's own windows copy text and share the seat's sound. They never need the camera, the microphone or where you are.
+  const allowed = ["clipboard-sanitized-write", "display-capture"];
+  session.defaultSession.setPermissionCheckHandler((_contents, permission) => allowed.includes(permission));
+  session.defaultSession.setPermissionRequestHandler((_contents, permission, answer) => answer(allowed.includes(permission)));
+
   // What windows may ask for.
   const handle = (channel: string, work: (...args: never[]) => unknown) =>
     ipcMain.handle(channel, (event, ...args) => {
@@ -201,13 +206,14 @@ async function start(): Promise<void> {
   listen("act", (action: WindowAction) => { if (!WINDOW_ACTIONS.includes(action?.type)) return; if (action.type === "meeting/end") void endMeeting(); else store.act(action); seen(); });
   handle("connections", connections);
   handle("sign-in", (id: AppProvider) => attempt("ai", async () => {
+    if (!Object.hasOwn(APPS, id)) throw new Error("no such app");
     const status = await signIn(id);
     if (status === "ready") store.act({ type: "settings", patch: { provider: id } });
     return status;
   }));
-  listen("get-app", (id: AppProvider) => { if (id in APPS) void shell.openExternal(APPS[id].site); });
+  listen("get-app", (id: AppProvider) => { if (Object.hasOwn(APPS, id)) void shell.openExternal(APPS[id].site); });
   handle("set-key", (id: KeyProvider, key: string | null) => {
-    if (id in KEY_NAMES) {
+    if (Object.hasOwn(KEY_NAMES, id)) {
       const clean = key?.trim().slice(0, 500) || null;
       secrets.set(id, clean);
       if (clean) store.act({ type: "settings", patch: { provider: id } });

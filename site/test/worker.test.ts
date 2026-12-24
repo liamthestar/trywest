@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BUDDY_OWN_AI_HOURS, planFor } from "@west/shared/core/plans";
-import worker, { type Env } from "../worker/index";
+import worker, { networkOf, type Env } from "../worker/index";
 
 /** D1 is SQLite, so the real queries run against the real schema. */
 function database(): Env["DB"] {
@@ -20,7 +20,7 @@ let env: Env, run: ReturnType<typeof vi.fn>;
 const free = { limit: async () => ({ success: true }) };
 beforeEach(() => {
   run = vi.fn(async () => ({ choices: [{ message: { content: '{"replies":["Yes","Why?"]}' } }], usage: { total_tokens: 400 } }));
-  env = { AI: { run } as never, DB: database(), NEW_DEVICES: free, ASKS: free, DAILY_TOKENS: 1_000_000, DAILY_DEVICES: 3, DAILY_SECONDS: 100_000 };
+  env = { AI: { run } as never, DB: database(), NEW_DEVICES: free, ASKS: free, VISITS: free, DAILY_TOKENS: 1_000_000, DAILY_DEVICES: 3, DAILY_SECONDS: 100_000 };
 });
 
 const call = (path: string, { method = "POST", token, body, ip = "1.1.1.1" }: { method?: string; token?: string; body?: unknown; ip?: string } = {}) => {
@@ -29,6 +29,37 @@ const call = (path: string, { method = "POST", token, body, ip = "1.1.1.1" }: { 
 };
 const device = async () => ((await (await call("/api/device")).json()) as { token: string }).token;
 const question = { feature: "reply", text: "Can we ship Thursday?", name: "Sam", lang: "en" };
+
+describe("every answer", () => {
+  const paths: [string, string, number][] = [["GET", "/api/usage", 401], ["GET", "/api/nothing", 404], ["GET", "/download/constructor", 404], ["OPTIONS", "/api/ask", 404]];
+  it("carries the safety headers and lets no other website read it", async () => {
+    for (const [method, path, status] of paths) {
+      const response = await call(path, { method });
+      expect(response.status).toBe(status);
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(response.headers.get("strict-transport-security")).toContain("max-age=");
+      expect(response.headers.get("content-security-policy")).toContain("default-src 'none'");
+      expect(response.headers.get("access-control-allow-origin")).toBeNull();
+    }
+  });
+  it("is limited per network, before the database is touched", async () => {
+    const limit = vi.fn(async () => ({ success: false }));
+    env.VISITS = { limit };
+    env.DB = { prepare: () => { throw new Error("touched"); } } as never;
+    for (const [method, path] of [["GET", "/api/usage"], ["DELETE", "/api/device"], ["POST", "/api/device"], ["POST", "/api/ask"], ["GET", "/download/mac"]] as const) expect((await call(path, { method, token: "0".repeat(64) })).status).toBe(429);
+    expect(limit).toHaveBeenCalledWith({ key: "1.1.1.1" });
+  });
+  it("refuses a token sent without https", async () => {
+    expect((await worker.fetch(new Request("http://trywest.app/api/usage"), env)).status).toBe(403);
+  });
+  it("counts a whole network as one", () => {
+    const of = (ip: string) => networkOf(new Request("https://trywest.app", { headers: { "cf-connecting-ip": ip } }));
+    expect(of("203.0.113.9")).toBe("203.0.113.9");
+    expect(of("2001:db8:1:2:3:4:5:6")).toBe(of("2001:0DB8:1:2::9"));
+    expect(of("2001:db8::1")).toBe("2001:db8:0:0");
+    expect(of("2001:db8:1:3::1")).not.toBe(of("2001:db8:1:2::1"));
+  });
+});
 
 describe("the free AI", () => {
   it("answers and counts", async () => {

@@ -34,25 +34,51 @@ const textOf = (part: GmailPart, type: string): string | null => {
 };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", "#39": "'" };
-const plain = (html: string) =>
-  html
-    .replace(/<(style|script|head)\b[\s\S]*?<\/\1\s*>/gi, "")
-    .replace(/<br\s*\/?>|<\/(?:p|div|tr|li|h\d)\s*>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&(#39|\w+);/g, (whole, name: string) => ENTITIES[name] ?? whole);
+/** More than anyone writes. Strangers decide how long an email is, so West stops reading here. */
+const LONGEST = 400_000;
+
+/** The words of an HTML email. Goes through it once, so no email can keep West busy for long. */
+function plain(html: string): string {
+  // Only A to Z, because other letters can change length and move everything after them.
+  const small = html.replace(/[A-Z]+/g, part => part.toLowerCase()), gone = new Set<string>();
+  /** The next one, asked for only once when there is none. */
+  const find = (what: string, from: number) => {
+    if (gone.has(what)) return -1;
+    const at = small.indexOf(what, from);
+    if (at < 0) gone.add(what);
+    return at;
+  };
+  let words = "", at = 0;
+  while (at < html.length) {
+    const open = html.indexOf("<", at), close = open < 0 ? -1 : find(">", open);
+    if (close < 0) { words += html.slice(at); break; }
+    words += html.slice(at, open);
+    at = close + 1;
+    if (small.startsWith("<!--", open)) { const end = find("-->", open + 4); if (end >= 0) at = end + 3; continue; }
+    const [, slash, name] = /^<(\/?)([a-z][a-z0-9]*)/.exec(small.slice(open, open + 12)) ?? [];
+    if (name === "br" || (slash && /^(?:p|div|tr|li|h\d)$/.test(name!))) words += "\n";
+    if (!slash && (name === "style" || name === "script" || name === "head")) {
+      const end = find(`</${name}`, at), after = end < 0 ? -1 : find(">", end);
+      if (after >= 0) at = after + 1;
+    }
+  }
+  return words.replace(/&(#39|\w{1,8});/g, (whole, name: string) => ENTITIES[name] ?? whole);
+}
 
 /** Drops the quoted conversation under a reply and tidies the space. */
 export function cleanBody(text: string): string {
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
   const quote = lines.findIndex((line, i) => /^>/.test(line) && lines.slice(i, i + 3).every(next => /^>|^\s*$/.test(next)));
   const kept = quote > 0 ? lines.slice(0, /wrote:\s*$|schrieb|escribió|escreveu|yazdı|:\s*$/.test(lines[quote - 1]!) ? quote - 1 : quote) : lines;
-  return kept.join("\n").replace(/[ \t\u00a0]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 20_000);
+  return kept.map(line => line.trimEnd()).join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 20_000);
 }
 
 export interface RawMail { id: string; threadId: string; receivedAt: number; from: string; replyTo: string; subject: string; messageHeader: string; text: string | null; html: string | null; listed: boolean; autoSubmitted: string; precedence: string }
 
 /** One shape for mail, wherever it came from. */
-export function mailFrom(raw: RawMail): Mail {
+export function mailFrom(mail: RawMail): Mail {
+  const short = (value: string) => value.slice(0, 1000);
+  const raw = { ...mail, from: short(mail.from), replyTo: short(mail.replyTo), subject: short(mail.subject), messageHeader: short(mail.messageHeader) };
   const automated =
     raw.listed ||
     /^(?!no$)./i.test(raw.autoSubmitted) ||
@@ -65,7 +91,7 @@ export function mailFrom(raw: RawMail): Mail {
     from: raw.from.replace(/\s*<[^>]*>\s*$/, "").replace(/^"|"$/g, "") || addressOf(raw.from),
     replyTo: addressOf(raw.replyTo || raw.from),
     subject: raw.subject,
-    body: cleanBody(raw.text ?? plain(raw.html ?? "")),
+    body: cleanBody((raw.text ?? plain((raw.html ?? "").slice(0, LONGEST))).slice(0, LONGEST)),
     receivedAt: raw.receivedAt,
     automated,
   };

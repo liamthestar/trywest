@@ -50,8 +50,12 @@ export class Calendar {
   async #load(link: string): Promise<string> {
     const response = await this.get(link, { signal: AbortSignal.timeout(30_000), redirect: "follow" });
     if (!response.ok || !response.url.startsWith("https:")) throw new WestError({ code: "calendar" }, response.status);
-    const text = await response.text();
-    if (text.length > LARGEST || !text.trimStart().startsWith("BEGIN:VCALENDAR")) throw new WestError({ code: "calendar" });
+    const parts: Uint8Array[] = [];
+    let size = 0;
+    // Stops while it loads, not after, so a huge file can't fill the memory.
+    for await (const part of response.body ?? []) { size += part.length; if (size > LARGEST) throw new WestError({ code: "calendar" }); parts.push(part); }
+    const text = new TextDecoder().decode(Buffer.concat(parts));
+    if (!text.trimStart().startsWith("BEGIN:VCALENDAR")) throw new WestError({ code: "calendar" });
     return text;
   }
 

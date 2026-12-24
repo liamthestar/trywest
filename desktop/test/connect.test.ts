@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { emptyState } from "@west/shared/core/state";
 import { describe, expect, it, vi } from "vitest";
 import { Chat } from "../src/main/chat";
-import { calendarLink, eventsBetween } from "../src/main/connect/calendar";
+import { Calendar, calendarLink, eventsBetween } from "../src/main/connect/calendar";
 import { serversFor } from "../src/main/connect/email";
 import { onlyReads } from "../src/main/connect/tools";
 import type { Mail } from "../src/main/mail";
@@ -13,6 +13,15 @@ import { Store, type Seal } from "../src/main/store";
 const file = () => join(mkdtempSync(join(tmpdir(), "west-")), "west.json");
 
 describe("a calendar", () => {
+  it("stops loading a file that never ends", async () => {
+    let sent = 0, saved: string | null = null;
+    const body = new ReadableStream<Uint8Array>({ pull(controller) { sent++; controller.enqueue(new Uint8Array(1_000_000)); } });
+    const response = Object.defineProperty(new Response(body), "url", { value: "https://example.com/a.ics" });
+    const calendar = new Calendar({ get: () => null, set: (_name: string, value: string | null) => { saved = value; } } as never, async () => response);
+    await expect(calendar.connect("https://example.com/a.ics")).rejects.toThrow();
+    expect(sent).toBeLessThan(20);
+    expect(saved).toBeNull();
+  });
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0",
     "BEGIN:VEVENT", "UID:standup", "DTSTART:20261201T090000Z", "DTEND:20261201T091500Z", "RRULE:FREQ=DAILY", "EXDATE:20261223T090000Z", "SUMMARY:Standup", "END:VEVENT",
     "BEGIN:VEVENT", "UID:standup", "RECURRENCE-ID:20261224T090000Z", "DTSTART:20261224T110000Z", "DTEND:20261224T111500Z", "SUMMARY:Late standup", "END:VEVENT",

@@ -10,6 +10,8 @@ export interface Env {
   DB: Database;
   NEW_DEVICES: Limiter;
   ASKS: Limiter;
+  /** Everything one network asks for, whatever it is. */
+  VISITS: Limiter;
   DAILY_TOKENS: number;
   DAILY_DEVICES: number;
   /** The most seconds of calls West writes down for everyone in one day. */
@@ -21,6 +23,21 @@ const FEATURES: readonly Feature[] = ["mail", "notes", "reply", "chat"];
 const HEARING = "@cf/openai/whisper-large-v3-turbo";
 const LANGS: readonly Lang[] = ["en", "de", "es", "pt", "tr", "ja", "zh"];
 
+/** For answers that aren't web pages. No other website is allowed to read them, so there are no CORS headers on purpose. */
+const SAFE: Record<string, string> = {
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "no-referrer",
+};
+/** One home or office. With the newer kind of address, each one gets billions, so only its first half counts. */
+export function networkOf(request: Request): string {
+  const address = request.headers.get("cf-connecting-ip") ?? "unknown";
+  if (!address.includes(":")) return address;
+  const [start = "", end] = address.split("::"), first = start.split(":").filter(Boolean), last = end?.split(":").filter(Boolean) ?? [];
+  return [...first, ...Array<string>(end === undefined ? 0 : Math.max(0, 8 - first.length - last.length)).fill("0"), ...last].slice(0, 4).map(part => part.replace(/^0+(?=.)/, "").toLowerCase()).join(":");
+}
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { "cache-control": "no-store" } });
 const hash = async (text: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const today = () => new Date().toISOString().slice(0, 10);
@@ -29,7 +46,7 @@ const addDaily = (env: Env, what: string, amount: number) =>
   env.DB.prepare("INSERT INTO daily (day, what, total) VALUES (?1, ?2, ?3) ON CONFLICT (day, what) DO UPDATE SET total = total + ?3 RETURNING total").bind(today(), what, amount);
 
 async function newDevice(request: Request, env: Env): Promise<Response> {
-  const network = request.headers.get("cf-connecting-ip") ?? "unknown";
+  const network = networkOf(request);
   if (!(await env.NEW_DEVICES.limit({ key: network })).success) return json({ error: "busy" }, 429);
   const count = await addDaily(env, `network:${await hash(`${today()} ${network}`)}`, 1).first<{ total: number }>();
   if (!count || count.total > env.DAILY_DEVICES) return json({ error: "busy" }, 429);
@@ -158,22 +175,31 @@ async function download(file: string): Promise<Response> {
   return go(RELEASES);
 }
 
+async function answer(request: Request, env: Env): Promise<Response> {
+  const { pathname, protocol, hostname } = new URL(request.url), route = `${request.method} ${pathname}`;
+  // A device's token must never travel unlocked.
+  if (protocol === "http:" && hostname === "trywest.app") return json({ error: "https only" }, 403);
+  try {
+    if (!(await env.VISITS.limit({ key: networkOf(request) })).success) return json({ error: "busy" }, 429);
+    if (route === "POST /api/device") return await newDevice(request, env);
+    if (route === "POST /api/ask") return await ask(request, env);
+    if (route === "POST /api/hear") return await hear(request, env);
+    if (route === "DELETE /api/device") return await forget(request, env);
+    if (route === "GET /api/usage") return await usage(request, env);
+    const file = Object.hasOwn(INSTALLERS, pathname) ? INSTALLERS[pathname] : undefined;
+    if (file && (request.method === "GET" || request.method === "HEAD")) return await download(file);
+    return json({ error: "not found" }, 404);
+  } catch (error) {
+    // The message only: what people send never goes in the logs.
+    console.error("api", route, error instanceof Error ? error.message.slice(0, 200) : "unknown");
+    return json({ error: "server" }, 503);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url), route = `${request.method} ${pathname}`;
-    try {
-      if (route === "POST /api/device") return await newDevice(request, env);
-      if (route === "POST /api/ask") return await ask(request, env);
-      if (route === "POST /api/hear") return await hear(request, env);
-      if (route === "DELETE /api/device") return await forget(request, env);
-      if (route === "GET /api/usage") return await usage(request, env);
-      const file = INSTALLERS[pathname];
-      if (file && (request.method === "GET" || request.method === "HEAD")) return await download(file);
-      return json({ error: "not found" }, 404);
-    } catch (error) {
-      // The message only: what people send never goes in the logs.
-      console.error("api", route, error instanceof Error ? error.message.slice(0, 200) : "unknown");
-      return json({ error: "server" }, 503);
-    }
+    const response = await answer(request, env);
+    for (const [name, value] of Object.entries(SAFE)) response.headers.set(name, value);
+    return response;
   },
 };

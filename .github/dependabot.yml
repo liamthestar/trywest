@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # One pull request a month with every update in it. Security fixes come sooner once Dependabot alerts are on.
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups: { packages: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }

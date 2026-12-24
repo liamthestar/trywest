@@ -170,4 +170,12 @@ export function Legal({ id, owner }: { id: keyof typeof DOCS; owner: Owner }) {
   );
 }
 
+export const Lost = () => (
+  <div className="legal">
+    <header><a className="brand" href="/"><Logo size={27} /></a></header>
+    <main><h1>This page doesn't exist</h1><p><a href="/">Go to West's home page</a></p></main>
+    <footer className="foot"><LegalLinks /></footer>
+  </div>
+);
+
 export const LegalLinks = () => <nav aria-label="Legal">{(Object.keys(DOCS) as (keyof typeof DOCS)[]).map(id => <a key={id} href={`/${id}`}>{DOCS[id].title}</a>)}<a href="/licenses.txt">Open source</a></nav>;

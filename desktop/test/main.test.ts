@@ -1,10 +1,11 @@
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { simpleParser } from "mailparser";
 import { describe, expect, it, vi } from "vitest";
 import { readShim } from "../src/main/ai/find";
 import { Inbox } from "../src/main/inbox";
-import { addressOf, cleanBody, hasGap, makeReply, readMessage, type Mail } from "../src/main/mail";
+import { addressOf, cleanBody, hasGap, mailFrom, makeReply, readMessage, type Mail } from "../src/main/mail";
 import { meetingEvent } from "../src/main/meeting";
 import { Store } from "../src/main/store";
 
@@ -57,6 +58,24 @@ describe("reading mail", () => {
   });
   it("keeps a mail that is only a quote", () => expect(cleanBody("> hi")).toBe("> hi"));
   it("spots gaps", () => { expect(hasGap("See you [day]")).toBe(true); expect(hasGap("See you Friday")).toBe(false); });
+});
+
+describe("email made to cause trouble", () => {
+  const read = (html: string | null, text: string | null = null) => mailFrom({ id: "1", threadId: "", receivedAt: 0, from: "a@b.com", replyTo: "", subject: "x", messageHeader: "", text, html, listed: false, autoSubmitted: "", precedence: "" }).body;
+  it("reads the words and leaves out code, styles and comments", () => {
+    expect(read('<HEAD><title>no</title></HEAD><style>p{}</style><!-- <b>hidden</b> --><p>İki &amp; <b>üç</b></P>4<br/>5<script>alert("1")</script >&nbsp;end')).toBe("İki & üç\n4\n5 end");
+    expect(read("1 < 2, she said")).toBe("1 < 2, she said");
+    expect(read("a <script>b")).toBe("a b");
+  });
+  it("is read quickly, whatever is in it", async () => {
+    const started = Date.now();
+    for (const piece of ["<", "<br", "<style ", "<script>", "<!--", "</p", "<div>", "&", "\n", " ", " \n", ">\n", "\r", "<style></style"]) {
+      const long = piece.repeat(400_000 / piece.length);
+      read(long); read(null, long);
+      await simpleParser(Buffer.from(`From: a@b.com\r\nContent-Type: text/html\r\n\r\n${long}`), { skipHtmlToText: true, skipTextToHtml: true, skipImageLinks: true });
+    }
+    expect(Date.now() - started).toBeLessThan(8000);
+  }, 60_000);
 });
 
 describe("the inbox", () => {

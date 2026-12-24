@@ -5,6 +5,12 @@ files: [out/**, package.json]
 extraResources: [{ from: out/licenses.txt, to: licenses.txt }]
 # West's own code and libraries are bundled into out/.
 asar: true
+# Nobody can start West as a plain Node program or slip other code into it. The inspect switch stays, because the tests of the finished app need it.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
 mac:
   category: public.app-category.productivity
   # People download the dmg. West updates itself from the zip.

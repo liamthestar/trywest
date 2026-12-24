@@ -5,12 +5,13 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "routes": [{ "pattern": "trywest.app/*", "zone_name": "trywest.app" }],
-  "assets": { "directory": "dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/download/*"] },
+  "assets": { "directory": "dist", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/download/*"] },
   "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "DB", "database_name": "west", "database_id": "0a16c663-e016-49fe-9938-bb7df94e1520" }],
   "ratelimits": [
     { "name": "NEW_DEVICES", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } },
-    { "name": "ASKS", "namespace_id": "7302", "simple": { "limit": 20, "period": 60 } }
+    { "name": "ASKS", "namespace_id": "7302", "simple": { "limit": 20, "period": 60 } },
+    { "name": "VISITS", "namespace_id": "7303", "simple": { "limit": 300, "period": 60 } }
   ],
   "vars": {
     // The most tokens everyone on the free AI can use in one day, so a flood of fake devices can't run up a bill.
@@ -20,5 +21,7 @@
     // The most seconds of calls West writes down in one day for everyone. 20 hours costs about $0.60; raise it as people join.
     "DAILY_SECONDS": 72000
   },
+  // The API refuses requests without https, so local development has to count as https.
+  "dev": { "upstream_protocol": "https" },
   "observability": { "enabled": true }
 }

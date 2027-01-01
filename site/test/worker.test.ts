@@ -190,6 +190,12 @@ describe("chat", () => {
     expect(sent).toContain("What's on today?");
     expect(sent).toContain("calendar.list");
   });
+  it("lets a bot be itself, whatever a window sends", async () => {
+    const token = await device(), ask = (bot: unknown) => call("/api/ask", { token, body: { feature: "chat", text: "", chat: "Sam: hi", name: "Sam", lang: "en", bot } });
+    await ask({ name: "Fuzz", job: "Plans my day", others: ["Ann", 4] });
+    expect(JSON.stringify(run.mock.calls[0])).toContain("You are Fuzz,");
+    for (const odd of [null, 7, "x", {}, { name: {}, job: [], others: "no" }]) expect((await ask(odd)).status).toBe(200);
+  });
   it("needs a question", async () => {
     expect((await call("/api/ask", { token: await device(), body: { feature: "chat", text: "something" } })).status).toBe(400);
   });

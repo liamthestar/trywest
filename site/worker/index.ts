@@ -1,4 +1,5 @@
 import { BUDDY_OWN_AI_HOURS, planFor } from "@west/shared/core/plans";
+import { MAX_JOB } from "@west/shared/core/bots";
 import { buildPrompt, MAX_CHAT, MAX_INPUT, MAX_TOOLS, roughTokens } from "@west/shared/core/prompts";
 import type { Feature, Lang, PlanId } from "@west/shared/core/types";
 
@@ -83,8 +84,8 @@ async function ask(request: Request, env: Env): Promise<Response> {
   if (!(await env.ASKS.limit({ key: device.id })).success) return json({ error: "busy" }, 429);
 
   // Checked before reading, so nobody can send a huge body. Six bytes is the most one character can take in JSON.
-  if (Number(request.headers.get("content-length") ?? Infinity) > (MAX_INPUT + MAX_CHAT + MAX_TOOLS) * 6 + 2000) return json({ error: "too long" }, 413);
-  const body = (await request.json().catch(() => null)) as { feature?: unknown; text?: unknown; name?: unknown; lang?: unknown; chat?: unknown; tools?: unknown } | null;
+  if (Number(request.headers.get("content-length") ?? Infinity) > (MAX_INPUT + MAX_CHAT + MAX_TOOLS + MAX_JOB) * 6 + 2000) return json({ error: "too long" }, 413);
+  const body = (await request.json().catch(() => null)) as { feature?: unknown; text?: unknown; name?: unknown; lang?: unknown; chat?: unknown; tools?: unknown; bot?: unknown } | null;
   const feature = FEATURES.find(f => f === body?.feature), lang = LANGS.find(l => l === body?.lang) ?? "en";
   const words = (value: unknown) => (typeof value === "string" ? value : "");
   if (!feature || typeof body?.text !== "string" || !(feature === "chat" ? words(body.chat) : body.text).trim()) return json({ error: "request" }, 400);
@@ -93,7 +94,9 @@ async function ask(request: Request, env: Env): Promise<Response> {
   const spent = await env.DB.prepare("SELECT total FROM daily WHERE day = ?1 AND what = 'tokens'").bind(today()).first<{ total: number }>();
   if ((spent?.total ?? 0) >= env.DAILY_TOKENS) return json({ error: "busy" }, 429);
 
-  const { system, user } = buildPrompt(feature, { text: body.text, name: words(body.name), lang, chat: words(body.chat), tools: words(body.tools) });
+  const made = typeof body.bot === "object" && body.bot !== null ? (body.bot as { name?: unknown; job?: unknown; others?: unknown }) : null;
+  const bot = made ? { name: words(made.name), job: words(made.job), others: Array.isArray(made.others) ? made.others.map(words) : [] } : undefined;
+  const { system, user } = buildPrompt(feature, { bot, text: body.text, name: words(body.name), lang, chat: words(body.chat), tools: words(body.tools) });
   const answer = readOutput(await env.AI.run(MODEL, { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_completion_tokens: 2000, chat_template_kwargs: { enable_thinking: false } }));
   const tokens = answer.tokens || roughTokens(system, user, answer.text);
   await env.DB.batch([

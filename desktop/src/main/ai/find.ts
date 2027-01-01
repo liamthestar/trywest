@@ -46,4 +46,14 @@ export function findProgram(name: string): Program | null {
   return null;
 }
 
+/** West's own copies of the apps, for people who didn't have them. */
+let downloaded: (name: string) => string | null = () => null;
+export const useDownloads = (find: typeof downloaded) => { downloaded = find; };
+
+/** The person's own copy comes first, because they chose it. */
+export function findApp(name: string): Program | null {
+  const own = findProgram(name), copy = own ? null : downloaded(name);
+  return own ?? (copy ? { file: copy, before: [] } : null);
+}
+
 export const searchPath = () => folders().join(delimiter);

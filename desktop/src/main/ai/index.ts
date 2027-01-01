@@ -1,28 +1,45 @@
 import { aiAllowed } from "@west/shared/core/health";
 import { buildPrompt, MAX_INPUT, readAnswer, type Answers, type AskInput } from "@west/shared/core/prompts";
-import type { Feature, ProviderId } from "@west/shared/core/types";
-import type { AppProvider, BuddyTime, KeyProvider } from "../../bridge";
+import type { Bot, Feature, ProviderId } from "@west/shared/core/types";
+import type { AppProvider, BuddyTime, KeyProvider, LocalProvider, ModelChoice } from "../../bridge";
 import { BUDDY_OWN_AI_HOURS, planFor } from "@west/shared/core/plans";
 import { API_URL } from "../config";
 import { WestError } from "../problem";
 import type { Secrets } from "../secrets";
 import type { Store } from "../store";
-import { askApp } from "./apps";
+import { appModels, APPS, askApp } from "./apps";
 import { askKey, KEY_NAMES } from "./keys";
+import { Local, LOCAL_NAMES } from "./local";
 
 const DEVICE = "west-device";
 /** Who receives the text, for the log. */
-const COMPANY: Record<ProviderId, string> = { west: "West (Cloudflare)", claude: "Anthropic", "anthropic-key": "Anthropic", codex: "OpenAI", "openai-key": "OpenAI", grok: "xAI", "xai-key": "xAI", "gemini-key": "Google" };
+const COMPANY: Record<ProviderId, string> = { west: "West (Cloudflare)", claude: "Anthropic", "anthropic-key": "Anthropic", codex: "OpenAI", "openai-key": "OpenAI", grok: "xAI", "xai-key": "xAI", "gemini-key": "Google", opencode: "OpenCode", ollama: "Ollama (this computer)", lmstudio: "LM Studio (this computer)", custom: "Your server" };
 
 export class Ai {
-  constructor(private store: Store, private secrets: Secrets) {}
+  readonly local: Local;
+  constructor(private store: Store, private secrets: Secrets) { this.local = new Local(secrets); }
+
+  /** Who thinks for West, or for one bot. In health information mode everyone uses the AI the person has an agreement for. */
+  brain(bot?: Bot): { provider: ProviderId; model: string } {
+    const { provider, models, health } = this.store.state.settings, own = health ? null : bot?.provider;
+    const chosen = own ?? provider, model = (own && bot!.model) || models[chosen] || "";
+    // It ends up on a command line, so it has to look like a name.
+    return { provider: chosen, model: /^[\w][\w.:/@-]*$/.test(model) ? model : "" };
+  }
+
+  /** The models an AI offers. Empty when there's nothing to choose. */
+  async models(id: ProviderId): Promise<ModelChoice[]> {
+    if (Object.hasOwn(APPS, id)) return appModels(id as AppProvider);
+    if (Object.hasOwn(LOCAL_NAMES, id)) return ((await this.local.models(id as LocalProvider)) ?? []).map(name => ({ id: name, name }));
+    return [];
+  }
 
   /** Asks whichever AI is chosen, counts it, and returns an answer that has been checked. */
-  async ask<F extends Feature>(feature: F, text: string, more: Pick<AskInput, "chat" | "tools"> = {}): Promise<Answers[F]> {
-    const { provider, name, lang } = this.store.state.settings;
-    if (!aiAllowed(this.store.state.settings)) throw new WestError({ code: "health" });
-    const input = { text: text.slice(0, MAX_INPUT), name, lang, ...more };
-    this.store.act({ type: "log", entry: { at: Date.now(), what: "ai", where: COMPANY[provider], size: input.text.length + (more.chat?.length ?? 0) } });
+  async ask<F extends Feature>(feature: F, text: string, more: Pick<AskInput, "chat" | "tools"> & { bot?: Bot; others?: string[] } = {}): Promise<Answers[F]> {
+    const { name, lang } = this.store.state.settings, { bot, others, ...rest } = more, { provider, model } = this.brain(bot);
+    if (!aiAllowed({ ...this.store.state.settings, provider })) throw new WestError({ code: "health" });
+    const input = { text: text.slice(0, MAX_INPUT), name, lang, ...rest, ...(bot ? { bot: { name: bot.name, job: bot.job, others } } : {}) };
+    this.store.act({ type: "log", entry: { at: Date.now(), what: "ai", where: provider === "ollama" && /[:-]cloud$/.test(model) ? "Ollama (cloud)" : COMPANY[provider], size: input.text.length + (more.chat?.length ?? 0) } });
     let answer: { text: string; tokens: number };
     if (provider === "west") answer = await this.#askWest(feature, input);
     else {
@@ -32,7 +49,8 @@ export class Ai {
         const key = this.secrets.get(id);
         if (!key) throw new WestError({ code: "signin", name: KEY_NAMES[id] });
         answer = await askKey(id, key, system, user);
-      } else answer = await askApp(provider as AppProvider, system, user);
+      } else if (provider in LOCAL_NAMES) answer = await this.local.ask(provider as LocalProvider, model, system, user);
+      else answer = await askApp(provider as AppProvider, system, user, model);
     }
     this.store.act({ type: "usage/add", entry: { at: Date.now(), feature, provider, tokens: answer.tokens } });
     const read = readAnswer(feature, answer.text);

@@ -25,6 +25,9 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # electron-builder leaves pull requests unsigned, and West refuses an unsigned update. The signature is a local one (identity "-"), so no certificate is exposed.
+      CSC_FOR_PULL_REQUEST: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4

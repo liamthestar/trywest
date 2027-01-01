@@ -1,0 +1,95 @@
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "./landing.js";
+
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+@theme {
+  --color-*: initial;
+  --color-page: #faf9f5;
+  --color-sand: #f2efe9;
+  --color-card: #fffefb;
+  --color-ink: #191918;
+  --color-soft: #6e6d68;
+  --color-line: rgb(25 25 24 / .08);
+  --color-clay: #d97757;
+  /* The accent, dark enough to read as text. */
+  --color-rust: #a84a2a;
+  --color-blush: #f8e6de;
+  --color-leaf: #2f6b45;
+  --color-mint: #e3eee3;
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --ease-calm: cubic-bezier(.2, .7, .2, 1);
+  --shadow-lift: 0 1px 2px rgb(25 25 24 / .04), 0 12px 32px -12px rgb(25 25 24 / .12);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(.2, .7, .2, 1);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; interpolate-size: allow-keywords; }
+  body { background: var(--color-page); color: var(--color-ink); color-scheme: light; overflow-x: clip; }
+  button, summary, select, label[for] { cursor: pointer; }
+  h1, h2 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -.028em; line-height: 1.04; text-wrap: balance; }
+  h3 { font-weight: 600; letter-spacing: -.012em; }
+  p, li { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-rust); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
+  .icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium whitespace-nowrap transition active:scale-[.98]; }
+  .btn-ink { @apply bg-ink text-page hover:bg-[#33322f]; }
+  .btn-line { @apply border border-line bg-card hover:border-ink/25; }
+  .btn-ghost { @apply hover:bg-ink/5; }
+  .card { @apply overflow-hidden rounded-[20px] border border-line bg-sand; }
+  .ui { @apply rounded-[14px] border border-line bg-card; }
+  .tag { @apply inline-flex items-center gap-1 rounded-full border border-line bg-sand px-2.5 py-0.5 text-[13px] text-soft whitespace-nowrap; }
+  .lead { @apply text-[17px] leading-relaxed text-soft; }
+  .h2 { @apply text-[clamp(2.25rem,5vw,3.5rem)]; }
+  .diff { @apply flex gap-2.5 rounded-lg bg-mint px-3 py-2.5 font-mono text-[13px] leading-snug text-leaf; }
+  .diff::before { content: "+"; font-weight: 700; }
+  .was { @apply flex gap-2.5 px-3 py-1.5 font-mono text-[13px] leading-snug text-soft; }
+  .was::before { content: " "; white-space: pre; }
+  .ticks { @apply grid gap-2.5 text-[15px] leading-snug; }
+  .ticks > li { @apply flex gap-2.5; }
+  .ticks .icon { @apply mt-px text-rust; }
+  .seg > button { @apply min-h-11 rounded-full px-4 text-[14px] font-medium whitespace-nowrap text-soft transition hover:text-ink; }
+  .seg > [aria-selected="true"], .seg > [aria-pressed="true"] { @apply bg-card text-ink shadow-[0_1px_2px_rgb(25_25_24/.1),0_0_0_1px_rgb(25_25_24/.06)]; }
+  .bot { @apply min-h-11 rounded-full border border-line bg-card px-1.5 text-[14px] font-medium text-soft transition hover:border-ink/25 hover:text-ink sm:px-4; }
+  .bot[aria-pressed="true"] { @apply border-ink bg-ink text-page; }
+  .field { @apply min-h-12 w-full rounded-full border border-ink/15 bg-card px-5 text-[16px] transition hover:border-ink/30; }
+  .tool { @apply grid size-11 place-items-center rounded-full text-soft transition hover:bg-ink/5 hover:text-ink; }
+  .foot a { @apply inline-flex min-h-11 min-w-11 items-center text-[15px] text-soft transition hover:text-ink; }
+  .tag[data-tone="ask"] { @apply bg-blush text-rust; }
+  .tag[data-tone="done"] { @apply bg-mint text-leaf; }
+  /* West's shadow runs off the picture, so it fades out before the edge. */
+  .west { mask: linear-gradient(to left, transparent 3%, #000 20%); }
+}
+
+/* A change arrives: it settles in once, then stays put. */
+.fresh { animation: fresh 240ms var(--ease-calm); }
+@keyframes fresh { from { opacity: 0; transform: translateY(6px); } }
+.lit { animation: lit 1.8s 500ms var(--ease-calm) backwards; }
+@keyframes lit { from { background: transparent; } 35% { background: #c3dfc6; } }
+
+/* The edit buttons wait for the pointer, but only where there is one. */
+@media (hover: hover) {
+  .fact .tools { opacity: 0; transition: opacity 180ms; }
+  .fact:hover .tools, .fact:focus-within .tools { opacity: 1; }
+}
+
+details::details-content { height: 0; overflow: clip; transition: height 240ms var(--ease-calm), content-visibility 240ms allow-discrete; }
+details[open]::details-content { height: auto; }
+summary { list-style: none; } summary::-webkit-details-marker { display: none; }
+summary .icon { transition: rotate 200ms var(--ease-calm); } [open] > summary .icon { rotate: 45deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after, ::details-content { animation: none !important; transition: none !important; }
+}

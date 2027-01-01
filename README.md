@@ -6,6 +6,7 @@ The assistant that talks to you first. West opens with your computer, writes you
 | --- | --- |
 | `desktop` | The app (Electron and React) |
 | `site` | The website and free AI server (Cloudflare Worker, D1, Workers AI) |
+| `home` | The home page on trywest.app: plain HTML and Tailwind |
 | `shared` | Rules, prompts, seven languages and artwork used by both |
 
 ## Run it
@@ -30,6 +31,10 @@ The installers aren't signed yet, so macOS and Windows show a warning the first 
 West looks for a newer release on GitHub at the start and every four hours, downloads it, and checks its size and fingerprint. On Windows it goes in the next time West opens. On a Mac the person clicks **Restart to update**, because without an Apple Developer ID the Mac asks for the keychain password after each new version. It can be switched off in Settings.
 
 Every release needs `West-mac.zip` and `West-windows.exe`; the build adds them. The build also lets an old version update itself on a real Mac and Windows computer (`desktop/test/update.mjs`).
+
+## The home page
+
+`home/index.html` is the page, `home/src` has its Tailwind styles and script, and `home/public` its art and fonts. `npm run build -w home` puts the finished page in `home/dist`; `npm run preview -w home` does the same with links that work outside trywest.app. Its styles and script are called `landing.css` and `landing.js`, because the other pages use the live `style.css` and `home.js`. It isn't online yet: `west-site` still serves the old one.
 
 ## Put the site online
 

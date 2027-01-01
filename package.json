@@ -6,7 +6,8 @@
   "workspaces": [
     "shared",
     "desktop",
-    "site"
+    "site",
+    "home"
   ],
   "scripts": {
     "test": "vitest run",

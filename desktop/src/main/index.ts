@@ -2,15 +2,17 @@ import { translate, type Key, type Values, matchLanguage } from "@west/shared/i1
 import { openTasks } from "@west/shared/core/hello";
 import { newId } from "@west/shared/core/state";
 import { dayKey } from "@west/shared/core/time";
-import type { NoteReview } from "@west/shared/core/types";
+import type { NoteReview, ProviderId } from "@west/shared/core/types";
 import { app, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, Notification, powerMonitor, session, shell, Tray } from "electron";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_INPUT } from "@west/shared/core/prompts";
-import { WINDOW_ACTIONS, type AccountDetails, type AccountId, type AppProvider, type Connections as Status, type KeyProvider, type WindowAction } from "../bridge";
+import { WINDOW_ACTIONS, type AccountDetails, type AccountId, type AppProvider, type Connections as Status, type KeyProvider, type ServerDetails, type WindowAction } from "../bridge";
 import trayIcon from "../../resources/tray.png?asset";
 import { Ai } from "./ai";
 import { APPS, appStatus, signIn } from "./ai/apps";
+import { Downloads } from "./ai/download";
+import { useDownloads } from "./ai/find";
 import { KEY_NAMES } from "./ai/keys";
 import { Chat } from "./chat";
 import { API_URL, PANEL_SHORTCUT, UPDATES } from "./config";
@@ -53,10 +55,12 @@ async function start(): Promise<void> {
   // On Windows a new version goes in as West opens. A Mac asks for its password afterwards, so there the person picks the moment.
   if (process.platform === "win32" && store.state.settings.autoUpdate && updater?.state.status === "ready" && !updater.tried && (await updater.install())) { app.quit(); return; }
   const ai = new Ai(store, secrets);
+  const downloads = new Downloads(join(app.getPath("userData"), "ai"), (id, part) => windows.broadcast("download", { id, part }));
+  useDownloads(name => downloads.file(name as AppProvider));
   const gmail = new Gmail(secrets);
   const connected = new Connections(store, secrets, gmail, url => { if (url.startsWith("https://")) void shell.openExternal(url); });
   const inbox = new Inbox(store, ai, connected);
-  const chat = new Chat(store, ai, connected, where => windows.broadcast("looking", where));
+  const chat = new Chat(store, ai, connected, now => windows.broadcast("looking", now));
   const seat = new Seat(() => { if (store.state.meeting?.call?.status !== "full") store.act({ type: "call/status", status: "left" }); });
   if (firstRun) store.act({ type: "settings", patch: { lang: matchLanguage(app.getLocale()) } });
 
@@ -167,6 +171,9 @@ async function start(): Promise<void> {
   const lookForUpdate = () => { if (store.state.settings.autoUpdate) void updater?.check(); };
   setTimeout(lookForUpdate, 15_000);
   setInterval(lookForUpdate, 4 * HOUR);
+  const refreshApps = () => { if (store.state.settings.autoUpdate && !store.state.meeting) void downloads.refresh(); };
+  setTimeout(refreshApps, 60_000);
+  setInterval(refreshApps, 24 * HOUR);
   // Laptops sleep more than they restart, so West also says hello the first time one wakes each day.
   let greetedOn = dayKey(Date.now());
   const wake = () => {
@@ -198,9 +205,11 @@ async function start(): Promise<void> {
     ipcMain.on(channel, (event, ...args) => { if (event.senderFrame && isOurs(event.senderFrame.url)) work(...(args as never[])); });
 
   const connections = async (): Promise<Status> => {
-    const [claude, codex, grok] = await Promise.all((["claude", "codex", "grok"] as const).map(appStatus));
+    const [claude, codex, grok, opencode] = await Promise.all((["claude", "codex", "grok", "opencode"] as const).map(appStatus));
+    const [ollama, lmstudio] = await Promise.all((["ollama", "lmstudio"] as const).map(async id => Boolean((await ai.local.models(id))?.length)));
+    const server = ai.local.custom?.base ?? null;
     const keys = Object.fromEntries(Object.keys(KEY_NAMES).map(id => [id, Boolean(secrets.get(id))])) as Status["keys"];
-    return { apps: { claude: claude!, codex: codex!, grok: grok! }, keys, gmail: gmail.status, email: connected.email.account?.address ?? null, calendar: connected.calendar.connected, notion: connected.sites.connected("notion"), linear: connected.sites.connected("linear") };
+    return { apps: { claude: claude!, codex: codex!, grok: grok!, opencode: opencode! }, local: { ollama: ollama!, lmstudio: lmstudio!, custom: server !== null }, server, keys, gmail: gmail.status, email: connected.email.account?.address ?? null, calendar: connected.calendar.connected, notion: connected.sites.connected("notion"), linear: connected.sites.connected("linear") };
   };
   handle("state", () => store.state);
   listen("act", (action: WindowAction) => { if (!WINDOW_ACTIONS.includes(action?.type)) return; if (action.type === "meeting/end") void endMeeting(); else store.act(action); seen(); });
@@ -210,6 +219,21 @@ async function start(): Promise<void> {
     const status = await signIn(id);
     if (status === "ready") store.act({ type: "settings", patch: { provider: id } });
     return status;
+  }));
+  handle("download-app", (id: AppProvider) => attempt("download", async () => {
+    if (!Object.hasOwn(APPS, id)) throw new Error("no such app");
+    await downloads.get(id);
+    const status = await appStatus(id);
+    const now = status === "signed-out" ? await signIn(id) : status;
+    if (now === "ready") store.act({ type: "settings", patch: { provider: id } });
+    return now;
+  }));
+  handle("models", (id: ProviderId) => ai.models(id));
+  handle("set-server", (details: ServerDetails | null) => attempt("server", async () => {
+    await ai.local.setCustom(details);
+    if (details) store.act({ type: "settings", patch: { provider: "custom" } });
+    else if (store.state.settings.provider === "custom") store.act({ type: "settings", patch: { provider: "west" } });
+    return connections();
   }));
   listen("get-app", (id: AppProvider) => { if (Object.hasOwn(APPS, id)) void shell.openExternal(APPS[id].site); });
   handle("set-key", (id: KeyProvider, key: string | null) => {
@@ -246,7 +270,7 @@ async function start(): Promise<void> {
     if (id === "notion" || id === "linear") await connected.sites.disconnect(id);
     return connections();
   });
-  handle("chat", (words: string) => attempt("ai", () => chat.say(String(words))));
+  handle("chat", (words: string, thread?: string) => attempt("ai", () => chat.say(String(words), typeof thread === "string" ? thread : "")));
   handle("heard", async (sound: ArrayBuffer) => {
     if (!store.state.meeting?.call || store.state.meeting.call.status === "full") return;
     const result = await attempt("ai", () => ai.hear(new Uint8Array(sound)));
@@ -272,6 +296,7 @@ async function start(): Promise<void> {
     await connected.disconnectAll();
     seat.close();
     secrets.clear();
+    downloads.clear();
     if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: false });
     store.reset();
     return null;

@@ -1,9 +1,10 @@
+import type { BotColor, EXTRAS, EYES, MOUTHS, SHAPES, TEXTURES } from "./bots";
 import type { Call } from "./call";
 
 export type Size = "quick" | "normal" | "big";
 export type Lang = "en" | "de" | "es" | "pt" | "tr" | "ja" | "zh";
 export type PlanId = "free" | "gotit" | "busy" | "workaholic";
-export type ProviderId = "west" | "claude" | "codex" | "grok" | "anthropic-key" | "openai-key" | "gemini-key" | "xai-key";
+export type ProviderId = "west" | "claude" | "codex" | "grok" | "opencode" | "ollama" | "lmstudio" | "custom" | "anthropic-key" | "openai-key" | "gemini-key" | "xai-key";
 export type Feature = "mail" | "notes" | "reply" | "chat";
 export type Theme = "system" | "light" | "dark";
 export type SoundId = "off" | "pop" | "marimba" | "bell";
@@ -69,12 +70,40 @@ export interface ChatMessage {
   at: number;
   who: "you" | "west";
   text: string;
+  /** Which chat it's in: a bot's id, or "team". West's own chat has none. */
+  thread?: string;
+  /** The bot that said it. The name is kept for after the bot is gone. */
+  by?: { id: string; name: string };
   /** Where West looked before answering. */
   looked?: string[];
   /** Offers. Nothing happens until the person clicks one. */
   tasks?: { title: string; size: Size; added: boolean }[];
   reply?: { draft: Draft; taken: boolean };
 }
+
+export interface BotLook {
+  texture: (typeof TEXTURES)[number];
+  shape: (typeof SHAPES)[number];
+  color: BotColor;
+  eyes: (typeof EYES)[number];
+  mouth: (typeof MOUTHS)[number];
+  extra: (typeof EXTRAS)[number];
+}
+
+export interface Bot {
+  id: string;
+  name: string;
+  /** What it's for and how it should talk, in the person's words. */
+  job: string;
+  look: BotLook;
+  /** The AI it thinks with. Null follows West's. */
+  provider: ProviderId | null;
+  /** Empty lets the AI choose. */
+  model: string;
+  createdAt: number;
+}
+
+export interface Team { name: string; bots: string[] }
 
 /** One line per time something left this computer or was read from an account. Never what it said. */
 export interface LogEntry { at: number; what: "ai" | "read" | "sent" | "heard"; where: string; size: number }
@@ -85,6 +114,8 @@ export interface Settings {
   theme: Theme;
   sound: SoundId;
   provider: ProviderId;
+  /** The model picked for an AI that offers several. */
+  models: Partial<Record<ProviderId, string>>;
   openAtLogin: boolean;
   /** Gets new versions by itself. */
   autoUpdate: boolean;
@@ -105,6 +136,9 @@ export interface State {
   notes: NoteReview[];
   usage: UsageEntry[];
   chat: ChatMessage[];
+  bots: Bot[];
+  /** Null until the person puts at least two bots together. */
+  team: Team | null;
   log: LogEntry[];
   /** Points ever earned. */
   points: number;
@@ -143,7 +177,11 @@ export type Action =
   | { type: "call/heard"; text: string }
   | { type: "chat/add"; message: ChatMessage }
   | { type: "chat/take"; id: string; index?: number }
-  | { type: "chat/clear" }
+  | { type: "chat/clear"; thread?: string }
+  | { type: "bot/save"; bot: Omit<Bot, "createdAt"> }
+  | { type: "bot/remove"; id: string }
+  | { type: "team/save"; name: string; bots: string[] }
+  | { type: "team/remove" }
   | { type: "log"; entry: LogEntry }
   | { type: "tidy" }
   | { type: "seen" };

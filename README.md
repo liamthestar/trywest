@@ -45,6 +45,21 @@ Build with `VITE_RELEASED=no` to hide the download buttons.
 
 Create an OAuth client of type "Desktop app" in Google Cloud with the Gmail API on. In GitHub, save its ID as the variable `GOOGLE_CLIENT_ID` and its secret as the secret `GOOGLE_CLIENT_SECRET`. Without them the app still works with pasted emails.
 
+## Your own AI
+
+West uses the AI plans people already have, the way OpenBot does: through each company's own app and its own login. West never sees the login.
+
+- **Claude, ChatGPT, Grok and OpenCode** run through Claude Code, Codex, Grok and OpenCode. If one is missing, **Get it** downloads the company's package from npm, checks its fingerprint, and opens the sign-in page. Every tool is switched off when West asks something.
+- **Ollama and LM Studio** show up by themselves while they're open.
+- **Your own server** is any address that speaks OpenAI's format. Without https it has to be on your own network.
+- **API keys** for Claude, OpenAI, Gemini and Grok.
+
+## Bots
+
+A bot has a look, a job in the person's own words, and an AI of its own. The look is drawn from six choices in `desktop/src/renderer/src/lib/body.ts`. A team needs at least two bots (`TEAM_MIN` in `shared/src/core/bots.ts`), so it isn't offered before then. In the team's chat they answer one after another, or only the one called with `@name`.
+
+Bots on West's free AI need the server from this version: run `npm run deploy -w site` before releasing the app.
+
 ## Accounts
 
 People connect their own accounts in the app: email (IMAP and SMTP with an app password), any calendar with a private iCal link, Notion and Linear. West can only read them, except for replies you click Send on.

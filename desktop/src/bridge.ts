@@ -1,15 +1,26 @@
 import type { Action, Draft, NoteReview, ProviderId, State } from "@west/shared/core/types";
 
 /** Why something failed, in a form a window can put into words. */
-export interface Problem { code: "ai" | "signin" | "offline" | "read" | "mail" | "send" | "busy" | "limit" | "health" | "password" | "calendar" | "site" | "delete"; name?: string }
+export interface Problem { code: "ai" | "signin" | "offline" | "read" | "mail" | "send" | "busy" | "limit" | "health" | "password" | "calendar" | "site" | "delete" | "server" | "asleep" | "download"; name?: string }
 export type Result<T> = { ok: true; value: T } | { ok: false; problem: Problem };
 
-export type AppProvider = "claude" | "codex" | "grok";
+export type AppProvider = "claude" | "codex" | "grok" | "opencode";
+export type LocalProvider = "ollama" | "lmstudio" | "custom";
 export type KeyProvider = "anthropic-key" | "openai-key" | "gemini-key" | "xai-key";
 export type AppStatus = "ready" | "signed-out" | "missing";
 
+export interface ModelChoice { id: string; name: string }
+/** A server that talks like OpenAI's. The key is optional. */
+export interface ServerDetails { url: string; key?: string }
+/** What is happening while an answer is on its way: who is at it, and where it's looking. */
+export interface Looking { thread: string; bot: string; where: string }
+
 export interface Connections {
   apps: Record<AppProvider, AppStatus>;
+  /** Whether something answers there and has a model. */
+  local: Record<LocalProvider, boolean>;
+  /** The address of the person's own server. */
+  server: string | null;
   keys: Record<KeyProvider, boolean>;
   gmail: "off" | "disconnected" | "connected";
   /** The address of the connected mailbox. */
@@ -37,12 +48,16 @@ export interface Bridge {
   connections(): Promise<Connections>;
   signIn(id: AppProvider): Promise<Result<AppStatus>>;
   getApp(id: AppProvider): void;
+  /** Gets the company's app, then opens its sign-in page. */
+  downloadApp(id: AppProvider): Promise<Result<AppStatus>>;
+  onDownload(listener: (progress: { id: AppProvider; part: number }) => void): () => void;
+  models(id: ProviderId): Promise<ModelChoice[]>;
+  setServer(details: ServerDetails | null): Promise<Result<Connections>>;
   setKey(id: KeyProvider, key: string | null): Promise<Connections>;
   connectAccount(id: AccountId, details?: AccountDetails): Promise<Result<Connections>>;
   disconnectAccount(id: AccountId): Promise<Connections>;
-  chat(words: string): Promise<Result<null>>;
-  /** Where West is looking right now. Empty when it isn't. */
-  onLooking(listener: (where: string) => void): () => void;
+  chat(words: string, thread?: string): Promise<Result<null>>;
+  onLooking(listener: (now: Looking | null) => void): () => void;
   /** A piece of the call West sits in. */
   heard(sound: ArrayBuffer): Promise<void>;
   showSeat(): void;
@@ -81,6 +96,7 @@ export type WindowAction = Exclude<
 export const WINDOW_ACTIONS: readonly WindowAction["type"][] = [
   "task/add", "task/toggle", "task/remove", "task/tomorrow", "level/celebrated", "draft/edit", "draft/status", "draft/clearSamples",
   "note/remove", "note/take", "meeting/start", "meeting/set", "meeting/extend", "meeting/end", "settings", "chat/take", "chat/clear",
+  "bot/save", "bot/remove", "team/save", "team/remove",
 ];
 
 export type { ProviderId };

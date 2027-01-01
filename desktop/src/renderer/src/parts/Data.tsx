@@ -7,7 +7,7 @@ import { Select } from "@west/shared/ui/uilib/select/select";
 import { Switch } from "@west/shared/ui/uilib/switch/switch";
 import { useEffect, useRef, useState } from "react";
 import { useRequest, useWest } from "../lib/west";
-import { AI_NAMES } from "./Connect";
+import { AI_NAMES } from "../lib/ais";
 
 const KEEP = [0, 7, 30, 90] as const;
 

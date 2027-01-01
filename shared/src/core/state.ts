@@ -1,3 +1,4 @@
+import { MAX_BOTS, readBot, readTeam, TEAM } from "./bots";
 import { levelFor, unlocked } from "./levels";
 import { readCall } from "./call";
 import { HEALTH_AI } from "./health";
@@ -16,6 +17,8 @@ export const emptyState = (): State => ({
   notes: [],
   usage: [],
   chat: [],
+  bots: [],
+  team: null,
   log: [],
   points: 0,
   celebrated: 1,
@@ -30,6 +33,7 @@ export const emptyState = (): State => ({
     theme: "system",
     sound: "pop",
     provider: "west",
+    models: {},
     openAtLogin: true,
     autoUpdate: true,
     panelOpen: true,
@@ -138,8 +142,12 @@ export function applyAction(state: State, action: Action, now: number): State {
       if (!call || !text) return state;
       return { ...state, meeting: { ...state.meeting!, call: { ...call, status: call.status === "asking" ? "on" : call.status, heard: `${call.heard}${call.heard && "\n"}${text}`.slice(-400_000) } } };
     }
-    case "chat/add":
-      return { ...state, chat: [...state.chat, action.message].slice(-80) };
+    case "chat/add": {
+      const { thread } = action.message, same = state.chat.filter(m => m.thread === thread);
+      // Each chat keeps its own last 80, so a busy one can't push out another.
+      const old = new Set(same.slice(0, Math.max(0, same.length - 79)));
+      return { ...state, chat: [...state.chat.filter(m => !old.has(m)), action.message] };
+    }
     case "chat/take": {
       const message = state.chat.find(m => m.id === action.id);
       if (!message) return state;
@@ -153,7 +161,25 @@ export function applyAction(state: State, action: Action, now: number): State {
       return applyAction(change({ tasks: message.tasks!.map((t, i) => (i === action.index ? { ...t, added: true } : t)) }), { type: "task/add", title: task.title, size: task.size }, now);
     }
     case "chat/clear":
-      return state.chat.length ? { ...state, chat: [] } : state;
+      return state.chat.some(m => m.thread === action.thread) ? { ...state, chat: state.chat.filter(m => m.thread !== action.thread) } : state;
+    case "bot/save": {
+      const known = state.bots.find(b => b.id === action.bot?.id);
+      const bot = readBot({ ...action.bot, createdAt: known?.createdAt ?? now }, now);
+      if (!bot || (!known && state.bots.length >= MAX_BOTS)) return state;
+      return { ...state, bots: known ? state.bots.map(b => (b === known ? bot : b)) : [...state.bots, bot] };
+    }
+    case "bot/remove": {
+      const bots = state.bots.filter(b => b.id !== action.id);
+      if (bots.length === state.bots.length) return state;
+      const team = readTeam(state.team, bots);
+      return { ...state, bots, team, chat: state.chat.filter(m => m.thread !== action.id && (team || m.thread !== TEAM)) };
+    }
+    case "team/save": {
+      const team = readTeam(action, state.bots);
+      return team ? { ...state, team } : state;
+    }
+    case "team/remove":
+      return state.team ? { ...state, team: null, chat: state.chat.filter(m => m.thread !== TEAM) } : state;
     case "log":
       return { ...state, log: [...state.log, action.entry].slice(-5000) };
     case "tidy": {
@@ -194,6 +220,8 @@ export function loadState(raw: unknown): State {
   const kept = Object.fromEntries(
     Object.entries(base.settings).map(([key, fallback]) => [key, typeof settings[key] === typeof fallback ? settings[key] : fallback]),
   ) as unknown as Settings;
+  kept.models = Object.fromEntries(Object.entries(isObject(settings.models) ? settings.models : {}).filter(([, model]) => typeof model === "string"));
+  const bots = list<Record<string, unknown>>(raw.bots, () => true).flatMap(bot => readBot(bot, 0) ?? []).slice(0, MAX_BOTS);
   const number = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback);
   const meeting = isObject(raw.meeting) && typeof raw.meeting.endsAt === "number" && isObject(raw.meeting.quiet) ? ({ call: null, ...raw.meeting } as unknown as State["meeting"]) : null;
   const tomorrow = isObject(raw.tomorrow) && typeof raw.tomorrow.taskId === "string" && typeof raw.tomorrow.setOn === "string" ? (raw.tomorrow as unknown as State["tomorrow"]) : null;
@@ -204,6 +232,8 @@ export function loadState(raw: unknown): State {
     notes: list(raw.notes, n => typeof n.id === "string" && ["good", "decisions", "actions", "unclear"].every(key => Array.isArray(n[key]))),
     usage: list(raw.usage, u => typeof u.at === "number" && typeof u.tokens === "number"),
     chat: list(raw.chat, m => typeof m.id === "string" && typeof m.text === "string" && typeof m.at === "number"),
+    bots,
+    team: readTeam(raw.team, bots),
     log: list(raw.log, l => typeof l.at === "number" && typeof l.where === "string"),
     days: Array.isArray(raw.days) ? raw.days.filter(d => typeof d === "string") : [],
     points: number(raw.points, 0),

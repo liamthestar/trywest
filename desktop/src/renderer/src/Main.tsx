@@ -11,6 +11,7 @@ import { LevelUp } from "./parts/LevelUp";
 import { Paywall } from "./parts/Paywall";
 import { UpdateReady } from "./parts/Update";
 import { Points } from "./parts/Points";
+import { Bots } from "./screens/Bots";
 import { Accounts } from "./screens/Accounts";
 import { Chat } from "./screens/Chat";
 import { Journey } from "./screens/Journey";
@@ -21,13 +22,14 @@ import { Start } from "./screens/Start";
 import { Today } from "./screens/Today";
 import { Usage } from "./screens/Usage";
 
-const SCREENS = ["today", "chat", "mail", "meetings", "accounts", "journey", "usage", "settings"] as const satisfies readonly IconName[];
+const SCREENS = ["today", "chat", "bots", "mail", "meetings", "accounts", "journey", "usage", "settings"] as const satisfies readonly IconName[];
 type ScreenId = (typeof SCREENS)[number];
 
 export function Main() {
   const { state, t } = useWest();
   const [screen, setScreen] = useState<ScreenId>("today");
   const [paywall, setPaywall] = useState<"open" | "limit" | null>(null);
+  const [thread, setThread] = useState("");
   const [unsorted, setUnsorted] = useState("");
   const [locking, setLocking] = useState(false);
   useEffect(() => window.west.onScreen(next => { if ((SCREENS as readonly string[]).includes(next)) setScreen(next as ScreenId); }), []);
@@ -48,7 +50,8 @@ export function Main() {
   const seePlans = (limit = false) => setPaywall(limit ? "limit" : "open");
   const body: Record<ScreenId, ReactNode> = {
     today: <Today go={setScreen} />,
-    chat: <Chat onLimit={() => seePlans(true)} go={setScreen} />,
+    chat: <Chat thread={thread} open={setThread} onLimit={() => seePlans(true)} go={setScreen} />,
+    bots: <Bots talk={to => { setThread(to); setScreen("chat"); }} go={setScreen} />,
     mail: <Mail onLimit={() => seePlans(true)} go={setScreen} />,
     accounts: <Accounts />,
     meetings: <Meetings unsorted={unsorted} onLimit={() => seePlans(true)} seePlans={() => seePlans()} />,

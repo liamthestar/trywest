@@ -63,7 +63,8 @@ const MOODS = { ask: ["clay-waiting", "Waiting for you"], done: ["clay-success",
     $("#demo-yes").textContent = s.yes; $("#demo-no").textContent = s.no;
     if (focus) $("#demo-say").focus({ preventScroll: true });
   };
-  const choose = tab => { scene = tab.dataset.scene; step = "ask"; draw(); };
+  const map = relief.of("demo-map"), ground = { price: "free", listing: "listing", brief: "dawn" };
+  const choose = tab => { scene = tab.dataset.scene; step = "ask"; draw(); map?.paint(ground[scene]); };
   tabs.forEach((tab, i) => {
     tab.onclick = () => choose(tab);
     tab.onkeydown = event => {
@@ -103,7 +104,7 @@ $$("[data-on]").forEach(button => {
       if (fact.querySelector("input")) return finish(fact, true);
       const text = fact.querySelector(".text"), input = Object.assign(document.createElement("input"), { value: text.textContent, maxLength: 80, className: "w-full rounded-lg border border-ink/20 bg-page px-2 py-1 text-[16px]" });
       input.setAttribute("aria-label", "Change this line");
-      input.onkeydown = e => { if (e.key === "Enter") finish(fact, true); if (e.key === "Escape") finish(fact, false); if (e.key === "Enter" || e.key === "Escape") button.focus(); };
+      input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); finish(fact, true); } if (e.key === "Escape") finish(fact, false); if (e.key === "Enter" || e.key === "Escape") button.focus(); };
       input.onblur = () => setTimeout(() => finish(fact, true), 120);
       text.hidden = true; text.after(input); input.select();
     } else {
@@ -129,6 +130,7 @@ $$("[data-on]").forEach(button => {
 $$("[data-pay]").forEach(button => {
   button.onclick = () => {
     const yearly = button.dataset.pay === "year";
+    for (const view of relief.views.values()) if ("price" in view.canvas.dataset) view.jump(yearly ? 5 : 3);
     $$("[data-pay]").forEach(other => other.setAttribute("aria-pressed", other === button));
     $$("[data-month]").forEach(price => put(price, yearly ? price.dataset.year : price.dataset.month));
     $$("[data-per]").forEach(per => { per.textContent = yearly ? "a year, planned" : "a month, planned"; });
@@ -152,3 +154,20 @@ $("#join").addEventListener("submit", async event => {
 
 /* ---------- The menu on phones closes once a link is used. ---------- */
 $("#menu").addEventListener("click", event => { if (event.target.closest("a")) $("#menu").hidePopover(); });
+
+/* ---------- The ground beside the four steps: bare, then colored, then it moves, then it settles. ---------- */
+{
+  const ground = relief.of("how-ground"), steps = $$(".step"), looks = [
+    { mono: 1, peak: 0, rise: .8, turn: .5 }, { mono: 0, peak: 0, rise: .8, turn: 1.2 }, { mono: 0, peak: 1, rise: 1.05, turn: 2.1 }, { mono: 0, peak: .55, rise: .85, turn: 2.9 },
+  ];
+  const show = now => { steps.forEach((step, i) => step.classList.toggle("now", i === now)); if (ground) { Object.assign(ground.goal, looks[now]); if (now === 2) ground.jump(3); relief.wake(); } };
+  show(0);
+  const watch = new IntersectionObserver(all => { for (const one of all) if (one.isIntersecting) show(Number(one.target.dataset.step)); }, { rootMargin: "-55% 0px -44% 0px" });
+  steps.forEach(step => watch.observe(step));
+}
+
+/* ---------- Anyone can stop the motion. ---------- */
+{
+  const button = $("#still"), tell = () => { button.setAttribute("aria-pressed", relief.paused); button.textContent = relief.paused ? "Play motion" : "Pause motion"; };
+  button.onclick = () => { relief.pause(!relief.paused); tell(); }; tell();
+}

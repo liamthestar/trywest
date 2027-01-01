@@ -36,7 +36,7 @@ Every release needs `West-mac.zip` and `West-windows.exe`; the build adds them. 
 
 `home/index.html` is the page, `home/src` has its Tailwind styles and script, and `home/public` its art and fonts. `npm run build -w home` puts the finished page in `home/dist`; `npm run preview -w home` does the same with links that work outside trywest.app. Its styles and script are called `landing.css` and `landing.js`, because the other pages use the live `style.css` and `home.js`. 
 
-To put it online: `npm run deploy -w home` (sign in with `npx wrangler@4 login` first). That adds a small Worker, `west-home`, which answers only `trywest.app/`, `landing.css`, `landing.js` and `fonts/`. The waitlist, pictures and every other page stay with `west-site`. To go back to the old page: `npx wrangler@4 delete -c home/wrangler.jsonc`.
+It's online since 1 January 2027. To update it: `npm run deploy -w home` (sign in with `npx wrangler@4 login` first). It runs on a small Worker, `west-home`, which answers only `trywest.app/`, `landing.css`, `landing.js` and `fonts/`. The waitlist, pictures and every other page stay with `west-site`. To go back to the old page: `npx wrangler@4 delete -c home/wrangler.jsonc`.
 
 Addresses with a query, like `trywest.app/?ref=x`, still show the old page, because a route can't name a query.
 

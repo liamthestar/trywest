@@ -33,7 +33,7 @@ Every release needs `West-mac.zip` and `West-windows.exe`; the build adds them. 
 
 ## Put the site online
 
-The site is live at trywest.app. To update it: `npm run deploy -w site` (sign in with `npx wrangler login` first).
+This Worker runs the desktop app's server, downloads and legal pages on trywest.app. The home page and the chat app are another Worker, `west-site`, whose code isn't in this repository. To update this one: `npm run deploy -w site` (sign in with `npx wrangler login` first).
 
 To bring back the old "Ready soon" page, point the `trywest.app/*` route at the `trywest-homepage-notice` Worker in Cloudflare.
 

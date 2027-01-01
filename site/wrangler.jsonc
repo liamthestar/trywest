@@ -4,7 +4,20 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
-  "routes": [{ "pattern": "trywest.app/*", "zone_name": "trywest.app" }],
+  // Only what the desktop app needs. The Worker called west-site has the rest of trywest.app, and trywest.app/* here would take the whole site from it.
+  "routes": [
+    { "pattern": "trywest.app/api/*", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/download/*", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/assets/*", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/health", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/privacy", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/terms", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/cookies", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/refunds", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/licenses.txt", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/icon.png", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/share.png", "zone_name": "trywest.app" }
+  ],
   "assets": { "directory": "dist", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/download/*"] },
   "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "DB", "database_name": "west", "database_id": "0a16c663-e016-49fe-9938-bb7df94e1520" }],

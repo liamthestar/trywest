@@ -350,20 +350,20 @@ dialog::backdrop { background: rgb(17 17 19 / .35); animation: fade 240ms ease-o
 
 /* Bots */
 .bot { display: block; flex: none; overflow: visible; }
-.bot-shadow { fill: #000; opacity: .09; } :root[data-theme="dark"] .bot-shadow { opacity: .4; }
-.bot-body { transform-origin: 50% 92%; transform-box: view-box; }
-.bot-eyes { transform-origin: 50% 51%; transform-box: view-box; }
-.bot:not([data-still]) .bot-body { animation: breathe 3.6s ease-in-out infinite; }
-.bot:not([data-still]) .bot-eyes { animation: blink 4.7s infinite; }
-.bot[data-texture="jelly"]:not([data-still]) .bot-body { animation: jiggle 2.4s ease-in-out infinite; }
-.bot[data-mood="busy"] .bot-body { animation: think 620ms ease-in-out infinite alternate !important; }
-@keyframes breathe { 50% { transform: scale(1.015, .98); } }
-@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.08); } }
-@keyframes jiggle { 25% { transform: scale(1.03, .96); } 60% { transform: scale(.975, 1.03); } }
+.bot-pop, .bot-body { transform-origin: 50% 50%; transform-box: view-box; }
+.bot-lids { transform-origin: 50% 56%; transform-box: view-box; }
+.bot-edge { transition: d 320ms var(--ul-ease-out); }
+.bot-skin { animation: skin-in 300ms ease-out; }
+.bot:not([data-still]) .bot-body { animation: glance 3.1s var(--start) ease-in-out infinite; }
+.bot:not([data-still]) .bot-eyes { animation: look 4.7s var(--start) ease-in-out infinite; }
+.bot:not([data-still]) .bot-lids { animation: blink 5.3s var(--start) infinite; }
+.bot[data-mood="busy"] .bot-body { animation: think 620ms ease-in-out infinite alternate; }
+@keyframes skin-in { from { opacity: 0; } }
+@keyframes glance { 0%, 48%, 100% { transform: none; } 23% { transform: translateY(-9px) rotate(-13deg); } 73% { transform: translateY(4px) rotate(8deg); } }
+@keyframes look { 0%, 12%, 100% { transform: translate(-11px, 1px); } 26%, 46% { transform: translate(13px, -3px); } 58%, 72% { transform: translate(4px, 5px); } 84% { transform: translate(-14px, 2px); } }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.14); } }
 @keyframes think { from { transform: scale(1.06, .93); } to { transform: translateY(-9px) scale(.97, 1.04); } }
-.bots-first { justify-items: center; gap: 12px; min-height: 100%; align-content: center; text-align: center; }
-.bots-first p { max-width: 46ch; font-size: 16px; } .bots-first .press { margin-top: 14px; }
-.bots-cast { display: flex; align-items: flex-end; margin-bottom: 10px; } .bots-cast > * + * { margin-left: -14px; }
+.nav-item .nav-bot { margin: -2px -3px -2px -6px; } .nav-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 14px; }
 .bot-card { position: relative; }
 .bot-open { display: grid; justify-items: center; align-content: start; gap: 2px; width: 100%; height: 100%; padding: 20px 18px 18px; border: 0; border-radius: var(--round); background: color-mix(in oklab, var(--bot) 14%, var(--ul-bg)); font: 400 14px/1.4 var(--ul-font); color: var(--ul-fg); text-align: center; cursor: pointer; transition: background 160ms; }
@@ -385,27 +385,29 @@ dialog::backdrop { background: rgb(17 17 19 / .35); animation: fade 240ms ease-o
 .team-form i { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ul-fg); color: var(--ul-bg); }
 
 /* Making one */
-.screen:has(> .maker) { overflow: hidden; }
-.maker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 1.1fr); height: 100%; }
-.maker-stage { position: relative; display: grid; align-content: center; justify-items: center; gap: 12px; background: color-mix(in oklab, var(--bot) 17%, var(--ul-bg)); transition: background 300ms; overflow: hidden; }
-.maker-stage > div { transform-origin: 50% 90%; }
-.maker-name { max-width: 90%; font-size: 26px; font-weight: 550; letter-spacing: -.035em; overflow-wrap: anywhere; text-align: center; }
-.maker-back { position: absolute; top: 20px; left: 20px; }
-.maker-side { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
-.maker-scroll { display: grid; align-content: start; gap: 22px; padding: 30px 30px 24px; overflow-y: auto; }
-.maker-side footer { padding: 14px 30px 20px; border-top: 1px solid var(--ul-line); }
-.pick { margin: 0; padding: 0; border: 0; min-width: 0; } .pick legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
-.pick > div { display: flex; flex-wrap: wrap; gap: 6px; }
-.pick button { position: relative; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 17px; background: var(--soft); color: var(--ul-fg-2); font: 500 12.5px var(--ul-font); cursor: pointer; overflow: hidden; transition: box-shadow 140ms var(--ul-ease-out); }
-.pick button:hover { background: var(--ul-surface-2); }
-.pick [aria-pressed="true"] { color: var(--ul-fg); } .pick [aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--ul-fg); border-radius: inherit; }
-.pick.named > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .pick.named button { width: 100%; height: 98px; align-content: center; gap: 3px; }
-.pick.swatches button { width: 36px; height: 36px; border-radius: 50%; background: none; } .pick.swatches i { width: 26px; height: 26px; border-radius: 50%; }
-/* Eyes and mouths are shown up close. */
-.pick.close .bot { scale: 1.9; } .pick.low .bot { translate: 0 -13px; }
-.maker-job { display: grid; gap: 10px; }
-.idea { padding: 8px 13px; border: 0; border-radius: 15px; background: var(--soft); font: 400 13.5px/1.35 var(--ul-font); color: var(--ul-fg-2); text-align: left; cursor: pointer; } .idea:hover { background: var(--ul-surface-2); color: var(--ul-fg); }
-.maker-ai { display: grid; gap: 12px; justify-items: start; } .maker-ai > :not(.link) { width: 100%; } .maker-ai .link, .maker-delete { justify-self: start; padding-left: 0; }
+.maker { display: flex; flex-direction: column; min-height: 100%; }
+.maker-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 9px; height: 52px; flex: none; padding: 0 20px; border-bottom: 1px solid var(--ul-line); background: var(--ul-bg); }
+.maker-head h1 { flex: 1; font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+.maker-main { display: grid; justify-items: center; gap: 11px; width: min(460px, 100% - 48px); margin: 0 auto; padding: 18px 0 24px; }
+.maker-main > .bot { margin-bottom: 4px; } .maker-name, .maker-extra { position: relative; width: 100%; }
+.maker-main > .press { min-width: 180px; margin-top: 7px; }
+.pick { display: flex; justify-content: center; gap: 9px; }
+.pick button { display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ul-fg-3); font: 400 13px var(--ul-font); cursor: pointer; }
+.pick-color button { width: 36px; height: 36px; border-radius: 50%; }
+.pick-color i { width: 32px; height: 32px; border-radius: 50%; transition: box-shadow 140ms, scale 140ms var(--ul-ease-out); } .pick-color button:hover i { scale: 1.08; }
+.pick-color [aria-pressed="true"] i { box-shadow: 0 0 0 2.5px var(--ul-bg), 0 0 0 4.5px currentColor; }
+.pick-shape button, .pick-texture i { display: grid; place-items: center; border-radius: 12px; transition: box-shadow 140ms, background 140ms; }
+.pick-shape button { width: 46px; height: 46px; } .pick-texture i { width: 54px; height: 54px; }
+.pick-shape button:hover, .pick-texture button:hover i { background: var(--soft); }
+.pick-shape [aria-pressed="true"], .pick-texture [aria-pressed="true"] i { box-shadow: inset 0 0 0 2px var(--ul-fg-3); }
+.pick-texture { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; gap: 4px; } .pick-texture button { align-content: start; gap: 5px; text-align: center; } .pick-texture [aria-pressed="true"] { color: var(--ul-fg); }
+.maker-more { display: inline-flex; align-items: center; gap: 6px; position: absolute; top: -3px; right: 0; padding: 3px 0; border: 0; background: none; font: 400 13.5px var(--ul-font); color: var(--ul-fg-2); cursor: pointer; } .maker-more:hover { color: var(--ul-fg); }
+.maker-more svg { transition: rotate 200ms var(--ul-ease-out); } .maker-more[aria-expanded="true"] svg { rotate: 45deg; }
+.maker-extra { display: grid; gap: 12px; } .maker-extra > .link { justify-self: start; padding-left: 0; }
+.maker-ideas { width: min(820px, 100% - 64px); margin: auto auto 0; padding-bottom: 20px; } .maker-ideas h2 { margin: 0 0 8px 3px; font-size: 14px; font-weight: 400; color: var(--ul-fg-2); }
+.maker-ideas > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.maker-ideas button { display: flex; align-items: center; gap: 14px; padding: 13px 18px; border: 1px solid var(--ul-line); border-radius: 18px; background: none; font: 400 14px/1.5 var(--ul-font); color: var(--ul-fg-2); text-align: left; cursor: pointer; transition: background 140ms, border-color 140ms; } .maker-ideas button:hover { background: var(--soft); border-color: var(--ul-line-strong); }
+.maker-ideas b { display: block; margin-bottom: 2px; font-size: 17px; font-weight: 500; color: var(--ul-fg); }
 .maker-remove { display: grid; gap: 10px; }
 .ai-bar { width: 220px; height: 5px; margin-top: 8px; border-radius: 3px; background: var(--ul-surface-3); overflow: hidden; } .ai-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ul-fg); transform-origin: left; transition: transform 300ms linear; }
 .ai > .row { flex: none; flex-wrap: nowrap; }

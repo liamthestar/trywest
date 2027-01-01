@@ -56,7 +56,7 @@ West uses the AI plans people already have, the way OpenBot does: through each c
 
 ## Bots
 
-A bot has a look, a job in the person's own words, and an AI of its own. The look is drawn from six choices in `desktop/src/renderer/src/lib/body.ts`. A team needs at least two bots (`TEAM_MIN` in `shared/src/core/bots.ts`), so it isn't offered before then. In the team's chat they answer one after another, or only the one called with `@name`.
+A bot has a look, a job in the person's own words, and an AI of its own. The look is a color, a shape and a texture, drawn in `desktop/src/renderer/src/lib/body.ts`. A team needs at least two bots (`TEAM_MIN` in `shared/src/core/bots.ts`), so it isn't offered before then. In the team's chat they answer one after another, or only the one called with `@name`.
 
 Bots on West's free AI need the server from this version: run `npm run deploy -w site` before releasing the app.
 

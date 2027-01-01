@@ -1,11 +1,8 @@
 import type { Bot, BotLook, ProviderId, State, Team } from "./types";
 
-export const TEXTURES = ["fluffy", "regular", "crinkly", "curly", "knitted", "spiky", "jelly"] as const;
-export const SHAPES = ["round", "tall", "square", "pear"] as const;
-export const COLORS = { sun: "#ffb81c", tomato: "#f0603f", pink: "#f58db3", lilac: "#a78bea", sky: "#4ea4f2", mint: "#45c19a", moss: "#7f9d3c", cream: "#ecdcc2", coal: "#4c4c56" } as const;
-export const EYES = ["dots", "wide", "sleepy", "happy", "one"] as const;
-export const MOUTHS = ["smile", "open", "small", "flat", "tongue"] as const;
-export const EXTRAS = ["none", "ears", "antenna", "horns", "leaf", "glasses"] as const;
+export const TEXTURES = ["plain", "crinkly", "speckle", "chrome", "bubble"] as const;
+export const SHAPES = ["round", "soft", "square", "pill", "triangle", "hexagon", "star", "pebble"] as const;
+export const COLORS = { brown: "#945a33", red: "#ff3347", orange: "#ff6a1a", amber: "#ffa31a", green: "#00c88c", teal: "#00bdb0", blue: "#2196ff", purple: "#8a53ff", pink: "#ff40b0", gray: "#737373" } as const;
 export type BotColor = keyof typeof COLORS;
 
 /** Every AI a bot can think with. */
@@ -23,7 +20,8 @@ const object = (value: unknown) => (typeof value === "object" && value !== null 
 
 export function readLook(value: unknown): BotLook {
   const look = object(value);
-  return { texture: one(TEXTURES, look.texture), shape: one(SHAPES, look.shape), color: one(Object.keys(COLORS) as BotColor[], look.color), eyes: one(EYES, look.eyes), mouth: one(MOUTHS, look.mouth), extra: one(EXTRAS, look.extra) };
+  const color = Object.hasOwn(COLORS, String(look.color)) ? (look.color as BotColor) : "blue";
+  return { texture: one(TEXTURES, look.texture), shape: one(SHAPES, look.shape), color };
 }
 
 /** Checks a bot from a window or a saved file. Null when it has no name or no usable id. */

@@ -1,4 +1,4 @@
-import type { BotColor, EXTRAS, EYES, MOUTHS, SHAPES, TEXTURES } from "./bots";
+import type { BotColor, SHAPES, TEXTURES } from "./bots";
 import type { Call } from "./call";
 
 export type Size = "quick" | "normal" | "big";
@@ -85,9 +85,6 @@ export interface BotLook {
   texture: (typeof TEXTURES)[number];
   shape: (typeof SHAPES)[number];
   color: BotColor;
-  eyes: (typeof EYES)[number];
-  mouth: (typeof MOUTHS)[number];
-  extra: (typeof EXTRAS)[number];
 }
 
 export interface Bot {

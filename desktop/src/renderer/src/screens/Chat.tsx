@@ -19,13 +19,13 @@ const usePlace = () => {
 };
 
 /** A bot that was deleted still has its messages in the team's chat. */
-const GONE: BotLook = { texture: "regular", shape: "round", color: "coal", eyes: "sleepy", mouth: "flat", extra: "none" };
+const GONE: BotLook = { texture: "plain", shape: "round", color: "gray" };
 const PAUSE = 15 * 60_000;
 const speaker = (message: ChatMessage) => (message.who === "you" ? "you" : message.by?.id ?? "west");
 
-interface Props { thread: string; open: (thread: string) => void; onLimit: () => void; go: (screen: "mail" | "accounts" | "bots") => void }
+interface Props { thread: string; note: "ready" | "saved" | null; onEdit: (bot: string) => void; open: (thread: string) => void; onLimit: () => void; go: (screen: "mail" | "accounts" | "bots") => void }
 
-export function Chat({ thread: wanted, open, onLimit, go }: Props) {
+export function Chat({ thread: wanted, note, onEdit, open, onLimit, go }: Props) {
   const { state, lang, t, explain } = useWest();
   const members = teamOf(state);
   // The bot or the team may be gone since this was opened.
@@ -61,6 +61,7 @@ export function Chat({ thread: wanted, open, onLimit, go }: Props) {
             {state.bots.map(one => <button key={one.id} aria-pressed={thread === one.id} onClick={() => show(one.id)}><BotFace look={one.look} size={30} still /><span>{one.name}</span></button>)}
           </div>
         )}
+        {bot && <Press small look="plain" onClick={() => onEdit(bot.id)}>{t("bots.editBot")}</Press>}
         {!empty && <button className="link" disabled={busy} onClick={() => window.west.act({ type: "chat/clear", ...(thread ? { thread } : {}) })}>{t("chat.clear")}</button>}
       </header>
       <div className="chat-scroll">
@@ -74,7 +75,7 @@ export function Chat({ thread: wanted, open, onLimit, go }: Props) {
           <div className="chat-meet">
             {bot ? <BotFace look={bot.look} size={168} /> : <Stack bots={members} size={104} />}
             <h1>{name}</h1>
-            <p className="quiet">{bot ? bot.job || t("bots.hello") : t("team.how", { name: members[0]!.name })}</p>
+            <p className="quiet">{bot ? note ? t(`bots.${note}`) : bot.job || t("bots.ready") : t("team.how", { name: members[0]!.name })}</p>
           </div>
         ))}
         <ol className="chat-list" aria-live="polite">

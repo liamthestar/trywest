@@ -4,7 +4,7 @@ import { buildPrompt } from "../src/core/prompts";
 import { applyAction, emptyState, loadState } from "../src/core/state";
 import type { Action, Bot, State } from "../src/core/types";
 
-const look = readLook({ texture: "fluffy" });
+const look = readLook({ texture: "crinkly" });
 const bot = (id: string, name = id): Omit<Bot, "createdAt"> => ({ id, name, job: "", look, provider: null, model: "" });
 const save = (...names: string[]): Action[] => names.map(name => ({ type: "bot/save", bot: bot(name) }));
 const run = (state: State, ...actions: Action[]) => actions.reduce((s, action) => applyAction(s, action, 1000), state);
@@ -20,7 +20,7 @@ describe("bots", () => {
     for (const bad of [bot("a", "  "), bot("team"), bot("../x"), null]) expect(run(emptyState(), { type: "bot/save", bot: bad as never }).bots).toEqual([]);
     expect(run(emptyState(), ...save(...Array.from({ length: MAX_BOTS + 3 }, (_, i) => `b${i}`))).bots).toHaveLength(MAX_BOTS);
   });
-  it("falls back to a look it knows", () => expect(readLook({ texture: "lava", color: "constructor", eyes: "one" })).toEqual({ texture: "fluffy", shape: "round", color: "sun", eyes: "one", mouth: "smile", extra: "none" }));
+  it("falls back to a look it knows", () => expect(readLook({ texture: "lava", color: "constructor", shape: "star" })).toEqual({ texture: "plain", shape: "star", color: "blue" }));
 });
 
 describe("the team", () => {

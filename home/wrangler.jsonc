@@ -1,0 +1,18 @@
+{
+  "name": "west-home",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Only the home page and its new files, so the rest of trywest.app can't change. Its pictures are already on west-site.
+  // A route can't name a query, so trywest.app/?ref=x still gets west-site's page.
+  "routes": [
+    { "pattern": "trywest.app/", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/landing.css", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/landing.js", "zone_name": "trywest.app" },
+    { "pattern": "trywest.app/fonts/*", "zone_name": "trywest.app" }
+  ],
+  "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": true },
+  "services": [{ "binding": "SITE", "service": "west-site" }],
+  "observability": { "enabled": true }
+}

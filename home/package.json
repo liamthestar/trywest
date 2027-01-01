@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "preview": "node build.mjs --preview"
+    "preview": "node build.mjs --preview",
+    "deploy": "npm run build && npx -y wrangler@4 deploy"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",

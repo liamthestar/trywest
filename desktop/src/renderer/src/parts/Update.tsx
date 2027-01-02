@@ -3,6 +3,7 @@ import { Switch } from "@west/shared/ui/uilib/switch/switch";
 import { useEffect, useState } from "react";
 import type { UpdateState } from "../../../bridge";
 import { useWest } from "../lib/west";
+import { Icon } from "./Icon";
 
 function useUpdate(): UpdateState | null {
   const [update, setUpdate] = useState<UpdateState | null>(null);
@@ -12,7 +13,14 @@ function useUpdate(): UpdateState | null {
 
 const onMac = () => window.west.platform === "darwin";
 
-/** Shows up in the side bar once a new version waits. */
+/** One click from the sidebar, once a new version waits. */
+export function UpdateNow() {
+  const { state, t } = useWest(), update = useUpdate();
+  if (update?.status !== "ready" || state.meeting) return null;
+  return <button className="round update-now" title={t("update.restart")} aria-label={t("update.restart")} onClick={() => window.west.installUpdate()}><Icon name="down" size={20} /></button>;
+}
+
+/** The same in the menu, with what to expect. */
 export function UpdateReady() {
   const { state, t } = useWest(), update = useUpdate();
   // Never in the middle of a meeting.

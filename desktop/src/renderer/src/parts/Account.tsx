@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { ScreenId } from "../Main";
 import { useNow, useWest } from "../lib/west";
 import { Icon, type IconName } from "./Icon";
-import { UpdateReady } from "./Update";
+import { UpdateNow, UpdateReady } from "./Update";
 
 interface Props { go: (screen: ScreenId) => void; seePlans: () => void; old: (() => void) | null }
 
@@ -47,6 +47,7 @@ export function Account({ go, seePlans, old }: Props) {
       }}>
         <button className="you-button"><i aria-hidden="true">{initials}</i><span>{name}</span>{waiting > 0 && <em className="num" title={t("nudge.drafts", { n: waiting })}>{waiting}</em>}</button>
       </Popover>
+      <UpdateNow />
     </div>
   );
 }

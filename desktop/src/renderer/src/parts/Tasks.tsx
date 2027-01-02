@@ -1,11 +1,9 @@
 import { doneToday, openTasks } from "@west/shared/core/hello";
-import { POINTS } from "@west/shared/core/state";
 import type { Size, Task } from "@west/shared/core/types";
 import { Checkbox } from "@west/shared/ui/uilib/checkbox/checkbox";
 import { SegmentedControl } from "@west/shared/ui/uilib/segmented-control/segmented-control";
 import { Press } from "@west/shared/ui/Press";
-import { useRef, useState } from "react";
-import { flyPoints } from "@west/shared/ui/fly";
+import { useState } from "react";
 import { play } from "@west/shared/ui/sound";
 import { useNow, useWest } from "../lib/west";
 import { Icon } from "./Icon";
@@ -15,22 +13,19 @@ const LINGER = 900;
 
 export function TaskRow({ task, big, onDone }: { task: Task; big?: boolean; onDone?: () => void }) {
   const { state, t } = useWest();
-  const row = useRef<HTMLLIElement>(null);
   const done = task.doneAt !== null;
   const forTomorrow = state.tomorrow?.taskId === task.id;
   const toggle = () => {
     if (!done) {
       play(state.settings.sound);
-      flyPoints(row.current!.querySelector("[role=checkbox]")!, POINTS[task.size] === 5 ? 5 : POINTS[task.size] === 10 ? 8 : 12);
       onDone?.();
     }
     window.west.act({ type: "task/toggle", id: task.id });
   };
   return (
-    <li ref={row} className={`task${big ? " big" : ""}`} data-done={done || undefined}>
+    <li className={`task${big ? " big" : ""}`} data-done={done || undefined}>
       <Checkbox checked={done} onCheckedChange={toggle} aria-label={t(done ? "task.undo" : "task.finish", { task: task.title })} />
       <span className="task-title"><span>{task.title}</span>{task.source !== "you" && <small className="quiet">{t(`task.from.${task.source}`)}</small>}</span>
-      <span className="task-points num">+{POINTS[task.size]}</span>
       <span className="task-tools">
         {!done && (
           <button className="tool" data-on={forTomorrow || undefined} aria-pressed={forTomorrow} title={t(forTomorrow ? "today.tomorrowSet" : "today.tomorrow")} aria-label={t("today.tomorrow")} onClick={() => window.west.act({ type: "task/tomorrow", id: forTomorrow ? null : task.id })}>

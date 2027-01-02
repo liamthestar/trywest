@@ -4,12 +4,12 @@
 /* The one that stands out is the page turned inside out. */
 .tier.best, .side .best {
   --ul-surface: #141416; --ul-surface-2: #29292d; --ul-fg: #fafafa; --ul-fg-2: #b4b4bc; --ul-fg-3: #85858f;
-  --ul-accent: #fafafa; --ul-accent-fg: #111113; --ul-line: rgb(255 255 255 / .13); --sun-soft: #3a2c0c; --sun-ink: #ffd06b;
+  --ul-accent: #fafafa; --ul-accent-fg: #111113; --ul-line: rgb(255 255 255 / .13); --sun-soft: #2e2e34; --sun-ink: #fafafa;
   color: var(--ul-fg);
 }
 :root[data-theme="dark"] :is(.tier.best, .side .best) {
   --ul-surface: #fafafa; --ul-surface-2: #ececef; --ul-fg: #111113; --ul-fg-2: #55555c; --ul-fg-3: #6b6b73;
-  --ul-accent: #111113; --ul-accent-fg: #fafafa; --ul-line: rgb(0 0 0 / .1); --sun-soft: #ffe9b0; --sun-ink: #6f4400;
+  --ul-accent: #111113; --ul-accent-fg: #fafafa; --ul-line: rgb(0 0 0 / .1); --sun-soft: #e6e6ea; --sun-ink: #111113;
 }
 
 .tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); column-gap: 10px; width: 100%; text-align: left; }

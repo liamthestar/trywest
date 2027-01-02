@@ -1,15 +1,15 @@
 @import "@fontsource-variable/geist/wght.css";
 @import "./uilib/foundation.css";
 
-/* UI Library's tokens as they come. West only adds the page white, his own yellow, and fonts for Japanese and Chinese. */
+/* UI Library's tokens as they come. West only adds the page white, the orange of its mark, and fonts for Japanese and Chinese. */
 :root {
   --font-geist-sans: "Geist Variable", "Hiragino Sans", "Yu Gothic UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK JP", "Noto Sans CJK SC", ui-sans-serif;
   --ul-bg: #ffffff;
   --soft: #f5f5f6;
-  --sun: #ffb81c; --sun-soft: #fff4d6; --sun-ink: #855200;
+  --sun: #e2601f; --sun-soft: #f1f1f3; --sun-ink: #5a5a63;
   --round: 26px;
 }
-:root[data-theme="dark"] { --ul-bg: #111112; --soft: #1a1a1c; --sun-soft: #33270d; --sun-ink: #ffcf66; }
+:root[data-theme="dark"] { --ul-bg: #111112; --soft: #1a1a1c; --sun-soft: #222225; --sun-ink: #b4b4bc; }
 :root:lang(zh) { --font-geist-sans: "Geist Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ui-sans-serif; }
 
 * { box-sizing: border-box; }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { composeHello, firstMove } from "../src/core/hello";
-import { levelFor, pointsAt, unlocked } from "../src/core/levels";
+import { levelFor, pointsAt } from "../src/core/levels";
 import { PLANS } from "../src/core/plans";
 import { buildPrompt, readAnswer } from "../src/core/prompts";
 import { QUOTES, quoteFor, type Mood } from "../src/core/quotes";
@@ -46,10 +46,8 @@ describe("levels", () => {
   it("always takes more points to go further", () => {
     for (let level = 1; level < 30; level++) expect(pointsAt(level + 1)).toBeGreaterThan(pointsAt(level));
   });
-  it("keeps locked rewards locked", () => {
-    expect(unlocked(0).sounds).toEqual(["off", "pop"]);
-    expect(run(emptyState(), MORNING, { type: "settings", patch: { sound: "bell" } }).settings.sound).toBe("pop");
-    expect(run({ ...emptyState(), points: 300 }, MORNING, { type: "settings", patch: { sound: "bell" } }).settings.sound).toBe("bell");
+  it("lets you pick any sound from the start", () => {
+    expect(run(emptyState(), MORNING, { type: "settings", patch: { sound: "bell" } }).settings.sound).toBe("bell");
   });
   it("opens files saved when West still had outfits", () => {
     const old = { ...emptyState(), settings: { ...emptyState().settings, name: "Sam", outfit: "scarf" } };

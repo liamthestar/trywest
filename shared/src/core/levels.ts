@@ -41,11 +41,3 @@ export function levelFor(points: number): LevelInfo {
   const from = pointsAt(level);
   return { level, place, next, into: points - from, span: pointsAt(level + 1) - from };
 }
-
-export const unlocked = (points: number) => {
-  const { level } = levelFor(points);
-  const rewards = STOPS.slice(0, level).map(stop => stop.reward);
-  return {
-    sounds: ["off", "pop", ...rewards.flatMap(r => (r ? [r.id] : []))] as SoundId[],
-  };
-};

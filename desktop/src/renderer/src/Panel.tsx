@@ -3,7 +3,6 @@ import { Logo } from "@west/shared/art/Logo";
 import { useState } from "react";
 import { useNow, useWest } from "./lib/west";
 import { Icon } from "./parts/Icon";
-import { Points } from "./parts/Points";
 import { AddTask, TaskList } from "./parts/Tasks";
 
 /** The list that stays beside your work. */
@@ -17,7 +16,7 @@ export function Panel() {
     <div className="panel words">
       <header>
         <Logo bare hop={cheering} size={32} />
-        <Points />
+        <b>{t("nav.today")}</b>
         <button className="tool" title={t("panel.hide")} aria-label={t("panel.hide")} onClick={() => window.west.act({ type: "settings", patch: { panelOpen: false } })}><Icon name="close" size={18} /></button>
       </header>
       <div className="panel-body">

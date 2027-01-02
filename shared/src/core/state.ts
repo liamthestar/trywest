@@ -1,5 +1,5 @@
 import { MAX_BOTS, readBot, readTeam, TEAM } from "./bots";
-import { levelFor, unlocked } from "./levels";
+import { levelFor } from "./levels";
 import { readCall } from "./call";
 import { HEALTH_AI } from "./health";
 import { planFor } from "./plans";
@@ -191,9 +191,6 @@ export function applyAction(state: State, action: Action, now: number): State {
     }
     case "settings": {
       const settings: Settings = { ...state.settings, ...action.patch };
-      const open = unlocked(state.points);
-      // A locked reward can't be used, whatever a window asks for.
-      if (!open.sounds.includes(settings.sound)) settings.sound = state.settings.sound;
       if (settings.health && !HEALTH_AI.includes(settings.provider)) {
         // An AI without an agreement can't be picked while the mode is on.
         settings.provider = HEALTH_AI.includes(state.settings.provider) ? state.settings.provider : settings.provider;

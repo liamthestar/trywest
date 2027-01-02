@@ -1,4 +1,4 @@
-import { COLORS, MAX_BOT_NAME, MAX_BOTS, MAX_JOB, SHAPES, TEAM, TEAM_MAX, TEAM_MIN, TEXTURES, teamOf, type BotColor } from "@west/shared/core/bots";
+import { COLORS, MAX_BOT_NAME, MAX_JOB, SHAPES, TEAM, TEAM_MAX, TEAM_MIN, TEXTURES, type BotColor } from "@west/shared/core/bots";
 import type { Bot, BotLook, ProviderId } from "@west/shared/core/types";
 import { Press } from "@west/shared/ui/Press";
 import { Select } from "@west/shared/ui/uilib/select/select";
@@ -22,67 +22,34 @@ const IDEAS = [
 ] as const;
 
 interface Props {
-  /** The bot to change, when the person came here for that. */
+  /** The bot to change. Anything else makes a new one. */
   edit: string;
   talk: (thread: string, note?: "ready" | "saved") => void;
-  /** Shows the bot being made in the menu too. */
+  /** Shows the bot being made beside the others. */
   onLook: (look: BotLook | null) => void;
+  /** Missing while there is no bot to go back to. */
+  done?: () => void;
+  removed: () => void;
   go: (screen: "settings") => void;
 }
 
-export function Bots({ edit, talk, onLook, go }: Props) {
-  const { state, t } = useWest();
-  const { bots, settings } = state, team = teamOf(state);
-  const [chosen, setEditing] = useState<Draft | null>(() => bots.find(bot => bot.id === edit) ?? null);
-  const [first] = useState(fresh);
-  const [teaming, setTeaming] = useState(false);
-  // With no bots there's nothing to list, so this is where the first one is made.
-  const editing = chosen ?? (bots.length === 0 ? first : null);
-
-  if (editing) return <Editor key={editing.id} start={editing} isNew={!bots.some(bot => bot.id === editing.id)} done={bots.length === 0 ? undefined : edit ? () => talk(edit) : () => setEditing(null)} removed={() => setEditing(null)} talk={talk} onLook={onLook} go={go} />;
-  return (
-    <div className="page words">
-      <header className="page-head"><h1>{t("nav.bots")}</h1>{bots.length < MAX_BOTS && <Press small onClick={() => setEditing(fresh())}>{t("bots.make")}</Press>}</header>
-      <ul className="bot-grid">
-        {bots.map(bot => (
-          <li key={bot.id} className="bot-card" style={{ "--bot": COLORS[bot.look.color] } as React.CSSProperties}>
-            <button className="bot-open" onClick={() => talk(bot.id)}>
-              <BotFace look={bot.look} size={124} />
-              <b>{bot.name}</b>
-              <span>{bot.job || t("bots.noJob")}</span>
-              <small>{AI_NAMES[(!settings.health && bot.provider) || settings.provider]}</small>
-            </button>
-            <button className="tool bot-edit" title={t("bots.edit", { name: bot.name })} aria-label={t("bots.edit", { name: bot.name })} onClick={() => setEditing(bot)}><Icon name="edit" size={18} /></button>
-          </li>
-        ))}
-      </ul>
-      {/* One bot isn't a team, so this waits for the second. */}
-      {bots.length >= TEAM_MIN && (
-        <section className="team">
-          {teaming ? <TeamForm done={() => setTeaming(false)} /> : (
-            <div className="team-line">
-              <Stack bots={team.length ? team : bots.slice(0, 3)} size={52} />
-              <div><h2>{state.team ? state.team.name || t("team.title") : t("team.ask")}</h2><p className="quiet">{state.team ? new Intl.ListFormat(settings.lang).format(team.map(bot => bot.name)) : t("team.hint")}</p></div>
-              {state.team ? <><button className="link" onClick={() => setTeaming(true)}>{t("team.change")}</button><Press small onClick={() => talk(TEAM)}>{t("team.talk")}</Press></> : <Press small onClick={() => setTeaming(true)}>{t("team.make")}</Press>}
-            </div>
-          )}
-        </section>
-      )}
-    </div>
-  );
+export function Maker({ edit, ...props }: Props) {
+  const { state } = useWest();
+  const [start] = useState<Draft>(() => state.bots.find(bot => bot.id === edit) ?? fresh());
+  return <Editor start={start} isNew={start.id !== edit} {...props} />;
 }
 
 /** A few bots, close together. */
 export const Stack = ({ bots, size }: { bots: readonly Bot[]; size: number }) => <span className="stack" style={{ "--size": `${size}px` } as React.CSSProperties}>{bots.map(bot => <BotFace key={bot.id} look={bot.look} size={size} still />)}</span>;
 
-function TeamForm({ done }: { done: () => void }) {
+export function TeamMaker({ talk, done }: { talk: (thread: string) => void; done: () => void }) {
   const { state, t } = useWest();
   const [name, setName] = useState(state.team?.name ?? "");
   const [chosen, setChosen] = useState<string[]>(state.team?.bots ?? []);
   const toggle = (id: string) => setChosen(now => (now.includes(id) ? now.filter(other => other !== id) : [...now, id]));
   return (
-    <form className="team-form" onSubmit={event => { event.preventDefault(); window.west.act({ type: "team/save", name, bots: chosen }); done(); }}>
-      <div><h2>{t("team.who")}</h2><p className="quiet">{t("team.pick", { from: TEAM_MIN, to: TEAM_MAX })}</p></div>
+    <form className="page team-form words" onSubmit={event => { event.preventDefault(); window.west.act({ type: "team/save", name, bots: chosen }); talk(TEAM); }}>
+      <div><h1>{t("team.who")}</h1><p className="quiet">{t("team.pick", { from: TEAM_MIN, to: TEAM_MAX })}</p></div>
       <ul>{state.bots.map(bot => {
         const on = chosen.includes(bot.id);
         return <li key={bot.id}><button type="button" aria-pressed={on} disabled={!on && chosen.length >= TEAM_MAX} onClick={() => toggle(bot.id)}><BotFace look={bot.look} size={64} still /><span>{bot.name}</span>{on && <i><Icon name="check" size={14} /></i>}</button></li>;
@@ -97,7 +64,7 @@ function TeamForm({ done }: { done: () => void }) {
   );
 }
 
-interface EditorProps extends Pick<Props, "talk" | "onLook" | "go"> { start: Draft; isNew: boolean; done?: () => void; removed: () => void }
+interface EditorProps extends Omit<Props, "edit"> { start: Draft; isNew: boolean }
 function Editor({ start, isNew, done, removed, talk, onLook, go }: EditorProps) {
   const { state, t } = useWest();
   const [bot, setBot] = useState<Draft>(start);

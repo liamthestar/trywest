@@ -174,7 +174,7 @@ async function start(): Promise<void> {
   const refreshApps = () => { if (store.state.settings.autoUpdate && !store.state.meeting) void downloads.refresh(); };
   setTimeout(refreshApps, 60_000);
   setInterval(refreshApps, 24 * HOUR);
-  // Laptops sleep more than they restart, so West also says hello the first time one wakes each day.
+  // Laptops sleep more than they restart, so your bots are also there the first time one wakes each day.
   let greetedOn = dayKey(Date.now());
   const wake = () => {
     watchMeeting();
@@ -182,7 +182,7 @@ async function start(): Promise<void> {
     const today = dayKey(Date.now());
     if (greetedOn === today || store.state.meeting) return;
     greetedOn = today;
-    showMain("today");
+    showMain("chat");
   };
   for (const event of ["resume", "unlock-screen"] as const) powerMonitor.on(event as "resume", wake);
 

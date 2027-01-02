@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>West watches pages and remembers for your AIs</title>
-<meta name="description" content="West checks the pages you choose for new prices and listings, keeps your routines and gives Claude, ChatGPT, Gemini and Grok one shared memory. Free, with no sign-up.">
-<meta name="theme-color" content="#080808">
-<meta property="og:title" content="West watches pages and remembers for your AIs">
-<meta property="og:description" content="West checks the pages you choose for new prices and listings, keeps your routines and gives Claude, ChatGPT, Gemini and Grok one shared memory. Free, with no sign-up.">
+<title>West: make a few bots and let them argue</title>
+<meta name="description" content="A free desktop app for Mac and Windows. Make AI bots with their own jobs, put them in one chat, and hear what's wrong with a plan before you commit to it.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="West: make a few bots and let them argue">
+<meta property="og:description" content="A free desktop app for Mac and Windows. Make AI bots with their own jobs, put them in one chat, and hear what's wrong with a plan before you commit to it.">
 <meta property="og:image" content="https://trywest.app/og.png">
 <meta property="og:url" content="https://trywest.app/">
 <meta name="twitter:card" content="summary_large_image">
@@ -15,274 +15,148 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/national-park.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="landing.css">
 <script type="module" src="landing.js"></script>
 </head>
-<body class="font-sans text-[16px] leading-normal antialiased">
-<svg hidden><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.500-6.500z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.700 0l3-3A4 4 0 0013 5.300l-1 1M14 10a4 4 0 00-5.700 0l-3 3A4 4 0 0011 18.700l1-1"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0112 0v5.500l1.500 1.500h-15zM10 20.500h4"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.500A1.500 1.500 0 016.500 4H19v16H6.500A1.500 1.500 0 015 18.500zM5 17h14"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.700"/><path d="M5 6v12c0 1.500 3.100 2.700 7 2.700s7-1.200 7-2.700V6M5 12c0 1.500 3.100 2.700 7 2.700s7-1.200 7-2.700"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 7V3.500M15 7V3.500M6.500 7h11v4.500a5.500 5.500 0 01-11 0zM12 17v3.500"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M14.800 9.200c-.6-.9-1.600-1.300-2.800-1.300-1.600 0-2.700.7-2.700 2s1.100 1.800 2.700 2.100 2.800.8 2.800 2.100-1.200 2.100-2.800 2.100c-1.300 0-2.300-.5-2.900-1.400M12 6v12"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.500 2.500"/></symbol></svg>
+<body>
 <a href="#main" class="btn btn-ink fixed left-4 top-3 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
 
-<header class="sticky top-0 z-40 bg-ink text-white">
-  <div class="wrap flex h-16 items-center gap-2">
-    <a href="/" class="inline-flex min-h-11 items-center gap-2 text-[19px] font-semibold tracking-tight"><svg viewBox="0 0 64 64" class="h-6 w-6" aria-hidden="true"><path d="M57 12.8 45.2 50.4 32 21.5 18.8 50.4 12.1 29.2" fill="none" stroke="currentColor" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.9" cy="12.8" r="6" class="fill-clay"/></svg>West</a>
-    <nav aria-label="Main" class="mx-auto hidden gap-1 md:flex"><a href="#how" class="btn px-4 text-white/75 hover:text-white">How it works</a><a href="#pricing" class="btn px-4 text-white/75 hover:text-white">Pricing</a><a href="#faq" class="btn px-4 text-white/75 hover:text-white">FAQ</a></nav>
-    <a href="/app" class="btn ml-auto text-white hover:bg-white/15 hidden sm:inline-flex md:ml-0">Open West</a>
-    <a href="/app" class="btn btn-sun ml-auto sm:ml-0">Start free</a>
-    <button type="button" class="tool -mr-2 text-white hover:bg-white/15 hover:text-white md:hidden" popovertarget="menu" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+<header class="sticky top-0 z-40 bg-white">
+  <div class="wrap flex h-16 items-center gap-1">
+    <a href="/" aria-label="West" class="brand mr-auto inline-flex min-h-11 items-center"><span class="logo-name text-[24px]"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><path d="M57 12.8 45.2 50.4 32 21.5 18.8 50.4 12.1 29.2" fill="none" stroke="currentColor" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.9" cy="12.8" r="6" fill="currentColor"/></svg>West</span></a>
+    <nav aria-label="Main" class="hidden md:flex"><a href="#bots" class="btn btn-ghost">Bots</a><a href="#calls" class="btn btn-ghost">Calls</a><a href="#plans" class="btn btn-ghost">Plans</a><a href="#questions" class="btn btn-ghost">Questions</a></nav>
+    <a href="/app" class="btn btn-ghost max-[359px]:hidden">Web version</a>
+    <a href="#download" data-get class="btn btn-ink">Download</a>
   </div>
 </header>
-<nav id="menu" popover aria-label="Menu" class="fixed inset-x-4 top-[72px] m-0 w-auto rounded-[20px] border border-line bg-card p-2 shadow-lift"><a href="#how" class="flex min-h-12 items-center rounded-xl px-4 font-medium hover:bg-sand">How it works</a><a href="#pricing" class="flex min-h-12 items-center rounded-xl px-4 font-medium hover:bg-sand">Pricing</a><a href="#faq" class="flex min-h-12 items-center rounded-xl px-4 font-medium hover:bg-sand">FAQ</a><a href="/app" class="flex min-h-12 items-center rounded-xl px-4 font-medium hover:bg-sand">Open West</a></nav>
 
 <main id="main">
-<section id="product" data-feel class="relative isolate flex min-h-[calc(100svh-64px)] flex-col overflow-hidden bg-ink text-white">
-  <canvas data-relief="waves" data-palette="max" data-look="1.15" aria-hidden="true" class="absolute inset-0 -z-10"></canvas>
-  <div aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-[38%] bg-gradient-to-b from-ink from-45% sm:h-[58%] to-transparent"></div>
-  <div class="wrap w-full pt-8 lg:pt-10">
-    <h1 class="text-[clamp(2.6rem,13vw,12rem)] leading-[.84] tracking-[-.06em]">Leave it<br>with West.</h1>
-  </div>
-  <div class="wrap mt-auto w-full pb-6 sm:pb-10">
-    <div class="w-full max-w-[540px] rounded-[28px] bg-ink p-6 sm:p-8">
-      <p class="text-[19px] leading-snug sm:text-[21px]">West watches pages, remembers what matters, and talks it over with Claude, ChatGPT, Gemini, or Grok.</p>
-      <div class="mt-6 flex flex-wrap gap-3"><a href="/app" class="btn btn-sun min-h-13 px-7 text-[17px]">Start free<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a href="#demo" class="btn btn-glass min-h-13 px-6 text-[17px]"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Try the demo</a></div>
-      <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-white/80"><li class="flex items-center gap-1.5"><svg class="icon text-sun" aria-hidden="true"><use href="#i-check"/></svg>5 pages free</li><li class="flex items-center gap-1.5"><svg class="icon text-sun" aria-hidden="true"><use href="#i-check"/></svg>No sign-up</li><li class="flex items-center gap-1.5"><svg class="icon text-sun" aria-hidden="true"><use href="#i-check"/></svg>No card required</li></ul>
+<section class="overflow-hidden" aria-labelledby="title">
+  <div class="wrap grid items-end gap-x-10 gap-y-6 pt-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <h1 id="title" class="text-[clamp(2.7rem,5.9vw,5.4rem)]">Make a few bots. <span class="block">Let them argue.</span></h1>
+    <div class="md:pb-2">
+      <p class="max-w-[44ch] text-[18px] leading-relaxed text-soft">West is a free desktop app. Give each bot its own job, put them in one chat, and hear what’s wrong with a plan before you commit to it.</p>
+      <div class="mt-5 flex flex-wrap gap-2.5"><a href="/download/mac" data-os="mac" class="btn btn-big btn-ink">Download for Mac</a><a href="/download/windows" data-os="windows" class="btn btn-big btn-soft">Download for Windows</a></div>
     </div>
   </div>
-  <button type="button" id="still" aria-pressed="false" class="btn absolute bottom-6 right-5 hidden bg-ink text-white hover:bg-white hover:text-ink sm:bottom-10 sm:right-8 md:inline-flex">Pause motion</button>
-</section>
 
-<section data-feel class="relative isolate flex items-center overflow-hidden bg-[#00b86b] py-16 lg:min-h-svh lg:py-24">
-  <canvas id="demo-map" data-relief="map" data-palette="free" data-layers="13" data-speed=".8" aria-hidden="true" class="absolute inset-0 -z-10"></canvas>
-  <div class="wrap flex w-full justify-center">
-  <div id="demo" class="w-full max-w-[640px] scroll-mt-24 rounded-[32px] bg-white p-3 shadow-[0_40px_80px_-20px_rgb(0_0_0/.55)] sm:p-4">
-    <div role="tablist" aria-label="Examples" class="seg flex rounded-full bg-ink/5 p-1 [&>button]:flex-auto [&>button]:px-1.5 max-sm:[&>button]:text-[13px]">
-      <button type="button" role="tab" id="tab-price" data-scene="price" aria-controls="demo-panel" aria-selected="true">Price drop</button><button type="button" role="tab" id="tab-listing" data-scene="listing" aria-controls="demo-panel" aria-selected="false" tabindex="-1">New listing</button><button type="button" role="tab" id="tab-brief" data-scene="brief" aria-controls="demo-panel" aria-selected="false" tabindex="-1">Morning brief</button>
-    </div>
-    <div id="demo-panel" role="tabpanel" aria-labelledby="tab-price" class="ui mt-3 border border-line overflow-hidden sm:mt-4">
-      <div class="flex items-center gap-4 p-4 sm:p-5">
-        <img id="demo-pic" src="art/clay-desk.webp" width="240" height="240" alt="A grey desk with a lamp" class="size-24 rounded-xl object-cover sm:size-28">
-        <div class="min-w-0 flex-1">
-          <div class="flex items-baseline justify-between gap-3"><h2 id="demo-title" class="text-[18px] font-bold leading-normal tracking-tight">Grey desk</h2><time id="demo-time" class="font-mono text-[13px] whitespace-nowrap text-soft">8:30 AM</time></div>
-          <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono"><span id="demo-was" class="text-[16px] text-soft"><span class="sr-only">Was </span><s>$240</s></span><strong id="demo-now" class="wide font-sans text-[clamp(1.75rem,4vw,2.6rem)] font-extrabold leading-tight tracking-tighter">$189</strong><span class="rounded-full bg-mint px-2.5 py-1 text-[13px] font-medium text-leaf"><span id="demo-chip-spoken" class="sr-only">Down $51</span><span id="demo-chip">↓ $51</span></span></p>
+  <div id="desk" class="relative mt-8">
+    <canvas data-keys="board" id="board" class="board" data-pitch=".8" aria-hidden="true"></canvas>
+    <div class="wrap relative">
+      <section id="window" aria-label="A conversation in West, with sample messages" class="window">
+        <div class="side" aria-hidden="true"><div class="side-top"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><path d="M57 12.8 45.2 50.4 32 21.5 18.8 50.4 12.1 29.2" fill="none" stroke="currentColor" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.9" cy="12.8" r="6" fill="currentColor"/></svg><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i></div><ul id="bots-side"></ul><div class="side-you"><i>S</i>Sam</div></div>
+        <div class="talk">
+          <div class="crew"><p><span id="crew" class="flex"></span><b>Crew</b></p><span class="sample">Sample chat</span></div>
+          <ol id="chat" aria-live="polite"></ol>
+          <div class="ask"><p id="typed" data-hint="Hit any keys on your keyboard"></p><button type="button" id="send" aria-label="Ask the next question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
         </div>
-      </div>
-      <div class="border-t border-line px-4 py-3 sm:px-5"><div role="group" aria-label="Talk it over with" class="flex gap-1.5 max-sm:[&>button]:flex-auto sm:gap-2"><button type="button" class="bot" aria-pressed="true">Claude</button><button type="button" class="bot" aria-pressed="false">ChatGPT</button><button type="button" class="bot" aria-pressed="false">Gemini</button><button type="button" class="bot" aria-pressed="false">Grok</button></div></div>
-      <div class="grid grid-cols-[64px_minmax(0,1fr)] gap-x-3 border-t border-line p-4 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-x-4 sm:p-5">
-        <img id="demo-west" src="art/clay-waiting.webp" width="900" height="900" alt="" class="west w-full scale-110 max-sm:mt-5 sm:self-center">
-        <div class="flex min-h-[252px] flex-col sm:min-h-[212px]">
-          <p class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] text-soft"><span id="demo-by">West, with Claude</span><span id="demo-status" class="tag" data-tone="ask">Waiting for you</span></p>
-          <div aria-live="polite" class="mt-2.5 rounded-2xl rounded-bl-md bg-sand px-4 py-3"><p id="demo-say" tabindex="-1" class="leading-snug outline-none">That’s $11 under your budget. Keep it or wait for less?</p></div>
-          <div id="demo-go" class="mt-auto -ml-[76px] flex flex-wrap gap-1.5 pt-3 sm:ml-0 sm:gap-2"><button type="button" id="demo-yes" class="btn btn-ink px-3.5 sm:px-4">Help me decide</button><button type="button" id="demo-no" class="btn btn-line px-3.5 sm:px-4">Keep watching</button></div>
-          <div id="demo-over" class="mt-auto pt-3" hidden><button type="button" id="demo-again" class="btn btn-line px-4">Start again</button></div>
-        </div>
-      </div>
+      </section>
     </div>
-    <p class="px-2 pt-3 text-[13px] text-soft">Sample data. Your bots log in through OpenRouter, and you pay OpenRouter for what they use. West isn’t made or endorsed by these companies.</p>
-  </div>
   </div>
 </section>
 
-<section id="how" class="pt-20 lg:pt-32">
+<section aria-labelledby="works" class="wrap py-16 md:py-24">
+  <h2 id="works" class="text-[clamp(1.9rem,3.6vw,3rem)]">Works with the AI you already use</h2>
+  <p class="mt-3 max-w-[58ch] text-[17px] leading-relaxed text-soft">Sign in with a plan you already pay for, or start with West’s free AI and set up nothing. Every bot can use a different one.</p>
+  <ul class="ais mt-9">
+    <li><!--logo:claude-color-->Claude</li><li><!--logo:openai-->ChatGPT</li><li><!--logo:grok-->Grok</li><li><!--logo:gemini-color-->Gemini</li><li><!--logo:opencode-->OpenCode</li><li><!--logo:ollama-->Ollama</li><li><!--logo:lmstudio-->LM Studio</li><li class="text-soft">or your own server</li>
+  </ul>
+</section>
+
+<section id="bots" aria-labelledby="bots-title" class="maker">
+  <div class="wrap grid items-center gap-x-16 gap-y-10 py-16 md:grid-cols-2 md:py-24">
+    <div>
+      <div id="star" class="star"></div>
+      <div class="mx-auto mt-4 max-w-[460px] space-y-2" aria-live="polite">
+        <p class="bubble mine ml-auto">I want to quit and open a bakery.</p>
+        <p id="opinion" class="bubble theirs"></p>
+      </div>
+    </div>
+    <div>
+      <h2 id="bots-title" class="text-[clamp(2.4rem,5vw,4.4rem)]">Give it a body and an opinion</h2>
+      <p class="mt-4 max-w-[46ch] text-[17px] leading-relaxed">Say what it’s for in your own words. The same question gets a different answer from each one.</p>
+      <div class="mt-8 space-y-6">
+        <fieldset><legend>Its job</legend><div class="caps" data-pick="job"></div></fieldset>
+        <fieldset><legend>Made of</legend><div class="caps" data-pick="texture"></div></fieldset>
+        <fieldset><legend>Shape</legend><div class="caps" data-pick="shape"></div></fieldset>
+        <fieldset><legend>Color</legend><div class="caps" data-pick="color"></div></fieldset>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="calls" aria-labelledby="calls-title" class="wrap py-20 md:py-32">
+  <div class="max-w-[820px]">
+    <h2 id="calls-title" class="text-[clamp(2.4rem,5.6vw,5rem)]">It sits in the call, so you can look up</h2>
+    <p class="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-soft">Invite West to a Google Meet or Zoom call and it joins as a guest everyone can see. It listens, suggests what to say when you’re stuck, and sorts the notes when you hang up. Joining calls is an early version.</p>
+  </div>
+  <div id="call" class="call mt-10" data-state="on">
+    <div class="call-bar">
+      <svg viewBox="0 0 64 64" class="logo text-[34px]" aria-hidden="true"><path d="M57 12.8 45.2 50.4 32 21.5 18.8 50.4 12.1 29.2" fill="none" stroke="currentColor" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.9" cy="12.8" r="6" fill="currentColor"/></svg><b id="clock" class="num text-[26px]" aria-hidden="true">12:40</b><span class="text-soft">Launch planning</span>
+      <span class="call-live"><i></i><span id="call-says">West is taking notes</span></span>
+      <button type="button" id="hang" class="btn btn-ink ml-auto">End call</button>
+    </div>
+    <div class="call-body">
+      <ol id="heard" aria-label="What West hears"><li><b>Priya</b> The pricing page is done on our side.</li><li><b>Dana</b> Then Thursday works, if somebody writes the refund text.</li><li><b>You</b> I’ll take that one.</li><li><b>Priya</b> Who signs off the final page?</li></ol>
+      <div id="notes" class="notes" aria-live="polite" hidden>
+        <div><h3>Yours to do</h3><ul><li><span>Write the refund text</span><button type="button" class="btn btn-soft btn-small" data-add>Add</button></li></ul></div>
+        <div><h3>Decided</h3><p>Launch on Thursday, if the refund text is ready.</p></div>
+        <div><h3>Still open</h3><p>Who signs off the final page?</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="send-title" class="bg-ink text-white">
+  <div class="wrap grid items-center gap-x-10 gap-y-4 py-16 md:grid-cols-2 md:py-20">
+    <div>
+      <h2 id="send-title" class="text-[clamp(2.4rem,5.6vw,5rem)]">Nothing sends until you press this</h2>
+      <p class="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-white/75">Bots can read your email, calendar, Notion and Linear. They can’t send, delete or book. A reply waits as a draft, and where only you know the answer West leaves a gap.</p>
+      <div id="letter" class="letter mt-8"><p class="text-[14px] text-soft">To Dana Ortiz</p><p class="mt-2">Hi Dana,<br>Thanks for spotting that. I’ll send the corrected invoice today.<br>Sam</p><p id="sent" class="mt-3 font-semibold" role="status">Draft, waiting for you</p></div>
+    </div>
+    <button type="button" id="bigsend" aria-label="Send the sample reply" class="big-key"><canvas data-keys="one" data-name="Send" data-wide="1.55" data-tall="1" data-base="#1a0812" data-lines="#ff3d9a #ff7ac0 #ff3d9a #ffb0d8" data-steps="15" data-yaw="-.3" data-pitch=".66" aria-hidden="true"></canvas></button>
+  </div>
+</section>
+
+<section id="plans" aria-labelledby="plans-title" class="overflow-hidden py-20 md:py-28">
   <div class="wrap">
-    <h2 class="h2">From a link to a decision</h2>
-    <div class="mt-6 grid lg:grid-cols-2 lg:gap-10">
-      <div data-feel class="sticky top-16 z-10 -mx-5 h-[38svh] bg-white lg:order-2 lg:mx-0 lg:h-[calc(100svh-64px)] lg:bg-transparent"><canvas id="how-ground" data-relief="block" data-palette="max" data-layers="14" data-tall=".95" data-far="5" data-mono="1" data-peak="0" data-rise=".75" aria-hidden="true"></canvas></div>
-      <ol>
-      <li class="step grid content-center gap-6 py-10 lg:min-h-[64svh]" data-step="0">
-        <div><p class="wide text-[15px] font-bold" aria-hidden="true">01</p><h3 class="wide mt-2 text-[clamp(2.2rem,4.6vw,4.25rem)] font-extrabold leading-none tracking-[-.045em]">Watch</h3><p class="mt-4 max-w-[34em] text-[18px] leading-relaxed text-soft">Paste the link to a public page. West reads it every 30 minutes from its own servers, so your computer can be off.</p></div>
-        <div class="grid max-w-[440px] gap-3 rounded-[28px] bg-sun p-5"><div class="ui flex items-center gap-2 px-3 py-2.5 font-mono text-[13px] text-soft"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span class="truncate">shop.example/grey-desk</span></div><p class="flex items-center justify-between px-1 text-[14px]"><span>What matters to you</span><b class="font-medium">The price</b></p><button type="button" class="btn btn-ink w-full" aria-pressed="false" data-on="Watching, every 30 minutes">Watch page</button></div>
-      </li>
-      <li class="step grid content-center gap-6 py-10 lg:min-h-[78svh]" data-step="1">
-        <div><p class="wide text-[15px] font-bold" aria-hidden="true">02</p><h3 class="wide mt-2 text-[clamp(2.2rem,4.6vw,4.25rem)] font-extrabold leading-none tracking-[-.045em]">Remember</h3><p class="mt-4 max-w-[34em] text-[18px] leading-relaxed text-soft">Say it once. Every bot can read it, so you don’t explain your budget four times.</p></div>
-        <div class="grid max-w-[440px] gap-3 rounded-[28px] bg-pink p-5"><div class="ui grid gap-3 p-4"><p class="text-[15px] font-medium leading-snug">My budget for the desk is $200</p><span class="tag justify-self-start">Added by you</span></div><p class="px-1 text-[15px] text-ink">Claude, ChatGPT, Gemini and Grok can read it</p></div>
-      </li>
-      <li class="step grid content-center gap-6 py-10 lg:min-h-[78svh]" data-step="2">
-        <div><p class="wide text-[15px] font-bold" aria-hidden="true">03</p><h3 class="wide mt-2 text-[clamp(2.2rem,4.6vw,4.25rem)] font-extrabold leading-none tracking-[-.045em]">Detect</h3><p class="mt-4 max-w-[34em] text-[18px] leading-relaxed text-soft">When the page gets a new line, West sends you that line. You see what changed, not the whole page again.</p></div>
-        <div class="grid max-w-[440px] gap-3 rounded-[28px] bg-mint p-5"><div class="ui grid gap-1 p-3"><p class="flex justify-between px-1 pb-1 text-[13px] text-soft"><span>Page changed</span><time class="font-mono">8:30</time></p><p class="was">Grey desk, $240</p><p class="diff lit"><span><span class="sr-only">New line: </span>Grey desk, now $189</span></p></div></div>
-      </li>
-      <li class="step grid content-center gap-6 py-10 lg:min-h-[78svh]" data-step="3">
-        <div><p class="wide text-[15px] font-bold" aria-hidden="true">04</p><h3 class="wide mt-2 text-[clamp(2.2rem,4.6vw,4.25rem)] font-extrabold leading-none tracking-[-.045em]">Decide</h3><p class="mt-4 max-w-[34em] text-[18px] leading-relaxed text-soft">Your AI reads the change against what you told it and says whether it matters. You answer in the same chat.</p></div>
-        <div class="grid max-w-[440px] gap-3 rounded-[28px] bg-sky p-5"><div class="ui grid gap-1 p-4 text-[15px] leading-snug"><span class="text-[13px] text-soft">West</span><p>The desk fell to $189. That’s $11 under your budget.</p></div><button type="button" class="btn btn-line w-full px-3" aria-pressed="false" data-on="Watching until Friday">Keep watching until Friday</button></div>
-      </li>
-      </ol>
-    </div>
+    <h2 id="plans-title" class="text-[clamp(2.4rem,5.6vw,5rem)]">Free is open. The rest come later</h2>
+    <p class="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-soft">Paid plans will add more of West’s own AI and longer calls. Using your own AI is free on every plan.</p>
+  </div>
+  <ul class="plans wrap">
+    <li><button type="button" class="plan-key" aria-label="Free, $0 a month"><canvas data-keys="one" data-name="$0" data-tall=".55" data-steps="7" data-base="#f4f5f7" data-set="white" data-lines="#1fb85f #2176ff #1fb85f #2176ff" aria-hidden="true"></canvas></button><h3>Free</h3><p>$0 a month, for good</p><dl><dt>Email replies</dt><dd>about 150</dd><dt>Longest call</dt><dd>30 min</dd><dt>West in your calls</dt><dd>1 hour</dd></dl><a href="#download" data-get class="btn btn-ink">Download</a></li>
+    <li><button type="button" class="plan-key" aria-label="Got it, $8 a month"><canvas data-keys="one" data-name="$8" data-tall=".95" data-steps="11" data-base="#07203f" data-lines="#1fd66b #2fd0ff #2f86ff #9ad0ff" aria-hidden="true"></canvas></button><h3>Got it</h3><p>$8 a month, not open yet</p><dl><dt>Email replies</dt><dd>about 1,500</dd><dt>Longest call</dt><dd>1 hour</dd><dt>West in your calls</dt><dd>3 hours</dd></dl></li>
+    <li><button type="button" class="plan-key" aria-label="Busy, $18 a month"><canvas data-keys="one" data-name="$18" data-tall="1.4" data-steps="15" data-base="#3a0624" data-lines="#ff3d9a #ff8ac6 #ff3d9a #7fa8ff" aria-hidden="true"></canvas></button><h3>Busy</h3><p>$18 a month, not open yet</p><dl><dt>Email replies</dt><dd>about 6,000</dd><dt>Longest call</dt><dd>2 hours</dd><dt>West in your calls</dt><dd>10 hours</dd></dl></li>
+    <li><button type="button" class="plan-key" aria-label="Workaholic, $39 a month"><canvas data-keys="one" data-name="$39" data-tall="1.95" data-steps="20" data-base="#101014" data-lines="#ff3d9a #b45cff #2f86ff #1fd66b" aria-hidden="true"></canvas></button><h3>Workaholic</h3><p>$39 a month, not open yet</p><dl><dt>Email replies</dt><dd>about 20,000</dd><dt>Longest call</dt><dd>4 hours</dd><dt>West in your calls</dt><dd>25 hours</dd></dl></li>
+  </ul>
+</section>
+
+<section id="questions" aria-labelledby="questions-title" class="wrap grid gap-x-12 gap-y-8 pb-20 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:pb-32">
+  <h2 id="questions-title" class="text-[clamp(2.2rem,4vw,3.6rem)]">Before you install it</h2>
+  <div class="faq">
+    <details open><summary>Do I need to pay for an AI?</summary><p>No. West’s free AI works right away. You can also sign in to Claude, ChatGPT or Grok through the company’s own app, and West never sees that login. Gemini needs an API key.</p></details>
+    <details><summary>Why do the bots disagree?</summary><p>You give each one its own job, and it only speaks for that job. In a team chat they answer one after another and read what the others said. Write @ and a name to ask just one.</p></details>
+    <details><summary>Where is my stuff kept?</summary><p>Tasks, drafts, notes and chats stay on your computer, locked with its own key. Only the text a question needs goes to the AI you picked.</p></details>
+    <details><summary>Will people know West is in the call?</summary><p>Yes. It joins with its logo and a name that says it’s your AI assistant, and the host has to let it in. Tell people first, because in some places everyone has to agree.</p></details>
+    <details><summary>Why does my computer warn me when I open it?</summary><p>The installers aren’t signed yet. On a Mac, allow West in System Settings under Privacy &amp; Security. On Windows, choose More info, then Run anyway.</p></details>
   </div>
 </section>
 
-<section class="py-20 lg:py-32">
-  <div class="wrap">
-    <div class="grid gap-7"><h2 class="h2">Tell one AI.<br>They all remember</h2><p class="lead max-w-[34em] text-[20px]">A bot on Claude learns something on Monday, and one on Gemini knows it on Tuesday. You can read or delete every line.</p></div>
-    <div class="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-12">
-
-      <article class="card flex flex-col bg-sun p-5 sm:p-8 lg:col-span-7">
-        <div class="flex items-baseline justify-between gap-4"><h3 class="text-[28px]">One memory, every model</h3><span id="facts-count" class="font-mono text-[13px] whitespace-nowrap text-ink">4 things</span></div>
-        <p class="mt-1.5 max-w-[46ch] text-[16px] leading-relaxed text-ink">Change a line here and every bot reads the new one. Delete it and it’s gone for all of them.</p>
-        <ul id="facts" class="ui mt-6 flex flex-1 flex-col divide-y divide-line">
-          <li class="fact flex min-h-[68px] flex-1 lg:max-h-24 items-center gap-2 py-2 pl-4 pr-2"><div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="text text-[15px] font-medium leading-snug">My budget for the desk is $200</p><span class="by tag">Added by you</span></div><span class="tools -ml-1 flex"><button type="button" class="tool" data-do="edit" aria-label="Change “My budget for the desk is $200”"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button type="button" class="tool" data-do="delete" aria-label="Delete “My budget for the desk is $200”"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></span></li>
-          <li class="fact flex min-h-[68px] flex-1 lg:max-h-24 items-center gap-2 py-2 pl-4 pr-2"><div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="text text-[15px] font-medium leading-snug">No meetings before 10</p><span class="by tag">Added by Claude</span></div><span class="tools -ml-1 flex"><button type="button" class="tool" data-do="edit" aria-label="Change “No meetings before 10”"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button type="button" class="tool" data-do="delete" aria-label="Delete “No meetings before 10”"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></span></li>
-          <li class="fact flex min-h-[68px] flex-1 lg:max-h-24 items-center gap-2 py-2 pl-4 pr-2"><div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="text text-[15px] font-medium leading-snug">I’m allergic to peanuts</p><span class="by tag">Added by you</span></div><span class="tools -ml-1 flex"><button type="button" class="tool" data-do="edit" aria-label="Change “I’m allergic to peanuts”"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button type="button" class="tool" data-do="delete" aria-label="Delete “I’m allergic to peanuts”"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></span></li>
-          <li class="fact flex min-h-[68px] flex-1 lg:max-h-24 items-center gap-2 py-2 pl-4 pr-2"><div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="text text-[15px] font-medium leading-snug">Invoices go out on the last Friday</p><span class="by tag">Added by ChatGPT</span></div><span class="tools -ml-1 flex"><button type="button" class="tool" data-do="edit" aria-label="Change “Invoices go out on the last Friday”"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button type="button" class="tool" data-do="delete" aria-label="Delete “Invoices go out on the last Friday”"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></span></li>
-        </ul>
-        <p class="flex min-h-11 items-center gap-3 pt-3 text-[15px] text-ink"><span id="facts-note" role="status">Try it: change or delete a line.</span><button type="button" id="facts-undo" class="btn btn-ghost -my-2 px-3 text-ink underline" hidden>Undo</button></p>
-      </article>
-
-      <article data-feel class="card flex flex-col bg-pink lg:col-span-5">
-        <div class="relative"><canvas data-relief="map" data-palette="dawn" data-layers="11" data-zoom=".8" data-speed=".7" data-start="20" aria-hidden="true" class="aspect-[2400/1100]"></canvas><span class="absolute bottom-3 left-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[18px] font-extrabold wide"><svg class="icon text-rust" aria-hidden="true"><use href="#i-clock"/></svg>8:00 AM</span></div>
-        <div class="flex flex-1 flex-col p-5 sm:p-7">
-          <h3 class="text-[28px]">Routines that start on time</h3>
-          <p class="mt-1.5 text-[16px] leading-relaxed text-ink">Pick days and a time, or repeat as often as every 15 minutes. The result waits in the bot’s chat, with only what’s new.</p>
-          <div class="ui mt-5 p-3"><p class="px-1 pb-1.5 text-[14px] font-medium">Design jobs</p><p class="was">Product designer, Leeds</p><p class="was">Brand designer, remote</p><p class="diff"><span><span class="font-semibold">New line, 14:30:</span> Junior designer, two days at home</span></p></div>
-          <p class="mt-3 text-[14px] text-ink">Pages behind a sign-in won’t work.</p>
-        </div>
-      </article>
-
-      <article class="card flex flex-col bg-sky p-5 sm:p-8 lg:col-span-5">
-        <h3 class="text-[28px]">You get the last word</h3>
-        <p class="mt-1.5 text-[16px] leading-relaxed text-ink">A bot can’t send, buy or delete anything outside West. When one wants to watch a new page, it asks you first.</p>
-        <div class="ui mt-6 flex flex-1 flex-col p-4">
-          <div class="my-auto flex items-center gap-4"><img id="ask-pic" src="art/clay-waiting-240.webp" width="240" height="240" alt="" class="west size-24"><div class="min-w-0"><p class="font-mono text-[13px] break-words text-soft">shop.example/grey-desk</p><p id="ask-say" aria-live="polite" class="mt-1 font-medium leading-snug">Scout wants to look out for a lower price.</p></div></div>
-          <div id="ask-go" class="mt-4 grid grid-cols-2 gap-2"><button type="button" id="ask-yes" class="btn btn-ink">Say yes</button><button type="button" id="ask-no" class="btn btn-line">Say no</button></div>
-          <button type="button" id="ask-back" class="btn btn-line mt-4 w-full" hidden>Change my answer</button>
-        </div>
-      </article>
-
-      <article class="card flex flex-col bg-lime p-5 sm:p-8 lg:col-span-7">
-        <h3 class="text-[28px]">Bots hand work over</h3>
-        <p class="mt-1.5 text-[16px] leading-relaxed text-ink">One bot leaves a note for another, and you can read along in the team chat.</p>
-        <ol class="ui mt-6 grid flex-1 content-center gap-4 p-4 sm:p-6">
-          <li class="grid max-w-[85%] gap-1.5"><span class="text-[13px] text-soft">Grok to Claude</span><p class="rounded-2xl rounded-bl-md bg-sand px-4 py-3 leading-snug">Four people asked about delivery times.</p></li>
-          <li class="ml-auto grid max-w-[85%] justify-items-end gap-1.5"><span class="text-[13px] text-soft">Claude to Grok</span><p class="rounded-2xl rounded-br-md bg-blush px-4 py-3 leading-snug">Thanks. I’ll write one answer for all four.</p></li>
-        </ol>
-      </article>
-    </div>
-    <ul class="mt-5 grid gap-5 md:grid-cols-3">
-      <li class="card flex items-start gap-3.5 p-6"><svg class="icon mt-0.5 text-rust" aria-hidden="true"><use href="#i-bell"/></svg><div><h3 class="text-[16px]">Reminders</h3><p class="mt-0.5 text-[15px] leading-relaxed text-soft">Plain notes at the time you choose. No AI needed.</p></div></li>
-      <li class="card flex items-start gap-3.5 p-6"><svg class="icon mt-0.5 text-rust" aria-hidden="true"><use href="#i-link"/></svg><div><h3 class="text-[16px]">Trigger links</h3><p class="mt-0.5 text-[15px] leading-relaxed text-soft">Another app calls a private link, and the job starts with its data.</p></div></li>
-      <li class="card flex items-start gap-3.5 p-6"><svg class="icon mt-0.5 text-rust" aria-hidden="true"><use href="#i-book"/></svg><div><h3 class="text-[16px]">Saved skills</h3><p class="mt-0.5 text-[15px] leading-relaxed text-soft">Save steps that worked, so any bot can follow them again.</p></div></li>
-    </ul>
+<section id="download" aria-labelledby="download-title" class="ending">
+  <canvas data-keys="board" id="board2" data-set="white" data-near="7" data-pitch=".62" data-yaw=".5" data-aim="-.2" aria-hidden="true"></canvas>
+  <div class="wrap relative pb-10 pt-16 text-center md:pt-24">
+    <h2 id="download-title" class="text-[clamp(3rem,8vw,6rem)]">Your turn to type</h2>
+    <div class="mt-7 flex flex-wrap justify-center gap-2.5"><a href="/download/mac" data-os="mac" class="btn btn-big btn-ink">Download for Mac</a><a href="/download/windows" data-os="windows" class="btn btn-big btn-soft">Download for Windows</a></div>
   </div>
-</section>
-
-<section class="bg-ink py-20 text-white lg:py-32">
-  <div class="wrap">
-    <h2 class="h2">What West can and can’t do</h2>
-    <div class="mt-10 overflow-hidden rounded-[28px] bg-white/25 border border-white/25 lg:mt-14">
-      <div class="grid gap-px md:grid-cols-2">
-        <div class="bg-ink p-6 sm:p-10"><h3 class="mb-5 text-[26px]">With your computer off</h3><ul class="ticks text-[18px] [&_.icon]:text-sun"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Checks your pages</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sends your reminders</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Starts routines and trigger links</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Keeps memory, questions and results</span></li></ul></div>
-        <div class="bg-ink p-6 sm:p-10"><h3 class="mb-5 text-[26px]">Once you log in to an AI</h3><ul class="ticks text-[18px] [&_.icon]:text-sun"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Talks with you, bot by bot</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Does your routines by itself</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Says whether a page change matters to you</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Saves what you ask it to remember</span></li></ul></div>
-      </div>
-      <dl class="mt-px grid gap-px sm:grid-cols-2 lg:grid-cols-3">
-        <div class="bg-ink p-6 sm:p-8"><dt class="flex items-center gap-2.5 font-semibold tracking-tight"><svg class="icon text-sun" aria-hidden="true"><use href="#i-store"/></svg>What West stores</dt><dd class="mt-2 text-[15px] leading-relaxed text-white/75">What you and your bots write, a text copy of each watched page, your time zone, and the access OpenRouter gives West. Never your password.</dd></div>
-        <div class="bg-ink p-6 sm:p-8"><dt class="flex items-center gap-2.5 font-semibold tracking-tight"><svg class="icon text-sun" aria-hidden="true"><use href="#i-eye"/></svg>What the AI sees</dt><dd class="mt-2 text-[15px] leading-relaxed text-white/75">The chat you’re in, your memory, the names of your pages, routines and skills, and recent page changes. It goes through OpenRouter to the AI’s company, under their policies.</dd></div>
-        <div class="bg-ink p-6 sm:p-8"><dt class="flex items-center gap-2.5 font-semibold tracking-tight"><svg class="icon text-sun" aria-hidden="true"><use href="#i-plug"/></svg>How accounts connect</dt><dd class="mt-2 text-[15px] leading-relaxed text-white/75">You press Log in and sign in on OpenRouter’s own page. You come back linked, with nothing to copy.</dd></div>
-        <div class="bg-ink p-6 sm:p-8"><dt class="flex items-center gap-2.5 font-semibold tracking-tight"><svg class="icon text-sun" aria-hidden="true"><use href="#i-exit"/></svg>How to log out</dt><dd class="mt-2 text-[15px] leading-relaxed text-white/75">Choose Log out in West and your bots stop straight away. You can also end the access from OpenRouter.</dd></div>
-        <div class="bg-ink p-6 sm:p-8"><dt class="flex items-center gap-2.5 font-semibold tracking-tight"><svg class="icon text-sun" aria-hidden="true"><use href="#i-coin"/></svg>What it costs</dt><dd class="mt-2 text-[15px] leading-relaxed text-white/75">West’s free plan costs nothing. OpenRouter charges you for what your AI reads and writes, up to the limit you set at login.</dd></div>
-        <div class="bg-ink p-6 sm:p-8"><dt class="flex items-center gap-2.5 font-semibold tracking-tight"><svg class="icon text-sun" aria-hidden="true"><use href="#i-key"/></svg>Your key</dt><dd class="mt-2 text-[15px] leading-relaxed text-white/75">West has no email or password, just one key that opens it. Only a fingerprint of that key is stored, and nobody can recover it for you.</dd></div>
-      </dl>
-    </div>
-  </div>
-</section>
-
-<section id="pricing" class="py-20 lg:py-32">
-  <div class="wrap">
-    <h2 class="h2">Free is open now</h2>
-    <div class="mt-10 grid rounded-[36px] bg-lime md:grid-cols-[1.15fr_1fr] lg:mt-14" data-feel="">
-      <div class="relative min-h-[320px] md:min-h-[560px]"><canvas data-relief="block" data-price data-palette="free" data-layers="9" data-tall=".8" data-peak=".8" data-far="5" aria-hidden="true" class="absolute -inset-y-16 -inset-x-4 h-[calc(100%+8rem)] w-[calc(100%+2rem)] md:-left-12 md:w-[calc(100%+5rem)]"></canvas></div>
-      <div class="p-6 sm:p-10">
-        <div class="flex items-start justify-between gap-4"><div><h3 class="wide text-[34px] font-extrabold">Free</h3><p class="mt-1 text-[17px]">Your pages and routines, free for good</p></div><span class="tag border-0 bg-ink text-[14px] font-bold text-white">Open now</span></div>
-        <p class="mt-5 flex items-baseline gap-3"><span class="wide text-[clamp(5rem,10vw,9rem)] font-extrabold leading-[.8] tracking-[-.07em]">$0</span><span class="text-[16px]">no card, no account</span></p>
-        <ul class="ticks mt-6 text-[17px] [&_.icon]:text-ink"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Claude, ChatGPT, Gemini and Grok</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>3 bots, 10 routines and triggers</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Watches 5 pages, every 30 minutes</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>100 shared facts, 20 saved skills</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Keeps going with your computer off</span></li></ul>
-        <p class="mt-4 text-[15px]">No email alerts, and no bot run for you.</p>
-        <a href="/app" class="btn btn-ink mt-6 min-h-14 w-full text-[18px]">Start free<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
-    </div>
-
-    <div class="mt-16 flex flex-wrap items-end justify-between gap-6">
-      <div><h3 class="wide text-[clamp(2rem,4vw,3.25rem)] font-extrabold tracking-[-.045em]">Coming later</h3><p class="mt-1 max-w-[58ch] text-soft">You can’t buy these four yet. Their prices and limits may change before they open. Email alerts start with Daily, and only Max has a bot we run for you.</p></div>
-      <div role="group" aria-label="Show prices" class="seg flex rounded-full bg-ink/5 p-1"><button type="button" data-pay="month" aria-pressed="true">Monthly</button><button type="button" data-pay="year" aria-pressed="false">Yearly, 2 months free</button></div>
-    </div>
-    <ul class="mt-36 grid gap-x-5 gap-y-36 sm:grid-cols-2 lg:grid-cols-4">
-        <li data-feel class="plan relative flex flex-col rounded-[32px] bg-pink text-ink">
-          <div class="relative h-[236px]"><canvas data-relief="block" data-price data-palette="mini" data-layers="6" data-tall="0.42" data-peak="0.45" data-far="5.1" data-turn="0.3" data-start="4" aria-hidden="true" class="pointer-events-none absolute -bottom-3 left-1/2 h-[400px] w-[calc(100%+40px)] sm:-bottom-7 sm:w-[calc(100%+60px)] -translate-x-1/2"></canvas></div>
-          <div class="flex flex-1 flex-col p-6 pt-0">
-            <h3 class="wide text-[30px] font-extrabold">Mini</h3><p class="mt-0.5 min-h-[2.8em] text-[16px] leading-snug">Barely more than Free, for a dollar</p>
-            <p class="mt-3 wide text-[60px] font-extrabold leading-none tracking-[-.06em]"><span class="inline-block" data-month="$1" data-year="$10">$1</span></p><p class="mt-1 text-[15px]" data-per>a month, planned</p>
-            <ul class="ticks mb-6 mt-5 border-t border-current/25 pt-5 text-[15px] [&_.icon]:text-current"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>4 bots, 15 routines and triggers</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Watches 8 pages, every 30 minutes</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>150 shared facts, 25 saved skills</span></li></ul>
-            <button type="button" class="btn btn-ink min-h-12 mt-auto w-full" data-plan="mini">Join the Mini list</button>
-          </div>
-        </li>
-        <li data-feel class="plan relative flex flex-col rounded-[32px] bg-sun text-ink">
-          <div class="relative h-[236px]"><canvas data-relief="block" data-price data-palette="daily" data-layers="9" data-tall="0.7" data-peak="0.65" data-far="5.1" data-turn="1.2" data-start="11" aria-hidden="true" class="pointer-events-none absolute -bottom-3 left-1/2 h-[400px] w-[calc(100%+40px)] sm:-bottom-7 sm:w-[calc(100%+60px)] -translate-x-1/2"></canvas></div>
-          <div class="flex flex-1 flex-col p-6 pt-0">
-            <h3 class="wide text-[30px] font-extrabold">Daily</h3><p class="mt-0.5 min-h-[2.8em] text-[16px] leading-snug">For a normal, busy week</p>
-            <p class="mt-3 wide text-[60px] font-extrabold leading-none tracking-[-.06em]"><span class="inline-block" data-month="$8" data-year="$80">$8</span></p><p class="mt-1 text-[15px]" data-per>a month, planned</p>
-            <ul class="ticks mb-6 mt-5 border-t border-current/25 pt-5 text-[15px] [&_.icon]:text-current"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>10 bots, 50 routines and triggers</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Watches 25 pages, every 30 minutes</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>500 shared facts, 50 saved skills</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Email alerts</span></li></ul>
-            <button type="button" class="btn btn-ink min-h-12 mt-auto w-full" data-plan="daily">Join the Daily list</button>
-          </div>
-        </li>
-        <li data-feel class="plan relative flex flex-col rounded-[32px] bg-sky text-ink">
-          <div class="relative h-[236px]"><canvas data-relief="block" data-price data-palette="pro" data-layers="13" data-tall="1.0" data-peak="0.85" data-far="5.1" data-turn="2.1" data-start="18" aria-hidden="true" class="pointer-events-none absolute -bottom-3 left-1/2 h-[400px] w-[calc(100%+40px)] sm:-bottom-7 sm:w-[calc(100%+60px)] -translate-x-1/2"></canvas></div>
-          <div class="flex flex-1 flex-col p-6 pt-0">
-            <h3 class="wide text-[30px] font-extrabold">Pro</h3><p class="mt-0.5 min-h-[2.8em] text-[16px] leading-snug">For people who live in it</p>
-            <p class="mt-3 wide text-[60px] font-extrabold leading-none tracking-[-.06em]"><span class="inline-block" data-month="$18" data-year="$180">$18</span></p><p class="mt-1 text-[15px]" data-per>a month, planned</p>
-            <ul class="ticks mb-6 mt-5 border-t border-current/25 pt-5 text-[15px] [&_.icon]:text-current"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>25 bots, 200 routines and triggers</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Watches 100 pages, every 15 minutes</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>2,000 shared facts, 150 saved skills</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Email alerts and longer inbox history</span></li></ul>
-            <button type="button" class="btn btn-ink min-h-12 mt-auto w-full" data-plan="pro">Join the Pro list</button>
-          </div>
-        </li>
-        <li data-feel class="plan relative flex flex-col rounded-[32px] bg-ink text-white">
-          <div class="relative h-[236px]"><canvas data-relief="block" data-price data-palette="max" data-layers="19" data-tall="1.45" data-peak="1" data-far="5.1" data-turn="3.0" data-start="25" aria-hidden="true" class="pointer-events-none absolute -bottom-3 left-1/2 h-[400px] w-[calc(100%+40px)] sm:-bottom-7 sm:w-[calc(100%+60px)] -translate-x-1/2"></canvas></div>
-          <div class="flex flex-1 flex-col p-6 pt-0">
-            <h3 class="wide text-[30px] font-extrabold">Max</h3><p class="mt-0.5 min-h-[2.8em] text-[16px] leading-snug">We keep a bot running for you</p>
-            <p class="mt-3 wide text-[60px] font-extrabold leading-none tracking-[-.06em]"><span class="inline-block" data-month="$39" data-year="$390">$39</span></p><p class="mt-1 text-[15px]" data-per>a month, planned</p>
-            <ul class="ticks mb-6 mt-5 border-t border-current/25 pt-5 text-[15px] [&_.icon]:text-current"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>A bot we keep running for you</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>50 bots, 500 routines and triggers</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Watches 200 pages, every 10 minutes</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>5,000 shared facts, 300 saved skills</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Pro</span></li></ul>
-            <button type="button" class="btn btn-sun min-h-12 mt-auto w-full" data-plan="max">Join the Max list</button>
-          </div>
-        </li>
-    </ul>
-    <form id="join" class="card mt-8 p-5 sm:p-7">
-      <div class="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_200px_auto]">
-        <label for="email" class="grid gap-1.5 text-[14px] font-medium">Email<input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="field font-normal placeholder:text-soft"></label>
-        <label for="plan" class="grid gap-1.5 text-[14px] font-medium">Plan<select id="plan" name="plan" class="field font-normal"><option value="mini">Mini</option><option value="daily">Daily</option><option value="pro">Pro</option><option value="max">Max</option></select></label>
-        <button type="submit" class="btn btn-ink min-h-12 px-6 disabled:opacity-50">Tell me when it opens</button>
-      </div>
-      <p id="join-status" role="status" class="text-[15px] text-soft not-empty:mt-4"></p>
-    </form>
-  </div>
-</section>
-
-<section id="faq" class="pb-20 lg:pb-32">
-  <div class="wrap grid gap-10">
-    <h2 class="h2">Questions</h2>
-    <div class="border-t border-line">
-        <details class="border-b border-line" open><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">What is West?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">A small service that stays on for you. It watches web pages, starts routines and gives you a few bots to talk to, all sharing one memory.</p></details>
-        <details class="border-b border-line"><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">Which AI providers work with West?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">Claude, ChatGPT, Gemini and Grok models, all through one OpenRouter login. It’s separate from a subscription you may have with those companies. To use a ChatGPT plan you already pay for, take the <a href="/setup#server" class="text-ink underline decoration-clay underline-offset-4">free download</a>.</p></details>
-        <details class="border-b border-line"><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">Does West work when my computer is off?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">Yes. It checks pages and sends reminders, and once you log in to an AI it does your routines too. If you don’t open West for 60 days, it pauses until you come back.</p></details>
-        <details class="border-b border-line"><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">Do I need an API key?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">Not online. You press a button and log in. The download needs a key for Claude, Gemini or Grok, or your ChatGPT login.</p></details>
-        <details class="border-b border-line"><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">What can the AI access?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">What’s in your West, except your key and your login. West gives it no access to your other apps or your computer.</p></details>
-        <details class="border-b border-line"><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">Can West make purchases?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">No. West and its bots can’t pay for anything. The only cost is what your AI uses, which OpenRouter charges you for.</p></details>
-        <details class="border-b border-line"><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">How do I delete my data?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">Open Settings in West and choose Delete my West. It erases everything straight away and can’t be undone.</p></details>
-        <details class="border-b border-line"><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">Can I run West on my own server?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">You can run West Bot, a free download that chats in Telegram and can do the thinking work for your West. The online part runs on ours. <a href="/setup#server" class="text-ink underline decoration-clay underline-offset-4">See the setup guide</a>.</p></details>
-        <details class="border-b border-line"><summary class="flex min-h-16 items-center justify-between gap-6 py-4 text-[20px] font-bold tracking-tight hover:text-rust">What happens if I lose my key?<svg class="icon text-soft" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="max-w-[62ch] pb-6 leading-relaxed text-soft">Nobody can recover it. A browser where you’re already signed in keeps working, and you can copy the key from Settings there.</p></details>
-    </div>
-  </div>
-</section>
-
-<section data-feel class="relative isolate flex min-h-[640px] flex-col overflow-hidden bg-ink text-white lg:min-h-svh">
-  <canvas data-relief="waves" data-palette="max" data-color="1" data-bloom=".6" data-start="40" data-look=".75" data-rider="rider" data-ride-x="1.3" data-ride-z=".4" aria-hidden="true" class="absolute inset-0 -z-10"></canvas>
-  <img id="rider" src="art/clay-success.webp" width="900" height="900" alt="" loading="lazy" class="west pointer-events-none absolute left-0 top-0 w-[clamp(190px,24vw,360px)]">
-  <div aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-[55%] bg-gradient-to-b from-ink from-45% to-transparent"></div>
-  <div class="wrap relative w-full pb-16 pt-16 lg:pt-20"><h2 class="max-w-[10em] text-[clamp(2.7rem,8.4vw,8rem)] leading-[.86] tracking-[-.055em]">Give West something to watch</h2><a href="/app" class="btn btn-sun mt-8 min-h-14 px-8 text-[18px]">Start free<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
 </section>
 </main>
 
 <footer class="bg-ink text-white">
-  <div class="wrap grid gap-10 py-14 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-    <div><a href="/" class="inline-flex min-h-11 items-center gap-2 text-[19px] font-semibold tracking-tight"><svg viewBox="0 0 64 64" class="h-6 w-6" aria-hidden="true"><path d="M57 12.8 45.2 50.4 32 21.5 18.8 50.4 12.1 29.2" fill="none" stroke="currentColor" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.9" cy="12.8" r="6" class="fill-clay"/></svg>West</a><p class="mt-2 max-w-[30ch] text-[15px] leading-relaxed text-white/75">Watches pages, remembers what matters and keeps going with your computer off.</p></div>
-    <nav aria-label="Footer" class="foot grid grid-cols-2 gap-8 sm:grid-cols-3">
-      <div><h2 class="mb-2 text-[15px] font-bold leading-normal tracking-normal">Product</h2><ul><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="/desktop">West for desktop</a></li></ul></div>
-      <div><h2 class="mb-2 text-[15px] font-bold leading-normal tracking-normal">Resources</h2><ul><li><a href="/setup">Documentation</a></li><li><a href="/setup#server">Download</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="mailto:liamnkosan@gmail.com">Contact</a></li></ul></div>
-      <div><h2 class="mb-2 text-[15px] font-bold leading-normal tracking-normal">Legal</h2><ul><li><a href="/bot-privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/OFL.txt">Licences</a></li></ul></div>
-    </nav>
+  <div class="wrap flex flex-wrap items-center gap-x-6 gap-y-1 py-8 text-[15px]">
+    <span class="logo-name mr-auto text-[24px]"><svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><path d="M57 12.8 45.2 50.4 32 21.5 18.8 50.4 12.1 29.2" fill="none" stroke="currentColor" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.9" cy="12.8" r="6" fill="currentColor"/></svg>West</span>
+    <a href="/app">Web version</a><a href="/desktop">More about the app</a><a href="https://github.com/liamthestar/trywest">GitHub</a><a href="/roadmap">Roadmap</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:liamnkosan@gmail.com">Contact</a>
+    <button type="button" id="still" aria-pressed="false">Pause motion</button>
   </div>
 </footer>
 </body>

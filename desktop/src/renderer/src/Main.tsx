@@ -1,22 +1,15 @@
-import { Toaster } from "@west/shared/ui/uilib/toast/toast";
-import { LANGUAGES } from "@west/shared/i18n/index";
-import { Popover } from "@west/shared/ui/uilib/popover/popover";
-import { Press } from "@west/shared/ui/Press";
 import { Logo } from "@west/shared/art/Logo";
+import { TEAM } from "@west/shared/core/bots";
 import type { BotLook } from "@west/shared/core/types";
+import { Toaster } from "@west/shared/ui/uilib/toast/toast";
 import { useEffect, useState, type ReactNode } from "react";
 import { useWest } from "./lib/west";
-import { Icon, type IconName } from "./parts/Icon";
-import { LanguageMenu } from "./parts/LanguageMenu";
-import { LevelUp } from "./parts/LevelUp";
+import { Account } from "./parts/Account";
 import { Paywall } from "./parts/Paywall";
-import { UpdateReady } from "./parts/Update";
-import { Points } from "./parts/Points";
-import { BotFace } from "./parts/BotFace";
-import { Bots, FIRST_LOOK } from "./screens/Bots";
+import { Sidebar } from "./parts/Sidebar";
 import { Accounts } from "./screens/Accounts";
+import { FIRST_LOOK, Maker, TeamMaker } from "./screens/Bots";
 import { Chat } from "./screens/Chat";
-import { Journey } from "./screens/Journey";
 import { Mail } from "./screens/Mail";
 import { Meetings } from "./screens/Meetings";
 import { Settings } from "./screens/Settings";
@@ -24,21 +17,25 @@ import { Start } from "./screens/Start";
 import { Today } from "./screens/Today";
 import { Usage } from "./screens/Usage";
 
-const SCREENS = ["today", "chat", "bots", "mail", "meetings", "accounts", "journey", "usage", "settings"] as const satisfies readonly IconName[];
-type ScreenId = (typeof SCREENS)[number];
+/** A chat with a bot is where you are, unless you asked for one of the others. */
+const SCREENS = ["chat", "bot", "team", "today", "mail", "meetings", "accounts", "usage", "settings"] as const;
+export type ScreenId = (typeof SCREENS)[number];
+/** West's own chat, from before there were bots. */
+const OLD = "";
 
 export function Main() {
   const { state, t } = useWest();
-  const [screen, setScreen] = useState<ScreenId>("today");
+  const { bots, team } = state;
+  const [wanted, setScreen] = useState<ScreenId>("chat");
   const [paywall, setPaywall] = useState<"open" | "limit" | null>(null);
-  const [thread, setThread] = useState("");
+  const [chosen, setThread] = useState<string | null>(null);
   const [note, setNote] = useState<"ready" | "saved" | null>(null);
-  const [edit, setEdit] = useState("");
+  /** The bot being changed. A new one gets a new number, so its page starts empty. */
+  const [edit, setEdit] = useState<string | number>(0);
   const [making, setMaking] = useState<BotLook | null>(null);
   const [unsorted, setUnsorted] = useState("");
   const [locking, setLocking] = useState(false);
   useEffect(() => window.west.onScreen(next => { if ((SCREENS as readonly string[]).includes(next)) setScreen(next as ScreenId); }), []);
-
   useEffect(() => window.west.onUnsorted(heard => { setUnsorted(heard); setScreen("meetings"); }), []);
 
   const meeting = state.meeting !== null;
@@ -51,43 +48,35 @@ export function Main() {
 
   if (!state.settings.onboarded) return <Start />;
 
-  const waiting = state.drafts.filter(draft => draft.status === "waiting").length;
+  const has = (id: string | undefined): id is string => id !== undefined && ((id === TEAM && team !== null) || bots.some(bot => bot.id === id));
+  const old = state.chat.some(message => !message.thread);
+  // The chat you opened, or else the one that was used last.
+  const thread = chosen === OLD && old ? OLD : has(chosen ?? undefined) ? chosen! : state.chat.findLast(message => has(message.thread))?.thread ?? bots[0]?.id;
+  // Nobody to talk to yet, so this is where the first bot is made.
+  const screen = wanted === "chat" && thread === undefined ? "bot" : wanted;
+  const isNew = screen === "bot" && !bots.some(bot => bot.id === edit);
+
   const seePlans = (limit = false) => setPaywall(limit ? "limit" : "open");
-  const body: Record<ScreenId, ReactNode> = {
-    today: <Today go={setScreen} />,
-    chat: <Chat thread={thread} note={note} open={to => { setNote(null); setThread(to); }} onEdit={id => { setEdit(id); setScreen("bots"); }} onLimit={() => seePlans(true)} go={setScreen} />,
-    bots: <Bots edit={edit} onLook={setMaking} talk={(to, said) => { setThread(to); setNote(said ?? null); setScreen("chat"); }} go={setScreen} />,
-    mail: <Mail onLimit={() => seePlans(true)} go={setScreen} />,
-    accounts: <Accounts />,
-    meetings: <Meetings unsorted={unsorted} onLimit={() => seePlans(true)} seePlans={() => seePlans()} />,
-    journey: <Journey />,
-    usage: <Usage seePlans={() => seePlans()} />,
-    settings: <Settings go={setScreen} />,
+  const talk = (to: string, said: "ready" | "saved" | null = null) => { setThread(to); setNote(said); setScreen("chat"); };
+  const change = (id: string) => { if (id === TEAM) setScreen("team"); else { setEdit(id); setScreen("bot"); } };
+  const body: Record<ScreenId, () => ReactNode> = {
+    chat: () => <Chat thread={thread ?? OLD} note={note} onEdit={change} onLimit={() => seePlans(true)} go={setScreen} />,
+    bot: () => <Maker key={edit} edit={String(edit)} onLook={setMaking} talk={talk} done={bots.length ? () => setScreen("chat") : undefined} removed={() => { setEdit(Date.now()); setThread(null); setScreen("chat"); }} go={setScreen} />,
+    team: () => <TeamMaker talk={talk} done={() => setScreen("chat")} />,
+    today: () => <Today />,
+    mail: () => <Mail onLimit={() => seePlans(true)} go={setScreen} />,
+    meetings: () => <Meetings unsorted={unsorted} onLimit={() => seePlans(true)} seePlans={() => seePlans()} />,
+    accounts: () => <Accounts />,
+    usage: () => <Usage seePlans={() => seePlans()} />,
+    settings: () => <Settings go={setScreen} />,
   };
-  // Until there's a bot, the menu shows the one being made.
-  const face = making ?? (state.bots.length === 0 ? FIRST_LOOK : null);
   return (
     <div className="shell">
-      <nav className="nav words">
-        <div className="brand"><Logo size={24} /></div>
-        {SCREENS.map(id => (
-          <button key={id} className="nav-item" aria-current={screen === id ? "page" : undefined} onClick={() => { setEdit(""); setNote(null); setScreen(id); }}>
-            {id === "bots" && face ? <BotFace className="nav-bot" look={face} size={28} /> : <Icon name={id} size={19} />}<span>{t(id === "accounts" ? "nav.connect" : id === "bots" && state.bots.length === 0 ? "bots.first" : `nav.${id}`)}</span>
-            {id === "mail" && waiting > 0 && <em className="num">{waiting}</em>}
-          </button>
-        ))}
-        <div className="nav-foot">
-          <UpdateReady />
-          <Points />
-          {state.plan === "free" && <Press small wide onClick={() => seePlans()}>{t("plan.see")}</Press>}
-          <Popover placement="top-start" arrow={false} className="language-pop" label={t("set.language")} content={<LanguageMenu go={setScreen} />}>
-            <button className="nav-item"><Icon name="globe" size={19} /><span>{LANGUAGES.find(l => l.id === state.settings.lang)!.name}</span></button>
-          </Popover>
-        </div>
-      </nav>
-      <main className="screen" key={screen}>{body[screen]}</main>
+      <Sidebar thread={screen === "chat" ? thread ?? "" : screen === "bot" ? String(edit) : screen === "team" ? TEAM : ""} making={isNew ? making ?? FIRST_LOOK : null} open={talk} onMake={() => { setEdit(Date.now()); setScreen("bot"); }} onTeam={() => setScreen("team")}>
+        <Account go={setScreen} seePlans={() => seePlans()} old={old ? () => talk(OLD) : null} />
+      </Sidebar>
+      <main className="screen" key={screen}>{body[screen]()}</main>
       {paywall && <Paywall limitHit={paywall === "limit"} onClose={() => setPaywall(null)} onOwnAi={() => { setPaywall(null); setScreen("settings"); }} />}
-      <LevelUp />
       {locking && meeting && <div className="locking" role="status"><Logo bare size={96} /><p>{t("meet.on")}</p></div>}
       <Toaster />
     </div>
